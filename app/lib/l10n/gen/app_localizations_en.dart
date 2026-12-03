@@ -30416,6 +30416,411 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get webCrossTasks => 'Tasks';
+
+  @override
+  String get webCrossBrowser => 'Browser control';
+
+  @override
+  String get webCrossPaletteOrange => 'Orange';
+
+  @override
+  String get webCrossAboutTitle => 'About WebCross';
+
+  @override
+  String get webCrossAboutDescription => 'View and control desktop tasks, browsers, and sessions.';
+
+  @override
+  String get webCrossAboutProjects => 'Open-source credits';
+
+  @override
+  String get webCrossAboutRepository => 'Source repository';
+
+  @override
+  String get webCrossAboutUpstream => 'DSH Go source code';
+
+  @override
+  String get webCrossAboutUpstreamHint => 'Upstream open-source project';
+
+  @override
+  String get webCrossAboutAuthor => 'Original author';
+
+  @override
+  String get webCrossAboutWebsite => 'Official website';
+
+  @override
+  String get webCrossSignIn => 'Sign in to WebCross';
+
+  @override
+  String get webCrossAccount => 'WebCross account';
+
+  @override
+  String get webCrossEmail => 'Email';
+
+  @override
+  String get webCrossPassword => 'Password';
+
+  @override
+  String get webCrossLogIn => 'Sign in';
+
+  @override
+  String get webCrossSignInHint => 'Connect to WebCross on your computer';
+
+  @override
+  String get webCrossSignOutHint => 'Sign in again to connect to your paired computers.';
+
+  @override
+  String get webCrossDeleteAccount => 'Delete account';
+
+  @override
+  String get webCrossDeleteImpact =>
+      'Your account cannot be recovered after deletion. WebCross signs you out on your phone and computers and disconnects paired computers. Local files, browser data, and server-side account history are kept.';
+
+  @override
+  String get webCrossDeleteContinue => 'Continue with deletion';
+
+  @override
+  String get webCrossDeleteConfirmTitle => 'Confirm WebCross account deletion';
+
+  @override
+  String get webCrossDeleteFinalWarning =>
+      'Your account cannot be recovered after deletion. Verify your identity to confirm.';
+
+  @override
+  String get webCrossDeleteCurrentPassword => 'Current password';
+
+  @override
+  String get webCrossDeletePasswordInvalid => 'That password is incorrect. Try again.';
+
+  @override
+  String webCrossDeleteVerifyProvider(String name) {
+    return 'Verify with $name';
+  }
+
+  @override
+  String get webCrossDeleteBrowserHint => 'Finish verifying in your browser, then return to Pocket.';
+
+  @override
+  String get webCrossDeleteIdentityVerified => 'Identity verified';
+
+  @override
+  String get webCrossDeleteVerificationFailed => 'Could not verify your identity. Try again.';
+
+  @override
+  String get webCrossDeleteVerificationUnavailable =>
+      'No verification method is currently available. Contact WebCross support.';
+
+  @override
+  String get webCrossDeleteConfirm => 'Confirm deletion';
+
+  @override
+  String get webCrossDeleteSuccess => 'Account deleted';
+
+  @override
+  String webCrossContinueProvider(String name) {
+    return 'Sign in with $name';
+  }
+
+  @override
+  String get webCrossLoginInvalid => 'Check your email and password';
+
+  @override
+  String get webCrossPhoneAlreadyRegistered => 'Remove the existing phone in WebCross on your computer first';
+
+  @override
+  String get webCrossSessionExpired => 'Your sign-in expired. Sign in again';
+
+  @override
+  String get webCrossRequestFailed => 'Could not complete the request. Try again';
+
+  @override
+  String get webCrossConfigInvalid => 'Check the WebCross environment configuration and restart the app.';
+
+  @override
+  String get webCrossRateLimited => 'Too many attempts. Try again later';
+
+  @override
+  String get webCrossComputers => 'Choose a computer';
+
+  @override
+  String get webCrossNoComputers => 'No computers paired';
+
+  @override
+  String get webCrossPair => 'Scan to pair';
+
+  @override
+  String get webCrossPairHint => 'Scan the pairing code shown in WebCross on your computer';
+
+  @override
+  String get webCrossPairInvalid => 'This is not a valid WebCross pairing code';
+
+  @override
+  String get webCrossPairExpired => 'This code expired. Scan a new code';
+
+  @override
+  String get webCrossPairWaiting => 'Confirm on your computer';
+
+  @override
+  String get webCrossPairWaitingHint => 'Approve this phone in WebCross on your computer';
+
+  @override
+  String get webCrossUnbind => 'Unpair';
+
+  @override
+  String get webCrossUnbindHint => 'Scan a new pairing code to reconnect this computer.';
+
+  @override
+  String get webCrossConnected => 'Connected';
+
+  @override
+  String get webCrossConnecting => 'Connecting';
+
+  @override
+  String get webCrossOffline => 'Computer disconnected';
+
+  @override
+  String get webCrossLocked => 'Computer locked';
+
+  @override
+  String get webCrossVerifyFailed => 'Could not verify the computer. Pair it again';
+
+  @override
+  String get webCrossLinkUnavailable => 'Could not connect. Check the network and WebCross on your computer';
+
+  @override
+  String get webCrossOpenChat => 'Open chat';
+
+  @override
+  String get webCrossAssistantUnavailable => 'The assistant on this computer is unavailable';
+
+  @override
+  String get webCrossSettingsUnavailable => 'This feature is unavailable on this desktop version';
+
+  @override
+  String get webCrossProviderManaged => 'Change this in the WebCross model settings on this computer';
+
+  @override
+  String get webCrossWorkflowReviewPreset => 'Workflow Review';
+
+  @override
+  String get webCrossWorkflowReviewDescription =>
+      'Review saved WebCross workflows in read-only mode to check their steps and spot potential issues.';
+
+  @override
+  String get webCrossBrowserSearchGuide =>
+      'Select your paired computer in a Pocket conversation, then tell the assistant what to look up. For example: “Use the browser to find this product’s official documentation and include links to your sources.”';
+
+  @override
+  String get webCrossBrowserSearchOpenHint => 'View the browser and follow the search on your computer';
+
+  @override
+  String get webCrossChatOnDesktop => 'Open this chat on your computer';
+
+  @override
+  String get webCrossAll => 'All';
+
+  @override
+  String get webCrossAttention => 'Needs attention';
+
+  @override
+  String get webCrossRunning => 'In progress';
+
+  @override
+  String get webCrossDone => 'Finished';
+
+  @override
+  String get webCrossNoTasks => 'No tasks';
+
+  @override
+  String get webCrossTaskDetail => 'Task details';
+
+  @override
+  String get webCrossTaskStatusQueued => 'Queued';
+
+  @override
+  String get webCrossTaskStatusRunning => 'Running';
+
+  @override
+  String get webCrossTaskStatusPaused => 'Paused';
+
+  @override
+  String get webCrossTaskStatusCancelling => 'Cancelling';
+
+  @override
+  String get webCrossTaskStatusSucceeded => 'Completed';
+
+  @override
+  String get webCrossTaskStatusFailed => 'Failed';
+
+  @override
+  String get webCrossTaskStatusCancelled => 'Cancelled';
+
+  @override
+  String get webCrossTaskStatusInterrupted => 'Interrupted';
+
+  @override
+  String get webCrossTaskStatusSuperseded => 'Superseded';
+
+  @override
+  String get webCrossTaskStatusUnknown => 'Unknown';
+
+  @override
+  String get webCrossTaskSteps => 'Execution history';
+
+  @override
+  String get webCrossNoSteps => 'No activity yet';
+
+  @override
+  String get webCrossTaskResult => 'Result';
+
+  @override
+  String get webCrossTaskFiles => 'Files';
+
+  @override
+  String get webCrossFileMissing => 'This file is no longer available';
+
+  @override
+  String get webCrossFileTooLarge => 'This file is too large to preview on your phone';
+
+  @override
+  String get webCrossFileUnavailable => 'Could not preview this file';
+
+  @override
+  String get webCrossMore => 'Load more';
+
+  @override
+  String get webCrossOpenPage => 'Open page';
+
+  @override
+  String get webCrossBrowserTab => 'Page';
+
+  @override
+  String get webCrossNoBrowsers => 'No browsers';
+
+  @override
+  String get webCrossNoTabs => 'No tabs';
+
+  @override
+  String get webCrossExpandTabs => 'Expand to view tabs';
+
+  @override
+  String get webCrossCollapseTabs => 'Collapse tabs';
+
+  @override
+  String get webCrossStartBrowser => 'Start browser';
+
+  @override
+  String get webCrossCloseBrowser => 'Close browser';
+
+  @override
+  String get webCrossCloseBrowserHint => 'Closing the browser will interrupt its current activity.';
+
+  @override
+  String get webCrossBrowserStarting => 'Starting';
+
+  @override
+  String get webCrossBrowserClosing => 'Closing';
+
+  @override
+  String get webCrossBrowserStopped => 'Stopped';
+
+  @override
+  String get webCrossBrowserChecking => 'Checking status';
+
+  @override
+  String get webCrossBrowserLimit => 'The running browser limit has been reached';
+
+  @override
+  String get webCrossBrowserOpenFailed => 'Could not start the browser';
+
+  @override
+  String get webCrossBrowserCloseFailed => 'Could not close the browser';
+
+  @override
+  String get webCrossBrowserOffline => 'Browser unavailable';
+
+  @override
+  String get webCrossBrowserHistory => 'Browser activity';
+
+  @override
+  String get webCrossPreviewLive => 'Live';
+
+  @override
+  String get webCrossPreviewFrames => 'Low frame rate';
+
+  @override
+  String get webCrossPreviewStill => 'Snapshot';
+
+  @override
+  String get webCrossPreviewWaiting => 'Connecting to the page';
+
+  @override
+  String get webCrossPreviewUnavailable => 'Preview unavailable';
+
+  @override
+  String get webCrossFullscreen => 'Fullscreen';
+
+  @override
+  String get webCrossPreviousTab => 'Previous tab';
+
+  @override
+  String get webCrossNextTab => 'Next tab';
+
+  @override
+  String get webCrossStartControl => 'Take control';
+
+  @override
+  String get webCrossEndControl => 'Release control';
+
+  @override
+  String get webCrossControlUnavailable => 'Could not take control';
+
+  @override
+  String get webCrossKeyboard => 'Keyboard';
+
+  @override
+  String get webCrossSelectText => 'Select text';
+
+  @override
+  String get webCrossPasteText => 'Paste';
+
+  @override
+  String get webCrossCopyUnavailable => 'Could not copy the selected text';
+
+  @override
+  String get webCrossPasteUnavailable => 'Could not send the clipboard text';
+
+  @override
+  String get webCrossNoSelection => 'No text selected';
+
+  @override
+  String get webCrossCopied => 'Copied';
+
+  @override
+  String get webCrossPagePaused => 'This page needs your attention';
+
+  @override
+  String get webCrossFinishPause => 'Mark as handled';
+
+  @override
+  String get webCrossFinishPauseHint => 'Confirm to let WebCross on your computer continue.';
+
+  @override
+  String get webCrossPauseHandled => 'This item was already handled';
+
+  @override
+  String get webCrossStatusOpen => 'Open';
+
+  @override
+  String get webCrossNoAttention => 'Nothing needs attention';
+
+  @override
+  String get webCrossSearchBrowsers => 'Search browsers or tabs';
+
+  @override
+  String get webCrossNoMatchingBrowsers => 'No matching browsers';
+
+  @override
   String get workshopTitle => 'Workshop';
 
   @override

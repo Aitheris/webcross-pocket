@@ -199,12 +199,18 @@ final sshLinkFactoryProvider = Provider<SshLinkFactory>(
   },
 );
 
+final webRtcHostLinkFactoryProvider = Provider<HostLink? Function(Ref, HostRef)>((_) => (_, _) => null);
+
 /// The live link to a remote host; null for 本机 or an unknown host. Kept while
 /// something watches it (the active connection, a status row); closed after.
 final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, host) {
   switch (host.kind) {
     case HostKind.local:
       return null;
+    case HostKind.webrtc:
+      final link = ref.watch(webRtcHostLinkFactoryProvider)(ref, host);
+      if (link != null) ref.onDispose(() => unawaited(link.close()));
+      return link;
     case HostKind.ssh:
       // Reconnect only for changes that matter to the session (not a rename
       // or a freshly pinned key).
@@ -301,6 +307,7 @@ final hostLinkStatusProvider = StreamProvider.autoDispose.family<HostLinkStatus,
 final hostNameProvider = Provider.autoDispose.family<String?, HostRef>((ref, host) {
   return switch (host.kind) {
     HostKind.local => appL10n.commonThisPhone,
+    HostKind.webrtc => host.name,
     HostKind.ssh => ref.watch(hostsProvider.select((s) => s.sshById(host.id)?.name)),
     HostKind.relay => ref.watch(relayAccountProvider.select((a) => a.value?.hostById(host.id)?.name)) ?? host.name,
   };
@@ -601,6 +608,7 @@ AsyncValue<HostConnection?> _connectionForHost(Ref ref, HostRef host) {
       final loaded = ref.watch(hostsProvider.select((s) => s.loaded));
       if (!loaded) return const AsyncLoading();
       return ref.watch(remoteConnectionProvider(host));
+    case HostKind.webrtc:
     case HostKind.relay:
       return ref.watch(remoteConnectionProvider(host));
   }

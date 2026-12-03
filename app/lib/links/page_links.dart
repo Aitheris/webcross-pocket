@@ -88,18 +88,25 @@ typedef PageResolver = Widget? Function(String id, String? sessionId);
 /// ([registerPageLinks] says so). Android and iOS have nothing of HarmonyOS's own;
 /// iOS has none of Android's own but what it has too ([SettingSpot.iosToo]).
 final pageLinkResolverProvider = Provider<PageResolver>((ref) {
+  Widget? resolve(String id, String? sessionId) {
+    final spot = SettingsIndex.pageForLink(id)?.entry ?? SettingsIndex.spotForLink(id);
+    final page = spot?.opens ?? spot?.page;
+    if (page == SettingsPageId.account || page == SettingsPageId.engine) return null;
+    return pageForId(id, sessionId);
+  }
+
   final os = ref.watch(operatingSystemProvider);
   if (os == 'ohos') {
     return (id, sessionId) {
       final target = SettingsIndex.ohosLink(id);
-      return SettingsIndex.androidOnlyLink(target) ? null : pageForId(target, sessionId);
+      return SettingsIndex.androidOnlyLink(target) ? null : resolve(target, sessionId);
     };
   }
   final android = ref.watch(androidSystemFeaturesProvider);
   return (id, sessionId) =>
       SettingsIndex.ohosOnlyLink(id) || (!android && SettingsIndex.androidOnlyLink(id, ios: os == 'ios'))
       ? null
-      : pageForId(id, sessionId);
+      : resolve(id, sessionId);
 });
 
 /// Routes `dshgo://open/…` to its page, pushed over the home route. [session]

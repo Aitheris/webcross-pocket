@@ -82,7 +82,6 @@ const _rows = {
   'pet-display-when',
   'pet-overlay-shows',
   'pet-overlay-framing',
-  'auto-safe',
   'feel-sounds',
   'feel-launch-sound',
 };
@@ -317,7 +316,7 @@ void main() {
         }
       }
       expect(ids('深色', android: false), contains('dark-mode'));
-      expect(ids('引擎', android: false), contains('page:engine'));
+      expect(ids('引擎', android: false), isNot(contains('page:engine')));
     });
 
     test('on HarmonyOS: 后台运行 by what happens there, not by a battery switch it hasn\'t got', () {
@@ -515,7 +514,7 @@ void main() {
     });
 
     test(
-      'iOS: the launch screen and engine reset are searchable, the picture shortcut isn\'t; HarmonyOS has all three',
+      'iOS and HarmonyOS find the launch screen but hide local engine reset',
       () {
         List<String> ids(String q, {required bool ios}) => [
           for (final h in searchSettings(
@@ -531,11 +530,11 @@ void main() {
         ];
         expect(ids(_zh.launchScreenTitle, ios: true), contains('launch-screen'));
         expect(ids(_zh.iconShortcutRow, ios: true), isNot(contains('icon-shortcut')));
-        expect(ids(_zh.phoneEngineReset, ios: true), contains('engine-reset'));
-        expect(ids(_zh.localEnvUninstall, ios: true), contains('engine-uninstall'));
+        expect(ids(_zh.phoneEngineReset, ios: true), isNot(contains('engine-reset')));
+        expect(ids(_zh.localEnvUninstall, ios: true), isNot(contains('engine-uninstall')));
         expect(ids(_zh.launchScreenTitle, ios: false), contains('launch-screen'));
         expect(ids(_zh.iconShortcutRow, ios: false), contains('icon-shortcut'));
-        expect(ids(_zh.phoneEngineReset, ios: false), contains('engine-reset'));
+        expect(ids(_zh.phoneEngineReset, ios: false), isNot(contains('engine-reset')));
       },
     );
   });

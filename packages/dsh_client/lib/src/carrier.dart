@@ -47,6 +47,9 @@ abstract class DshCarrier {
   /// ([MuxStream.send], [MuxStream.endUplink]).
   bool get supportsUplink => true;
 
+  /// Whether this transport accepts a confirmation field on command requests.
+  bool get supportsCommandConfirmation => false;
+
   /// Whether the carrier can reach [endpoint] at all. The local Host serves
   /// every registered endpoint; a remote tunnel only serves a fixed
   /// allow-list. Calls to a refused endpoint resolve to an [RpcError] with

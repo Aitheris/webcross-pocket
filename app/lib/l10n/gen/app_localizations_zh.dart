@@ -28821,6 +28821,406 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get webCrossTasks => '任务';
+
+  @override
+  String get webCrossBrowser => '网页操控';
+
+  @override
+  String get webCrossPaletteOrange => '暖橙';
+
+  @override
+  String get webCrossAboutTitle => '关于 WebCross';
+
+  @override
+  String get webCrossAboutDescription => '远程查看与操控桌面端任务、网页和会话。';
+
+  @override
+  String get webCrossAboutProjects => '开源致谢';
+
+  @override
+  String get webCrossAboutRepository => '项目仓库';
+
+  @override
+  String get webCrossAboutUpstream => 'DSH Go 源码';
+
+  @override
+  String get webCrossAboutUpstreamHint => '派生自上游开源项目';
+
+  @override
+  String get webCrossAboutAuthor => '原作者';
+
+  @override
+  String get webCrossAboutWebsite => '官方网站';
+
+  @override
+  String get webCrossSignIn => '登录 WebCross 账号';
+
+  @override
+  String get webCrossAccount => 'WebCross 账号';
+
+  @override
+  String get webCrossEmail => '邮箱';
+
+  @override
+  String get webCrossPassword => '密码';
+
+  @override
+  String get webCrossLogIn => '登录';
+
+  @override
+  String get webCrossSignInHint => '连接 WebCross 桌面';
+
+  @override
+  String get webCrossSignOutHint => '退出后可重新登录并连接已绑定的电脑。';
+
+  @override
+  String get webCrossDeleteAccount => '注销账号';
+
+  @override
+  String get webCrossDeleteImpact => '注销后，原账号无法恢复，手机和桌面的 WebCross 登录会失效，已配对的电脑将断开远程连接。电脑上的本地文件、浏览器数据及服务端的账号历史记录会保留。';
+
+  @override
+  String get webCrossDeleteContinue => '继续注销';
+
+  @override
+  String get webCrossDeleteConfirmTitle => '确认注销 WebCross 账号';
+
+  @override
+  String get webCrossDeleteFinalWarning => '注销后，原账号将无法恢复。请验证身份后确认注销。';
+
+  @override
+  String get webCrossDeleteCurrentPassword => '当前密码';
+
+  @override
+  String get webCrossDeletePasswordInvalid => '当前密码错误，请重试';
+
+  @override
+  String webCrossDeleteVerifyProvider(String name) {
+    return '使用 $name 验证身份';
+  }
+
+  @override
+  String get webCrossDeleteBrowserHint => '请在浏览器中完成验证，然后返回 Pocket。';
+
+  @override
+  String get webCrossDeleteIdentityVerified => '身份已验证';
+
+  @override
+  String get webCrossDeleteVerificationFailed => '无法验证身份，请重试';
+
+  @override
+  String get webCrossDeleteVerificationUnavailable => '目前没有可用的验证方式，请联系 WebCross 支持。';
+
+  @override
+  String get webCrossDeleteConfirm => '确认注销';
+
+  @override
+  String get webCrossDeleteSuccess => '账号已注销';
+
+  @override
+  String webCrossContinueProvider(String name) {
+    return '使用 $name 登录';
+  }
+
+  @override
+  String get webCrossLoginInvalid => '邮箱或密码有误';
+
+  @override
+  String get webCrossPhoneAlreadyRegistered => '此账号已绑定其他手机，请先在桌面端移除旧手机';
+
+  @override
+  String get webCrossSessionExpired => '登录已过期，请重新登录';
+
+  @override
+  String get webCrossRequestFailed => '请求失败，请重试';
+
+  @override
+  String get webCrossConfigInvalid => '请检查 WebCross 环境配置后重新启动应用。';
+
+  @override
+  String get webCrossRateLimited => '操作过于频繁，请稍后重试';
+
+  @override
+  String get webCrossComputers => '选择电脑';
+
+  @override
+  String get webCrossNoComputers => '还未绑定电脑';
+
+  @override
+  String get webCrossPair => '扫码配对';
+
+  @override
+  String get webCrossPairHint => '扫描 WebCross 桌面端显示的配对码';
+
+  @override
+  String get webCrossPairInvalid => '这不是有效的 WebCross 配对码';
+
+  @override
+  String get webCrossPairExpired => '配对码已过期，请扫描新码';
+
+  @override
+  String get webCrossPairWaiting => '等待电脑确认';
+
+  @override
+  String get webCrossPairWaitingHint => '在 WebCross 桌面端确认这台手机';
+
+  @override
+  String get webCrossUnbind => '解除配对';
+
+  @override
+  String get webCrossUnbindHint => '解除后需要重新扫码才能连接这台电脑。';
+
+  @override
+  String get webCrossConnected => '已连接';
+
+  @override
+  String get webCrossConnecting => '连接中';
+
+  @override
+  String get webCrossOffline => '电脑未连接';
+
+  @override
+  String get webCrossLocked => '电脑已锁定';
+
+  @override
+  String get webCrossVerifyFailed => '无法验证电脑，请重新配对';
+
+  @override
+  String get webCrossLinkUnavailable => '无法连接电脑，请检查网络和桌面端状态';
+
+  @override
+  String get webCrossOpenChat => '打开对话';
+
+  @override
+  String get webCrossAssistantUnavailable => '这台电脑的助手暂未就绪';
+
+  @override
+  String get webCrossSettingsUnavailable => '当前桌面版本未开放此功能';
+
+  @override
+  String get webCrossProviderManaged => '请在这台电脑的 WebCross 模型设置中修改';
+
+  @override
+  String get webCrossWorkflowReviewPreset => '工作流审阅';
+
+  @override
+  String get webCrossWorkflowReviewDescription => '以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。';
+
+  @override
+  String get webCrossBrowserSearchGuide => '在 Pocket 对话中选择已配对的电脑，然后告诉助手要查什么。例如：「请用浏览器搜索这个产品的官方说明，并附上来源链接。」';
+
+  @override
+  String get webCrossBrowserSearchOpenHint => '查看电脑上的浏览器和搜索进度';
+
+  @override
+  String get webCrossChatOnDesktop => '请在桌面端处理这条对话';
+
+  @override
+  String get webCrossAll => '全部';
+
+  @override
+  String get webCrossAttention => '待处理';
+
+  @override
+  String get webCrossRunning => '进行中';
+
+  @override
+  String get webCrossDone => '已结束';
+
+  @override
+  String get webCrossNoTasks => '暂无任务';
+
+  @override
+  String get webCrossTaskDetail => '任务详情';
+
+  @override
+  String get webCrossTaskStatusQueued => '等待中';
+
+  @override
+  String get webCrossTaskStatusRunning => '执行中';
+
+  @override
+  String get webCrossTaskStatusPaused => '已暂停';
+
+  @override
+  String get webCrossTaskStatusCancelling => '取消中';
+
+  @override
+  String get webCrossTaskStatusSucceeded => '已完成';
+
+  @override
+  String get webCrossTaskStatusFailed => '失败';
+
+  @override
+  String get webCrossTaskStatusCancelled => '已取消';
+
+  @override
+  String get webCrossTaskStatusInterrupted => '已中断';
+
+  @override
+  String get webCrossTaskStatusSuperseded => '已替换';
+
+  @override
+  String get webCrossTaskStatusUnknown => '状态未知';
+
+  @override
+  String get webCrossTaskSteps => '执行记录';
+
+  @override
+  String get webCrossNoSteps => '暂无记录';
+
+  @override
+  String get webCrossTaskResult => '结果';
+
+  @override
+  String get webCrossTaskFiles => '产物';
+
+  @override
+  String get webCrossFileMissing => '文件已不存在';
+
+  @override
+  String get webCrossFileTooLarge => '文件过大，无法在手机预览';
+
+  @override
+  String get webCrossFileUnavailable => '文件无法预览';
+
+  @override
+  String get webCrossMore => '加载更多';
+
+  @override
+  String get webCrossOpenPage => '打开网页';
+
+  @override
+  String get webCrossBrowserTab => '网页';
+
+  @override
+  String get webCrossNoBrowsers => '暂无浏览器';
+
+  @override
+  String get webCrossNoTabs => '暂无标签页';
+
+  @override
+  String get webCrossExpandTabs => '展开查看标签页';
+
+  @override
+  String get webCrossCollapseTabs => '收起标签页';
+
+  @override
+  String get webCrossStartBrowser => '打开浏览器';
+
+  @override
+  String get webCrossCloseBrowser => '关闭浏览器';
+
+  @override
+  String get webCrossCloseBrowserHint => '关闭会中断这个浏览器内的操作。';
+
+  @override
+  String get webCrossBrowserStarting => '正在启动';
+
+  @override
+  String get webCrossBrowserClosing => '正在关闭';
+
+  @override
+  String get webCrossBrowserStopped => '已关闭';
+
+  @override
+  String get webCrossBrowserChecking => '正在核对状态';
+
+  @override
+  String get webCrossBrowserLimit => '已达到浏览器运行上限';
+
+  @override
+  String get webCrossBrowserOpenFailed => '打开浏览器失败';
+
+  @override
+  String get webCrossBrowserCloseFailed => '关闭浏览器失败';
+
+  @override
+  String get webCrossBrowserOffline => '浏览器暂不可用';
+
+  @override
+  String get webCrossBrowserHistory => '操作记录';
+
+  @override
+  String get webCrossPreviewLive => '实时画面';
+
+  @override
+  String get webCrossPreviewFrames => '低频画面';
+
+  @override
+  String get webCrossPreviewStill => '快照';
+
+  @override
+  String get webCrossPreviewWaiting => '正在连接画面';
+
+  @override
+  String get webCrossPreviewUnavailable => '画面暂不可用';
+
+  @override
+  String get webCrossFullscreen => '全屏预览';
+
+  @override
+  String get webCrossPreviousTab => '上一个标签页';
+
+  @override
+  String get webCrossNextTab => '下一个标签页';
+
+  @override
+  String get webCrossStartControl => '开始操控';
+
+  @override
+  String get webCrossEndControl => '结束操控';
+
+  @override
+  String get webCrossControlUnavailable => '当前无法接管网页';
+
+  @override
+  String get webCrossKeyboard => '键盘输入';
+
+  @override
+  String get webCrossSelectText => '选择文字';
+
+  @override
+  String get webCrossPasteText => '粘贴文字';
+
+  @override
+  String get webCrossCopyUnavailable => '无法复制选中文字';
+
+  @override
+  String get webCrossPasteUnavailable => '无法发送剪贴板文字';
+
+  @override
+  String get webCrossNoSelection => '未选中文字';
+
+  @override
+  String get webCrossCopied => '已复制';
+
+  @override
+  String get webCrossPagePaused => '网页等待人工处理';
+
+  @override
+  String get webCrossFinishPause => '确认已处理';
+
+  @override
+  String get webCrossFinishPauseHint => '确认后，桌面端可继续执行。';
+
+  @override
+  String get webCrossPauseHandled => '这项操作已处理';
+
+  @override
+  String get webCrossStatusOpen => '已打开';
+
+  @override
+  String get webCrossNoAttention => '没有待处理事项';
+
+  @override
+  String get webCrossSearchBrowsers => '搜索浏览器或标签页';
+
+  @override
+  String get webCrossNoMatchingBrowsers => '没有匹配的浏览器';
+
+  @override
   String get workshopTitle => '创意工坊';
 
   @override

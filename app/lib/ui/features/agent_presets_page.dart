@@ -32,6 +32,12 @@ import '../common/brief_notice.dart';
 class AgentPresetsPage extends ConsumerWidget {
   const AgentPresetsPage({super.key});
 
+  bool _canUseCreator(DshClient? client, List<AgentPresetInfo>? presets) =>
+      client != null &&
+      client.canInstallPlugins &&
+      client.supportsEndpoint('agentPresets/read') &&
+      creatorAvailable(presets);
+
   Future<void> _setDefault(BuildContext context, WidgetRef ref, AgentPresetInfo preset) async {
     final l10n = context.l10n;
     final client = ref.read(activeConnectionProvider).value?.client;
@@ -91,8 +97,11 @@ class AgentPresetsPage extends ConsumerWidget {
 
   Future<void> _show(BuildContext context, WidgetRef ref, AgentPresetInfo preset) async {
     final client = ref.read(activeConnectionProvider).value?.client;
-    final creator = creatorAvailable(ref.read(agentPresetsProvider).value);
+    final canRead = client?.supportsEndpoint('agentPresets/read') == true;
+    final canSetDefault = client?.supportsEndpoint('settings/update') == true;
+    final creator = _canUseCreator(client, ref.read(agentPresetsProvider).value);
     final custom = !builtInAgentPresets.contains(preset.id);
+    final canRemove = client != null && canRemoveBundles(client);
     final action = await showAppSheet<(String, PluginBundle?)>(
       context,
       builder: (sheet) => SafeArea(
@@ -120,41 +129,44 @@ class AgentPresetsPage extends ConsumerWidget {
                           ),
                         ),
                       ),
-                    SheetGroup(
-                      children: [
-                        ListPageRow(
-                          icon: preset.isDefault ? AppIcons.isDefault : AppIcons.setDefault,
-                          title: preset.isDefault
-                              ? context.l10n.featuresPresetAlreadyDefault
-                              : context.l10n.featuresPresetSetDefault,
-                          chevron: false,
-                          onTap: preset.isDefault || preset.broken != null
-                              ? null
-                              : () => Navigator.pop(sheet, ('default', null)),
-                        ),
-                        ListPageRow(
-                          icon: AppIcons.viewConfig,
-                          title: context.l10n.featuresPresetViewConfig,
-                          onTap: () => Navigator.pop(sheet, ('view', null)),
-                        ),
-                        if (creator)
-                          ListPageRow(
-                            icon: AppIcons.copy,
-                            title: context.l10n.featuresPresetDuplicate,
-                            onTap: () => Navigator.pop(sheet, ('duplicate', null)),
-                          ),
-                      ],
-                    ),
-                    if (custom)
+                    if (canSetDefault || preset.isDefault || canRead)
+                      SheetGroup(
+                        children: [
+                          if (canSetDefault || preset.isDefault)
+                            ListPageRow(
+                              icon: preset.isDefault ? AppIcons.isDefault : AppIcons.setDefault,
+                              title: preset.isDefault
+                                  ? context.l10n.featuresPresetAlreadyDefault
+                                  : context.l10n.featuresPresetSetDefault,
+                              chevron: false,
+                              onTap: preset.isDefault || preset.broken != null
+                                  ? null
+                                  : () => Navigator.pop(sheet, ('default', null)),
+                            ),
+                          if (canRead)
+                            ListPageRow(
+                              icon: AppIcons.viewConfig,
+                              title: context.l10n.featuresPresetViewConfig,
+                              onTap: () => Navigator.pop(sheet, ('view', null)),
+                            ),
+                          if (creator)
+                            ListPageRow(
+                              icon: AppIcons.copy,
+                              title: context.l10n.featuresPresetDuplicate,
+                              onTap: () => Navigator.pop(sheet, ('duplicate', null)),
+                            ),
+                        ],
+                      ),
+                    if (custom && (creator || canRemove))
                       Consumer(
                         builder: (context, ref, _) {
                           final bundle = ref.watch(presetBundleProvider(preset.id)).value;
-                          final removable = bundle != null && client != null && canRemoveBundles(client);
+                          final removable = bundle != null && canRemove;
                           return SmoothSize(
                             duration: AppMotion.of(context, AppMotion.standard),
                             curve: AppMotion.std,
                             alignment: Alignment.topCenter,
-                            child: bundle == null
+                            child: bundle == null || (!creator && !removable)
                                 ? const SizedBox(width: double.infinity)
                                 : SheetGroup(
                                     children: [
@@ -209,7 +221,8 @@ class AgentPresetsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final connected = ref.watch(activeConnectionProvider).value != null;
+    final client = ref.watch(activeConnectionProvider).value?.client;
+    final connected = client != null;
     final presets = ref.watch(agentPresetsProvider);
     final list = presets.value;
     return AppPage.list(
@@ -219,7 +232,7 @@ class AgentPresetsPage extends ConsumerWidget {
         GlassIconButton(
           icon: AppIcons.add,
           tooltip: l10n.featuresNew,
-          onPressed: connected && creatorAvailable(list)
+          onPressed: _canUseCreator(client, list)
               ? () => unawaited(_edit(context, PresetEditMode.create))
               : null,
         ),

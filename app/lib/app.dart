@@ -233,7 +233,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       performance.blur,
       reduced,
       fluid,
-      ref.watch(activeThemePackProvider),
+      ref.watch(effectiveThemePackProvider),
       ref.watch(activeThemeFontsProvider),
     );
     if (!waiting && !_settled) {

@@ -1,0 +1,394 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:dsh_app/state/artifact_files.dart';
+import 'package:dsh_app/state/artifacts.dart';
+import 'package:dsh_app/state/chat_state.dart';
+import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/state/image_snapshots.dart';
+import 'package:dsh_app/state/mention_state.dart';
+import 'package:dsh_app/state/workspace_state.dart';
+import 'package:dsh_app/ui/chat/mention/mention_controller.dart';
+import 'package:dsh_app/ui/chat/mention/mention_syntax.dart';
+import 'package:dsh_app/ui/chat/mention/mention_text_controller.dart';
+import 'package:dsh_app/ui/chat/render/markdown_image.dart';
+import 'package:dsh_app/webcross/account/account_models.dart';
+import 'package:dsh_app/webcross/desktop/desktop_link.dart';
+import 'package:dsh_app/webcross/desktop/desktop_repository.dart';
+import 'package:dsh_app/webcross/desktop/desktop_snapshot.dart';
+import 'package:dsh_app/webcross/integration/app_overrides.dart';
+import 'package:dsh_app/webcross/protocol/wire.dart';
+import 'package:dsh_app/webcross/session/dsh_carrier.dart';
+import 'package:dsh_app/webcross/session/workflow_mentions.dart';
+import 'package:dsh_app/webcross/state/account_state.dart';
+import 'package:dsh_app/webcross/state/desktop_controller.dart';
+import 'package:dsh_client/dsh_client.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../chat/support/harness.dart' show tinyPng;
+import '../chat/support/session_sync_host.dart' show waitSync;
+import '../phone/support.dart' show FixedActiveHost;
+
+const _pairedComputer = Computer(id: 'paired', name: 'Test computer', platform: 'macos', key: '');
+
+class _FileAccount extends WebCrossAccountController {
+  @override
+  WebCrossAccountState build() =>
+      const WebCrossAccountState(signedIn: true, computersLoaded: true, computers: [_pairedComputer]);
+}
+
+class _FileDesktop extends DesktopController {
+  _FileDesktop(this.repository) : super(_pairedComputer);
+
+  @override
+  final DesktopRepository repository;
+
+  @override
+  DesktopState build() => const DesktopState(
+    status: LinkStatus.online,
+    snapshot: DesktopSnapshot(
+      locked: false,
+      hasHarness: true,
+      assistantReady: true,
+      assistantEndpoints: {r'$events', 'session/follow', 'workspaceFiles/stat', 'workspaceFiles/readBytes'},
+      tasks: [],
+      browsers: [],
+      attentions: [],
+      sessionAttentions: [],
+    ),
+  );
+}
+
+class _AssistantLink extends DesktopLink {
+  _AssistantLink({this.onDshCall, this.followSnapshot})
+    : super(
+        computer: _pairedComputer,
+        origin: Uri.parse('https://example.org'),
+        authorize: () async => '',
+        sign: (_) async => '',
+        verify: (_, _, _) async => true,
+      );
+
+  final frames = StreamController<DesktopLinkEvent>.broadcast();
+  final requests = <(String, Json)>[];
+  final Json Function(Json request)? onDshCall;
+  final Json? followSnapshot;
+
+  @override
+  bool get isOpen => true;
+
+  @override
+  Stream<DesktopLinkEvent> get events => frames.stream;
+
+  @override
+  Future<Json> call(String method, [Json input = const {}]) async {
+    requests.add((method, input));
+    if (method == 'dsh.upload.chunk') {
+      return {'offset': (input['offset'] as int) + base64Decode(input['data'] as String).length};
+    }
+    if (method == 'dsh.upload.finish') {
+      return {
+        'ok': true,
+        'value': {
+          'receiptId': 'staged',
+          'file': {'name': 'picked.bin', 'bytes': 262145},
+        },
+      };
+    }
+    if (method == 'dsh.stream.open') {
+      frames.add(
+        DesktopDshFrame({
+          'type': 'item',
+          'streamId': input['streamId'],
+          'value': switch (input['endpoint']) {
+            r'$events' => {
+              'type': 'ready',
+              'clientId': 'verified-phone',
+              'host': {'home': '/test'},
+            },
+            'session/follow' when followSnapshot != null => followSnapshot!,
+            _ => {'type': 'projection'},
+          },
+        }),
+      );
+    }
+    if (method == 'dsh.call') {
+      if (onDshCall case final respond?) return respond(input);
+      return {
+        'ok': true,
+        'value': {'items': <Object?>[]},
+      };
+    }
+    return {};
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('桌面权限选择和普通命令使用同一接口，只在确认后发送确认参数', () async {
+    final link = _AssistantLink(
+      onDshCall: (_) => {
+        'ok': true,
+        'value': {'result': {'kind': 'success'}},
+      },
+    );
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {'commands/execute'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+
+    await client.executeCommand('s1', '/compact');
+    await client.executeCommand('s1', '/permission read-only');
+    await client.setPermissionPreset('s1', 'danger-full-access', confirmed: true);
+
+    expect(link.requests.map((request) => request.$1), everyElement('dsh.call'));
+    expect(link.requests.map((request) => request.$2['endpoint']), everyElement('commands/execute'));
+    expect(link.requests.map((request) => request.$2['args']), [
+      {'agentId': 's1', 'line': '/compact', 'submittedAttachments': []},
+      {'agentId': 's1', 'line': '/permission read-only', 'submittedAttachments': []},
+      {'agentId': 's1', 'line': '/permission danger-full-access', 'submittedAttachments': [], 'confirmed': true},
+    ]);
+  });
+
+  test('工作流可在未建会话时按描述选择并按桌面格式恢复', () async {
+    const workflowId = '82724df8-104c-4f98-8ac6-23c3356c7648';
+    const label = '汇总 "@页" {结果}';
+    final link = _AssistantLink(
+      onDshCall: (input) {
+        expect(input['endpoint'], 'workshop.getMentionItems');
+        return {
+          'ok': true,
+          'value': {
+            'items': [
+              {'workshopId': workflowId, 'name': label, 'description': '汇总日报'},
+            ],
+          },
+        };
+      },
+    );
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {'workshop.getMentionItems'}));
+    final input = MentionTextController();
+    final picker = MentionPickerController(
+      input: input,
+      source: () => null,
+      sessionId: () => null,
+      localSessions: () async => [],
+      recents: MentionRecents(persist: false),
+      workflowLookup: () => listWebCrossWorkflowMentions(client),
+    );
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+    addTearDown(input.dispose);
+    addTearDown(picker.dispose);
+    final loaded = Completer<void>();
+    picker.addListener(() {
+      if (!picker.loading && picker.items.isNotEmpty && !loaded.isCompleted) loaded.complete();
+    });
+    input.value = const TextEditingValue(text: '@日报', selection: TextSelection.collapsed(offset: 3));
+    await loaded.future.timeout(const Duration(seconds: 1));
+    expect(picker.items.single.kind, MentionKind.workflow);
+    picker.pick(picker.items.single);
+    expect(input.text.trim(), 'WebCross workflow: ${jsonEncode({'workshopId': workflowId, 'name': label})}');
+    final restored = MentionTextController(text: '${input.text} @README.md');
+    addTearDown(restored.dispose);
+    expect(restored.tokens.map((token) => token.kind), [MentionKind.workflow, MentionKind.file]);
+    expect(restored.tokens.first.label, label);
+  });
+
+  test('终端输入和上行关闭使用当前挂接的流标识', () async {
+    final link = _AssistantLink();
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {r'$events', 'terminal/attach', 'dsh.stream.send'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+    expect(client.supportsTerminals, isTrue);
+    await client.mux.ready(timeout: const Duration(seconds: 1));
+    final stream = client.mux.open('terminal/attach', {'agentId': 'session', 'id': 'terminal'});
+    final subscription = stream.items.listen((_) {});
+    addTearDown(subscription.cancel);
+    final frame = {'type': 'write', 'sequence': 1, 'data': 'echo fixture'};
+    stream.send(frame);
+    stream.endUplink();
+    await Future<void>.delayed(Duration.zero);
+    expect(link.requests.where((request) => request.$1 == 'dsh.stream.send').map((request) => request.$2), [
+      {'streamId': stream.streamId, 'done': false, 'value': frame},
+      {'streamId': stream.streamId, 'done': true},
+    ]);
+  });
+
+  test('真实会话和桌面连接共同提供消息图片及产物预览', () async {
+    const path = '/desktop/outputs/login code.png';
+    final event = {
+      'seq': 14,
+      'time': 1,
+      'type': 'assistant/message',
+      'data': {
+        'turn': 1,
+        'step': 1,
+        'message': {
+          'role': 'assistant',
+          'content': [
+            {'type': 'text', 'text': '![二维码](<$path>)'},
+          ],
+        },
+      },
+    };
+    final link = _AssistantLink(
+      followSnapshot: {
+        'type': 'snapshot',
+        'header': {'version': 4, 'id': 'target', 'createdAt': 1, 'cwd': '/workspace', 'isSeeded': false},
+        'cursor': 14,
+        'records': [
+          {'type': 'event', 'event': event},
+        ],
+        'hasMore': false,
+        'assistantStream': {'revision': 0},
+      },
+      onDshCall: (input) {
+        final args = object(input['args']);
+        expect(args['workspaceFileScopeId'], 'target');
+        if (args['path'] != path) {
+          return {
+            'ok': false,
+            'error': {'code': 'workspace-file/outside-workspace', 'message': 'Outside the workspace'},
+          };
+        }
+        final stat = {'bytes': tinyPng.length, 'version': 'v1'};
+        if (input['endpoint'] == 'workspaceFiles/stat') return {'ok': true, 'value': stat};
+        expect(input['endpoint'], 'workspaceFiles/readBytes');
+        final range = object(object(args['options'])['range']);
+        final offset = range['offset'] as int;
+        final end = (offset + (range['length'] as int)).clamp(offset, tinyPng.length);
+        return {
+          'ok': true,
+          'value': {
+            ...stat,
+            'offset': offset,
+            'data': base64Encode(tinyPng.sublist(offset, end)),
+            'eof': end == tinyPng.length,
+          },
+        };
+      },
+    );
+    final root = Directory.systemTemp.createTempSync('pocket-session-file-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    addTearDown(link.frames.close);
+    const host = HostRef.webrtc('paired');
+    final container = ProviderContainer.test(
+      overrides: [
+        ...webCrossAppOverrides(),
+        activeHostProvider.overrideWith(() => FixedActiveHost(host)),
+        webCrossAccountProvider.overrideWith(_FileAccount.new),
+        desktopControllerProvider(_pairedComputer).overrideWith(() => _FileDesktop(DesktopRepository(link))),
+        imageSnapshotsProvider.overrideWithValue(ImageSnapshots(root: () async => root)),
+      ],
+    );
+    final chat = chatProvider('target');
+    container.listen(chat, (_, _) {});
+    await waitSync(() => container.read(chat.notifier).events.any((event) => event.seq == 14), '记录的二维码引用');
+    final files = container.read(artifactFilesProvider);
+
+    final inline = await ArtifactImageReader(files, turn: 1).read('target', path) as RasterImage;
+    const artifact = Artifact(path: path, origin: ArtifactOrigin.linked, turn: 1, snapshotImage: true);
+    final file = await files.materialize('target', artifact);
+    expect((inline.provider as FileImage).file.path, file.path);
+    expect(await file.readAsBytes(), tinyPng);
+    expect(
+      link.requests.where((request) => request.$1 == 'dsh.call' && request.$2['endpoint'] == 'workspaceFiles/readBytes'),
+      hasLength(1),
+    );
+
+    final workspace = container.read(workspaceSourceProvider('target'))!;
+    final stat = await workspace.stat(path);
+    expect(stat.version, 'v1');
+    expect(stat.bytes, tinyPng.length);
+    final window = await workspace.readWindow(path, offset: 3, length: 4);
+    expect(window.data, tinyPng.sublist(3, 7));
+    expect(window.eof, isFalse);
+
+    await expectLater(workspace.stat('/desktop/unlisted.png'), throwsA(isA<DshRemoteException>()));
+  });
+
+  test('原生文件上传逐块发送并返回目标会话的回执', () async {
+    final link = _AssistantLink();
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {'dsh.upload.open'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+    final bytes = Uint8List(256 * 1024 + 1)..last = 247;
+    expect(client.supportsFileUpload, isTrue);
+    final receipt = await client.uploadFile('target', bytes, name: 'picked.bin');
+    expect(receipt.receiptId, 'staged');
+    expect(link.requests.map((r) => r.$1), [
+      'dsh.upload.open',
+      'dsh.upload.chunk',
+      'dsh.upload.chunk',
+      'dsh.upload.finish',
+    ]);
+    expect(link.requests.first.$2['sessionId'], 'target');
+    expect(link.requests.first.$2['size'], bytes.length);
+    expect(link.requests[2].$2['offset'], 256 * 1024);
+    expect(base64Decode(link.requests[2].$2['data'] as String), [247]);
+  });
+
+  test('原生发送接口将 WebRTC 图片转成回执后提交正文', () async {
+    final link = _AssistantLink();
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {'dsh.upload.open', 'session/prompt'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    final image = PromptImage.fromBytes(bytes, mediaType: 'image/png', name: 'photo.png');
+    bytes[0] = 9;
+    expect(await client.prompt('target', '查看图片', images: [image], requestId: 'request'), 'request');
+    expect(link.requests.map((r) => r.$1), ['dsh.upload.open', 'dsh.upload.chunk', 'dsh.upload.finish', 'dsh.call']);
+    expect(link.requests.first.$2['mediaType'], 'image/png');
+    expect(base64Decode(link.requests[1].$2['data'] as String), [1, 2, 3]);
+    final request = object(object(link.requests.last.$2['args'])['request']);
+    expect(request['content'], [
+      {'type': 'text', 'text': '查看图片'},
+      {'type': 'file', 'receiptId': 'staged'},
+    ]);
+  });
+
+  test('客户端在上传或提交前拒绝子助手的附件回执', () async {
+    final link = _AssistantLink();
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {'dsh.upload.open', 'session/prompt'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+    client.routeSubagent(const SubagentAddress(parentSessionId: 'parent', childSessionId: 'child'));
+    await expectLater(client.uploadFile('child', [1]), throwsA(isA<DshProtocolException>()));
+    await expectLater(
+      client.prompt(
+        'child',
+        '',
+        images: [
+          PromptImage.fromBytes([1], mediaType: 'image/png'),
+        ],
+      ),
+      throwsA(isA<DshProtocolException>()),
+    );
+    await expectLater(client.prompt('child', '', fileReceiptIds: ['staged']), throwsA(isA<DshProtocolException>()));
+    expect(link.requests, isEmpty);
+  });
+
+  test('原生客户端通过已验证的桌面连接读取会话并收取、关闭事件流', () async {
+    final link = _AssistantLink();
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {r'$events', 'session/control', 'session/list'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+
+    final generation = await client.mux.ready(timeout: const Duration(seconds: 1));
+    expect(generation.clientId, 'verified-phone');
+    expect(await client.listSessions(), isEmpty);
+    expect(client.supportsEndpoint('fileUploads/upload'), isFalse);
+
+    final stream = client.mux.open('session/control', const {});
+    expect(await stream.items.first, {'type': 'projection'});
+    await stream.cancel();
+    await Future<void>.delayed(Duration.zero);
+    expect(link.requests.any((request) => request.$1 == 'dsh.stream.cancel'), isTrue);
+  });
+}

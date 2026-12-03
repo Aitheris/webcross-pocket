@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/engine_error_text.dart';
+import '../../webcross/session/agent_preset_copy.dart';
 import '../chat/run_info.dart';
 import 'schedule_editor/schedule_draft.dart' show taskRuleText;
 
@@ -111,7 +112,7 @@ String agentPresetName(AgentPresetInfo preset) =>
       'ptc' => appL10n.featuresPresetPtc,
       'minimal' => appL10n.featuresPresetMinimal,
       'cordis' => appL10n.featuresPresetCreator,
-      _ => null,
+      _ => webCrossAgentPresetCopy(preset.id)?.name,
     } ??
     (preset.name?.trim().isNotEmpty ?? false ? preset.name!.trim() : preset.id);
 
@@ -122,6 +123,6 @@ String? agentPresetDescription(AgentPresetInfo preset) =>
       'ptc' => appL10n.featuresPresetPtcDescription,
       'minimal' => appL10n.featuresPresetMinimalDescription,
       'cordis' => appL10n.featuresPresetCreatorDescription,
-      _ => null,
+      _ => webCrossAgentPresetCopy(preset.id)?.description,
     } ??
     preset.description;

@@ -110,7 +110,7 @@ class PerformanceDefaults {
     required this.recommendRemote,
   });
 
-  factory PerformanceDefaults.resolve(PerformanceSnapshot snapshot, PerformancePrefs prefs) {
+  factory PerformanceDefaults.resolve(PerformanceSnapshot snapshot, PerformancePrefs prefs, {bool? petEnabled}) {
     final light =
         snapshot.thermalLightweight ||
         switch (prefs.mode) {
@@ -124,7 +124,7 @@ class PerformanceDefaults {
       blur: prefs.blur ?? !light,
       reduceMotion: reduceMotion,
       fluidMotion: !reduceMotion && (prefs.fluid ?? !light),
-      petEnabled: !light,
+      petEnabled: petEnabled ?? !light,
       autoStartLocal: !light,
       recommendRemote: light || snapshot.tier == DeviceTier.low,
     );

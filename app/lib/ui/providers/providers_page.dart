@@ -6,22 +6,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../state/account_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/models_state.dart';
 import '../../state/providers_state.dart';
 import '../../state/read_list_cache.dart';
 import '../../state/read_list_identity.dart';
-import '../../state/settings_state.dart';
 import '../../state/subscriptions_state.dart';
-import '../account/account_page.dart';
 import '../common/app_dialog.dart';
 import '../common/list_page_row.dart';
 import '../common/read_list_status.dart';
 import '../common/status_chip.dart';
 import '../features/feature_kit.dart';
 import '../features/feature_widgets.dart';
-import '../onboarding/api_key_page.dart' show maskApiKey;
 import '../settings/index/spots.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
@@ -58,7 +54,7 @@ class ProvidersPage extends ConsumerWidget {
         official?.signOutPending != true &&
         official?.planEnabled == true &&
         _officialModelsReady(ref.watch(modelCatalogProvider));
-    final summary = _summary(ref, conn, snapshot, legacy, hasOfficial: official != null, officialReady: officialReady);
+    final summary = _summary(conn, snapshot, legacy, hasOfficial: official != null, officialReady: officialReady);
     return AppPage.list(
       title: l10n.engineProvidersTitle,
       subtitle: view.readOnly && (view.value != null || snapshot != null)
@@ -68,7 +64,7 @@ class ProvidersPage extends ConsumerWidget {
           : Text(summary),
       children: [
         const NewChatDefaultsCard(),
-        _OfficialAccounts(openAi: official, openAiReady: officialReady),
+        if (official != null) _OfficialAccounts(openAi: official, openAiReady: officialReady),
         if (legacy.isNotEmpty) _SubscriptionAccounts(statuses: legacy),
         if (view.value?.supported == false)
           FeatureMessage(
@@ -125,7 +121,6 @@ class ProvidersPage extends ConsumerWidget {
 /// every row but 「添加渠道」, and those ready to serve. Null until the
 /// custom providers are read, so the figures never jump.
 String? _summary(
-  WidgetRef ref,
   HostConnection? conn,
   ProvidersSnapshot? snapshot,
   List<SubscriptionStatus> legacy, {
@@ -134,16 +129,8 @@ String? _summary(
 }) {
   if (conn == null || snapshot == null) return null;
   final remote = !conn.isLocal;
-  final bool deepSeek;
-  if (remote) {
-    deepSeek = catalogHasDeepSeek(ref.watch(modelCatalogProvider).value);
-  } else {
-    final account = ref.watch(accountProvider);
-    deepSeek = account.signedIn || ref.watch(settingsProvider.select((s) => s.hasApiKey));
-  }
-  final total = 1 + (hasOfficial ? 1 : 0) + legacy.length + snapshot.providers.length;
+  final total = (hasOfficial ? 1 : 0) + legacy.length + snapshot.providers.length;
   final ready = [
-    deepSeek,
     officialReady,
     for (final s in legacy) s.signedIn,
     for (final p in snapshot.providers) snapshot.healthOf(p) == ProviderHealth.ready,
@@ -160,18 +147,18 @@ bool _officialModelsReady(AsyncValue<ModelCatalog?> catalog) {
       models.groups.any((group) => group.id == wire && group.models.isNotEmpty);
 }
 
-/// DeepSeek uses the app's account / API key locally and the catalog remotely.
 /// OpenAI is only added when the local bridge offers official ChatGPT sign-in.
-class _OfficialAccounts extends ConsumerWidget {
+class _OfficialAccounts extends StatelessWidget {
   const _OfficialAccounts({required this.openAi, required this.openAiReady});
 
-  final SubscriptionStatus? openAi;
+  final SubscriptionStatus openAi;
   final bool openAiReady;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final conn = ref.watch(activeConnectionProvider).value;
+    /* Pocket hides the DeepSeek setup entry and remote status row.
+    final conn = ref.watch(readListLiveConnectionProvider);
     final Widget row;
     if (conn != null && !conn.isLocal) {
       final ready = catalogHasDeepSeek(ref.watch(modelCatalogProvider).value);
@@ -202,11 +189,12 @@ class _OfficialAccounts extends ConsumerWidget {
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccountPage())),
       );
     }
+    */
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: ListPageCard(
         title: l10n.engineProvidersOfficial,
-        children: [row, if (openAi case final status?) _SubscriptionRow(status: status, ready: openAiReady)],
+        children: [_SubscriptionRow(status: openAi, ready: openAiReady)],
       ),
     );
   }
@@ -426,6 +414,8 @@ class _ProviderRow extends StatelessWidget {
 void openProviders(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProvidersPage()));
 
+/* Pocket hides the DeepSeek row that uses this catalog check.
 /// A remote engine's catalog lists DeepSeek models (account or API Key).
 bool catalogHasDeepSeek(ModelCatalog? catalog) =>
     catalog?.groups.any((g) => g.id.startsWith('deepseek') && g.models.isNotEmpty) ?? false;
+*/

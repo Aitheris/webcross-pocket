@@ -319,7 +319,9 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.voice,
       action: _backToChat,
       // l10n:keep DSH Web plugin title aliases used for deep-link matching
+      /* Pocket 隐藏语音输入的 DSH 网页入口。
       web: const DshWebTarget(pluginItem: ['语音输入', 'Voice input']),
+      */
     ),
   ]),
   FeatureSection.localized((l10n) => l10n.catalogCommunitySharingSection, [
@@ -374,6 +376,7 @@ final featureSections = <FeatureSection>[
       tile: FeatureKind.workspace,
       native: (_) => const WorkspacesPage(),
     ),
+    /* Pocket 隐藏单次打开 DSH 网页的功能卡片。
     FeatureItem.localized(
       id: 'web',
       title: (l10n) => l10n.commonWeb,
@@ -381,6 +384,7 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.webApp,
       web: const DshWebTarget(),
     ),
+    */
   ]),
   // The same pages as in 设置 (one home, one name), for people who look
   // here first; 全部设置 follows them (AllFeaturesPage).
@@ -453,7 +457,7 @@ String get pluginFeatureSection => appL10n.catalogPlugins;
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
   final sections = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
-  final items = plan.visible;
+  final items = plan.visible.where((item) => item.mode != SeatMode.webLink).toList();
   if (items.isEmpty) return sections;
   final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
   final inventory = ref.watch(seatInventoryProvider);

@@ -1091,7 +1091,7 @@ class ChatController extends Notifier<ChatState> {
 
   /// Runs a slash command line (`/compact`, `/permission read-only`) through
   /// `commands/execute`; the result shows inline as a [CommandNotice].
-  Future<bool> runCommand(String line) async {
+  Future<bool> runCommand(String line, {bool confirmed = false}) async {
     final owner = ref;
     final client = _client;
     final trimmed = line.trim();
@@ -1105,7 +1105,7 @@ class ChatController extends Notifier<ChatState> {
     // local row cannot be safely paired with a concurrent durable event.
     state = state.copyWith(clearError: true);
     try {
-      final result = await client.executeCommand(sessionId, trimmed);
+      final result = await client.executeCommand(sessionId, trimmed, confirmed: confirmed);
       if (!owner.mounted) return false;
       final id = result.commandId;
       if (id == null) {
@@ -1617,7 +1617,7 @@ class ChatController extends Notifier<ChatState> {
       if (attachment.isImage != images) continue;
       _requireCurrent(operation);
       try {
-        if (client.supportsEndpoint('fileUploads/upload')) {
+        if (client.supportsReceiptUpload) {
           final receipt = await client.uploadFile(sessionId, attachment.bytes, name: attachment.name);
           receipts.add(receipt.receiptId);
         } else {
@@ -1652,6 +1652,12 @@ class ChatController extends Notifier<ChatState> {
       for (final a in attachments)
         if (a.isImage) PromptImage.fromBytes(a.bytes, mediaType: a.mediaType!, name: a.name),
     ];
+    final ({List<PromptImage> images, List<String> receiptIds}) prepared;
+    try {
+      prepared = await client.preparePromptImages(sessionId, images);
+    } catch (error) {
+      throw _UploadFailed(error);
+    }
     Future<void> prompt(List<PromptImage> images, ({List<String> receipts, List<String> paths}) files) {
       _requireCurrent(operation);
       if (deliveryAllowed != null && !deliveryAllowed()) {
@@ -1674,7 +1680,7 @@ class ChatController extends Notifier<ChatState> {
     }
 
     try {
-      await prompt(images, staged);
+      await prompt(prepared.images, (receipts: [...prepared.receiptIds, ...staged.receipts], paths: staged.paths));
       return null;
     } on DshRemoteException catch (e) {
       if (images.isEmpty || !_imagesRefused(e) || !client.supportsFileUpload) {

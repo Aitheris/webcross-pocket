@@ -30,18 +30,24 @@ enum PromptMode {
   final String wire;
 }
 
-/// Inline image for `session/prompt` (png, jpeg, webp, gif; 20 MiB per image,
+/// Image supplied to `session/prompt` (png, jpeg, webp, gif; 20 MiB per image,
 /// 20 images and 200 MiB per message by default — see
 /// `SessionProjections.imageLimits`).
 class PromptImage {
-  const PromptImage({required this.mediaType, required this.base64Data, this.name});
+  const PromptImage({required this.mediaType, required String base64Data, this.name})
+    : _base64Data = base64Data,
+      _bytes = null;
 
-  factory PromptImage.fromBytes(List<int> bytes, {required String mediaType, String? name}) =>
-      PromptImage(mediaType: mediaType, base64Data: base64Encode(bytes), name: name);
+  PromptImage.fromBytes(List<int> bytes, {required this.mediaType, this.name})
+    : _bytes = Uint8List.fromList(bytes),
+      _base64Data = null;
 
   final String mediaType;
-  final String base64Data;
   final String? name;
+  final String? _base64Data;
+  final Uint8List? _bytes;
+
+  String get base64Data => _base64Data ?? base64Encode(_bytes!);
 
   Map<String, Object?> toJson() => {
     'type': 'image',
@@ -112,6 +118,17 @@ class WatchOptions {
 
   /// Reconcile requests not redelivered after a new Host ready generation.
   final Duration hostRequestGrace;
+}
+
+/// Optional transport for staging raw file and image bytes in the target session.
+abstract interface class SessionUploadCarrier {
+  bool get supportsSessionUpload;
+  Future<({String receiptId, FileAttachment? file})> stageAttachment(
+    String sessionId,
+    List<int> bytes, {
+    String? name,
+    String? mediaType,
+  });
 }
 
 class FileReceipt {
@@ -298,9 +315,16 @@ class DshClient {
   /// tunnels serve a fixed allow-list; `fileUploads/upload` is not on it).
   bool supportsEndpoint(String endpoint) => carrier.allowsEndpoint(endpoint);
 
+  SessionUploadCarrier? get sessionUpload => switch (carrier) {
+    SessionUploadCarrier upload when upload.supportsSessionUpload => upload,
+    _ => null,
+  };
+
+  bool get supportsReceiptUpload => sessionUpload != null || supportsEndpoint('fileUploads/upload');
+
   /// Receipt staging or the current connection's workspace upload protocol.
   bool get supportsFileUpload =>
-      supportsEndpoint('fileUploads/upload') ||
+      supportsReceiptUpload ||
       (carrier is WorkspaceUploadCarrier && (carrier as WorkspaceUploadCarrier).supportsWorkspaceUpload);
 
   /// The live connection carries the workspace upload protocol
@@ -430,6 +454,38 @@ class DshClient {
   // ---------------------------------------------------------------------------
   // Prompting
 
+  /// Stages pictures on carriers that submit them by receipt. Callers that
+  /// own a send operation can prepare first and recheck it before submission.
+  Future<({List<PromptImage> images, List<String> receiptIds})> preparePromptImages(
+    String sessionId,
+    List<PromptImage> images,
+  ) async {
+    final upload = sessionUpload;
+    if (upload == null || images.isEmpty) return (images: images, receiptIds: const <String>[]);
+    _requireReceiptSession(sessionId);
+    final generation = mux.generation;
+    final receiptIds = <String>[];
+    for (final image in images) {
+      final receipt = await upload.stageAttachment(
+        sessionId,
+        image._bytes ?? base64Decode(image.base64Data),
+        name: image.name,
+        mediaType: image.mediaType,
+      );
+      if (!identical(generation, mux.generation)) {
+        throw const DshClosedException('The attachment connection changed');
+      }
+      receiptIds.add(receipt.receiptId);
+    }
+    return (images: const <PromptImage>[], receiptIds: receiptIds);
+  }
+
+  void _requireReceiptSession(String sessionId) {
+    if (subagentRoute(sessionId) != null) {
+      throw const DshProtocolException('This subagent cannot receive attachment receipts');
+    }
+  }
+
   /// `session/prompt`; resolves once the prompt entered the Agent inbox and
   /// returns its `requestId` (echoed as `user/message.source.rpcId`).
   /// Retrying with the same [requestId] is idempotent. Content must contain
@@ -446,8 +502,14 @@ class DshClient {
     final id = requestId ?? uuidV4();
     // A routed subagent child takes messages through its parent.
     if (subagentRoute(sessionId) case final route?) {
+      if (sessionUpload != null && (images.isNotEmpty || fileReceiptIds.isNotEmpty)) {
+        _requireReceiptSession(sessionId);
+      }
       return promptSubagent(route, text, images: images, requestId: id, mode: mode, timeZone: timeZone);
     }
+    final prepared = sessionUpload != null && images.isNotEmpty
+        ? await preparePromptImages(sessionId, images)
+        : (images: images, receiptIds: const <String>[]);
     await rpc.call('session/prompt', {
       'request': {
         'requestId': id,
@@ -455,7 +517,8 @@ class DshClient {
         'mode': mode.wire,
         'content': [
           if (text.isNotEmpty) {'type': 'text', 'text': text},
-          for (final image in images) image.toJson(),
+          for (final image in prepared.images) image.toJson(),
+          for (final receipt in prepared.receiptIds) {'type': 'file', 'receiptId': receipt},
           for (final receipt in fileReceiptIds) {'type': 'file', 'receiptId': receipt},
         ],
         'clientTimeZone': ?timeZone,
@@ -493,6 +556,14 @@ class DshClient {
   /// the route and carriers without HTTP fall back to `fileUploads/upload`,
   /// whose single base64 frame is bounded by [_maxInlineUploadBytes].
   Future<FileReceipt> uploadFile(String sessionId, List<int> bytes, {String? name}) async {
+    final upload = sessionUpload;
+    if (upload != null) {
+      _requireReceiptSession(sessionId);
+      final result = await upload.stageAttachment(sessionId, bytes, name: name);
+      final file = result.file;
+      if (file == null) throw const DshProtocolException('Missing uploaded file');
+      return FileReceipt(result.receiptId, file);
+    }
     final streamed = await _uploadFileBinary(sessionId, bytes, name: name);
     if (streamed != null) return streamed;
     if (bytes.length > _maxInlineUploadBytes) {
@@ -847,21 +918,26 @@ class DshClient {
   }
 
   /// Switches a session's permission preset through the `/permission` command.
-  Future<CommandResult> setPermissionPreset(String sessionId, String preset) =>
-      executeCommand(sessionId, '/permission $preset');
+  Future<CommandResult> setPermissionPreset(String sessionId, String preset, {bool confirmed = false}) =>
+      executeCommand(sessionId, '/permission $preset', confirmed: confirmed);
 
   /// `commands/execute` (slash commands as typed in the composer).
   /// Compaction waits for model generation; its request owns the cancellation
   /// signal, so the ordinary HTTP deadline would cancel a healthy compaction.
-  Future<CommandResult> executeCommand(String sessionId, String line) async {
+  Future<CommandResult> executeCommand(String sessionId, String line, {bool confirmed = false}) async {
     final compact = RegExp(r'^/compact(?:\s|$)').hasMatch(line.trim());
-    final value = asMap(
+    return _commandResult(
       await rpc.call('commands/execute', {
         'agentId': sessionId,
         'line': line,
         'submittedAttachments': <Object?>[],
+        if (confirmed && carrier.supportsCommandConfirmation) 'confirmed': true,
       }, compact ? const Duration(minutes: 30) : null),
     );
+  }
+
+  CommandResult _commandResult(Object? raw) {
+    final value = asMap(raw);
     final result = asMapOrEmpty(value?['result']);
     return CommandResult(asString(value?['commandId']), result['kind'] == 'success', asString(result['text']));
   }

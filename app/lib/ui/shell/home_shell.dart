@@ -19,6 +19,7 @@ import '../../state/android_features.dart';
 import '../../state/drawer_view_state.dart' show drawerSelectionProvider;
 import '../../state/quick_panel_state.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
+import '../../webcross/ui/workspace/workspace.dart' show WebCrossDestination, openWebCrossWorkspace;
 import '../bots/bot_alerts.dart';
 import '../chat/chat_screen.dart';
 import '../chat/composer_toast.dart' show composerToastGap;
@@ -242,11 +243,17 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
       DrawerDestination.settings => const SettingsScreen(),
       DrawerDestination.settingsSearch => const SettingsSearchPage(),
       DrawerDestination.features => const AllFeaturesPage(),
+      DrawerDestination.webCrossTasks || DrawerDestination.webCrossBrowser => null,
     };
-    if (page == null) {
+    if (page != null) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    } else if (destination == DrawerDestination.web) {
       openDshWeb(context, ref);
     } else {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+      final workspace = destination == DrawerDestination.webCrossTasks
+          ? WebCrossDestination.tasks
+          : WebCrossDestination.browser;
+      unawaited(openWebCrossWorkspace(context, workspace));
     }
     // Close once the new page covers us, so "back" lands on the chat.
     Future<void>.delayed(AppMotion.slow, () {

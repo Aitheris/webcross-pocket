@@ -32,7 +32,7 @@ import '../../common/app_sheet.dart';
 import '../../common/list_page_row.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
-import '../../web/web_target.dart';
+// import '../../web/web_target.dart';
 import '../plugin_detail_sheet.dart' show showBundleSheet;
 import '../seats/plugin_seat_page.dart';
 import '../seats/seat_links.dart' show seatBundleOf, seatEntryTitle, seatWebOpenerProvider, seatWebTarget;
@@ -366,6 +366,7 @@ class _WebPluginsState extends ConsumerState<_WebPlugins> {
                   chevron: true,
                   onTap: () => unawaited(showBundleSheet(context, bundle)),
                 ),
+            /* Pocket 隐藏打开完整 DSH 网页的按钮。
             ListPageRow(
               key: const ValueKey('chat-plugins-web-link'),
               icon: AppIcons.webApp,
@@ -374,6 +375,7 @@ class _WebPluginsState extends ConsumerState<_WebPlugins> {
               chevron: true,
               onTap: () => ref.read(seatWebOpenerProvider)(context, ref, DshWebTarget(sessionId: widget.sessionId)),
             ),
+            */
           ],
         ),
       ],

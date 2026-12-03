@@ -15,6 +15,9 @@ app/build/
 # Gradle writes reports (problems-report.html) here even though Flutter moves the build dir
 app/android/build/
 # build outputs never belong in git
+/.webcross-build/
+/app/tool/webcross/config/config_dev.json
+/app/tool/webcross/config/ios_signing.local.json
 *.apk
 *.aab
 # golden-test failure dumps (flutter test writes them next to the goldens)

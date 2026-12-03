@@ -272,10 +272,12 @@ class ChatEmptyState extends StatelessWidget {
 
     // One slot under the subtitle: the primary pill or the workspace chip,
     // the same height, swapped in place.
+    final idleLabel = idle?.label;
+    final idleTap = idle?.onTap;
     final Widget? slot = retry != null
         ? EmptyPrimaryPill(key: const ValueKey('reconnect'), label: l10n.viewEmptyReconnect, onTap: retry)
-        : idle != null
-        ? EmptyPrimaryPill(key: ValueKey(idle.label), label: idle.label, onTap: idle.onTap)
+        : idleLabel != null && idleTap != null
+        ? EmptyPrimaryPill(key: ValueKey(idleLabel), label: idleLabel, onTap: idleTap)
         : workspace != null && connected
         ? ConstrainedBox(
             key: const ValueKey('workspace'),
@@ -516,6 +518,6 @@ class ChatIdleAction {
   const ChatIdleAction({required this.message, required this.label, required this.onTap});
 
   final String message;
-  final String label;
-  final VoidCallback onTap;
+  final String? label;
+  final VoidCallback? onTap;
 }

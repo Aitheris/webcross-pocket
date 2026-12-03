@@ -412,7 +412,9 @@ String describeProviderError(Object error) {
     if (code == 'gateway/method-not-found' || code == 'gateway/not-found') {
       return appL10n.stateProviderUnsupported;
     }
-    if (error.isGatewayError) {
+    if (code == 'provider/key-required') return appL10n.engineProviderKeyFirst;
+    if (code == 'pocket/settings-not-allowed') return appL10n.webCrossProviderManaged;
+    if (error.isGatewayError || code == 'pocket/endpoint-unavailable' || code == 'desktop-locked') {
       final reason = engineErrorReason(error);
       if (reason != null) return reason;
     }
@@ -632,6 +634,7 @@ class ProviderActions {
       try {
         await backend.storeKey(keyRef, draft.apiKey);
       } catch (error) {
+        _ref.invalidate(customProvidersProvider);
         throw ProviderFailure(appL10n.stateProviderKeySaveFailed(describeProviderError(error)), savedId: id);
       }
       if (backend.isLocal) {
