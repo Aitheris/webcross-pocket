@@ -4,6 +4,7 @@ import Photos
 import QuickLook
 import UIKit
 import UserNotifications
+import dnssd
 
 /// Resolves localized strings from Runner's `.lproj` bundles following an explicit locale
 /// override, `flutter.app_language` (`lib/state/locale_state.dart`), or system languages,
@@ -175,19 +176,128 @@ func onMain(_ work: @escaping () -> Void) {
 
 // MARK: - dsh/app
 
+private func pocketPrefix(_ data: Data) -> Int? {
+  var head: UnsafeMutablePointer<ifaddrs>?
+  guard getifaddrs(&head) == 0, let first = head else { return nil }
+  defer { freeifaddrs(first) }
+  func bytes(_ address: UnsafeMutablePointer<sockaddr>) -> Data? {
+    switch Int32(address.pointee.sa_family) {
+    case AF_INET:
+      var ip = UnsafeRawPointer(address).assumingMemoryBound(to: sockaddr_in.self).pointee.sin_addr
+      return withUnsafeBytes(of: &ip) { Data($0) }
+    case AF_INET6:
+      var ip = UnsafeRawPointer(address).assumingMemoryBound(to: sockaddr_in6.self).pointee.sin6_addr
+      return withUnsafeBytes(of: &ip) { Data($0) }
+    default: return nil
+    }
+  }
+  var next = head
+  while let entry = next?.pointee {
+    next = entry.ifa_next
+    guard String(cString: entry.ifa_name).hasPrefix("en"),
+          let address = entry.ifa_addr, bytes(address) == data,
+          let mask = entry.ifa_netmask, let value = bytes(mask) else { continue }
+    return value.reduce(0) { $0 + $1.nonzeroBitCount }
+  }
+  return nil
+}
+
 private final class AppChannel {
   private let channel: FlutterMethodChannel
 
   init(messenger: any FlutterBinaryMessenger) {
+    var queries: [String: PocketDNSQuery] = [:]
     channel = FlutterMethodChannel(name: "dsh/app", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "getTimeZoneId": result(TimeZone.current.identifier)
+      case "pocketPrefix":
+        guard let ip = call.arguments as? FlutterStandardTypedData else { result(nil); return }
+        result(pocketPrefix(ip.data))
+      case "cancelPocketLan":
+        if let id = call.arguments as? String { queries[id]?.finish() }
+        result(nil)
+      case "discoverPocketLan":
+        guard let params = call.arguments as? [String: String],
+              let id = params["id"], let name = params["name"],
+              name.range(of: #"^[a-f0-9]{24}\._wc-pocket\._tcp\.local$"#, options: .regularExpression) != nil
+        else {
+          result([])
+          return
+        }
+        let query = PocketDNSQuery(name: name) { values in
+          queries.removeValue(forKey: id)
+          result(values)
+        }
+        queries[id] = query
+        query.start()
       // iOS doesn't let an app bring itself forward.
       case "bringToFront": result(nil)
       default: result(FlutterMethodNotImplemented)
       }
     }
+  }
+}
+
+private final class PocketDNSQuery {
+  private let name: String
+  private var records: [[String: Any]] = []
+  private var result: FlutterResult?
+  private var reference: DNSServiceRef?
+  private var deadline: DispatchWorkItem?
+
+  init(name: String, result: @escaping FlutterResult) {
+    self.name = name
+    self.result = result
+  }
+
+  func start() {
+    let status = DNSServiceQueryRecord(
+      &reference, 0, 0, name, UInt16(kDNSServiceType_TXT), UInt16(kDNSServiceClass_IN),
+      { _, flags, scope, error, _, _, _, length, data, _, context in
+        guard let context else { return }
+        let query = Unmanaged<PocketDNSQuery>.fromOpaque(context).takeUnretainedValue()
+        if error != kDNSServiceErr_NoError {
+          query.finish()
+        } else if flags & DNSServiceFlags(kDNSServiceFlagsAdd) != 0, let data {
+          let payload = Data(bytes: data, count: Int(length))
+          var text: [String] = []
+          var index = payload.startIndex
+          while index < payload.endIndex {
+            let size = Int(payload[index])
+            index += 1
+            guard index + size <= payload.endIndex,
+                  let value = String(data: payload[index..<(index + size)], encoding: .utf8) else {
+              return
+            }
+            text.append(value)
+            index += size
+          }
+          if text.count == 4 {
+            query.records.append(["fields": text, "scope": Int(scope)])
+          }
+        }
+      },
+      Unmanaged.passUnretained(self).toOpaque()
+    )
+    guard status == kDNSServiceErr_NoError, let reference,
+          DNSServiceSetDispatchQueue(reference, .main) == kDNSServiceErr_NoError else {
+      finish()
+      return
+    }
+    let timeout = DispatchWorkItem { self.finish() }
+    deadline = timeout
+    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(900), execute: timeout)
+  }
+
+  func finish() {
+    guard let result else { return }
+    self.result = nil
+    deadline?.cancel()
+    deadline = nil
+    if let reference { DNSServiceRefDeallocate(reference) }
+    reference = nil
+    result(records)
   }
 }
 
