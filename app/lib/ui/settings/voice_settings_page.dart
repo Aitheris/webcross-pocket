@@ -271,13 +271,14 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
               value: call.cue,
               onChanged: (on) => unawaited(calls.edit((saved) => saved.copyWith(cue: on))),
             ),
-            SettingsSwitchTile(
-              key: const ValueKey('speech-call-background'),
-              title: l10n.speechCallBackground,
-              subtitle: l10n.speechCallBackgroundHint,
-              value: call.background,
-              onChanged: (on) => unawaited(calls.edit((saved) => saved.copyWith(background: on))),
-            ),
+            if (!wordsForIos)
+              SettingsSwitchTile(
+                key: const ValueKey('speech-call-background'),
+                title: l10n.speechCallBackground,
+                subtitle: l10n.speechCallBackgroundHint,
+                value: call.background,
+                onChanged: (on) => unawaited(calls.edit((saved) => saved.copyWith(background: on))),
+              ),
           ],
         ),
       ],
