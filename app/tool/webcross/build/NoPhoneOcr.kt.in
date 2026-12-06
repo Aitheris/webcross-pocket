@@ -1,0 +1,13 @@
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import android.content.Context
+
+@Suppress("UNUSED_PARAMETER")
+internal object MlKitLocalOcr : LocalOcr by NoLocalOcr {
+    const val PREFS = "dsh_phone_local_ocr"
+    const val KEY = "enabled"
+    const val enabled = false
+    fun get(context: Context) = this
+    fun enabledEpoch(): Long? = null
+    fun setEnabled(value: Boolean) = Unit
+}

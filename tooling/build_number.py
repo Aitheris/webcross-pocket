@@ -21,6 +21,7 @@ so a timezone or DST change can't make it go backwards.
 import argparse
 import datetime
 import sys
+from typing import Optional
 
 EPOCH_YEAR = 2026
 UTC_OFFSET = datetime.timezone(datetime.timedelta(hours=8), "UTC+8")
@@ -28,7 +29,7 @@ MAX_VERSION_CODE = 2_100_000_000
 YEAR_SPAN = 100_000_000
 
 
-def build_number(at: datetime.datetime | None = None) -> int:
+def build_number(at: Optional[datetime.datetime] = None) -> int:
     """The versionCode for a build at [at] (timezone-aware; default now)."""
     if at is None:
         at = datetime.datetime.now(datetime.timezone.utc)

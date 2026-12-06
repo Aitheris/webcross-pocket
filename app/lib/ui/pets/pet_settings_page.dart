@@ -65,8 +65,8 @@ class PetSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final hasOutsideOverlay =
-        !isDesktop && (ref.watch(androidSystemFeaturesProvider) || ref.watch(operatingSystemProvider) == 'ios');
+    // Pocket strips UIBackgroundModes: audio on iOS, which AVPictureInPictureController requires.
+    final hasOutsideOverlay = !isDesktop && ref.watch(androidSystemFeaturesProvider);
     final prefs = ref.watch(petPrefsProvider);
     final id = ref.watch(displayedPetIdProvider);
     final pack = id == noPetId ? null : ref.watch(petPackProvider(id)).value;
