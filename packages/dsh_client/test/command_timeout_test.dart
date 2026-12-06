@@ -106,6 +106,19 @@ class _Response extends Stream<List<int>> implements HttpClientResponse {
 }
 
 void main() {
+  test('host commands keep the original HTTP payload after a permission confirmation', () async {
+    final http = _SlowHttp(Duration.zero);
+    final client = DshClient(DshConnection(Uri.parse('http://localhost'), httpClient: http));
+    addTearDown(client.close);
+
+    final result = await client.setPermissionPreset('s1', 'danger-full-access', confirmed: true);
+    final envelope = jsonDecode(utf8.decode(http.requests.single.bytes)) as Map<String, Object?>;
+    expect(result.success, isTrue);
+    expect(envelope['payload'], {
+      'args': {'agentId': 's1', 'line': '/permission danger-full-access', 'submittedAttachments': []},
+    });
+  });
+
   for (final line in ['/compact', '  /compact  ', '/compact\n']) {
     test('$line survives the ordinary 120 second HTTP deadline', () {
       fakeAsync((async) {
