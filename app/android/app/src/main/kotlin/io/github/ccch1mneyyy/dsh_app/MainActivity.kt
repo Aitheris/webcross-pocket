@@ -290,6 +290,7 @@ class MainActivity : FlutterActivity() {
         appChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dsh/app")
         appChannel!!.setMethodCallHandler { call, result ->
             when (call.method) {
+                "getPocketDeviceModel" -> result.success(Build.MODEL)
                 "getTimeZoneId" -> result.success(TimeZone.getDefault().id)
                 "recentsTaskHidden" -> {
                     val prefs = getPreferences(MODE_PRIVATE)
