@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dsh_client/companion.dart';
 import 'package:dsh_client/dsh_client.dart' show DshProtocolException;
@@ -596,5 +597,92 @@ void main() {
     store.importLegacy(read);
     expect(store.cards(), hasLength(1));
     expect(store.migrationCleanup(), hasLength(1));
+  });
+
+  test('file-backed store keeps rollback journal mode (no WAL) and leaves newer-schema files untouched', () {
+    store.close();
+    final path = '${directory.path}/journal.sqlite';
+    final db = sqlite3.open(path);
+    store = CompanionMemoryStore(db, nowMilliseconds: () => now, createId: createId);
+    expect(db.select('PRAGMA journal_mode').single['journal_mode'], isNot('wal'));
+    store.close();
+
+    final futurePath = '${directory.path}/future-delete.sqlite';
+    final futureDb = sqlite3.open(futurePath)
+      ..execute('PRAGMA journal_mode = DELETE')
+      ..execute('PRAGMA user_version = 99');
+    expect(futureDb.select('PRAGMA journal_mode').single['journal_mode'], 'delete');
+    expect(
+      () => CompanionMemoryStore(futureDb, nowMilliseconds: () => now, createId: createId),
+      throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'companion/newer-store')),
+    );
+    final inspect = sqlite3.open(futurePath);
+    try {
+      expect(inspect.select('PRAGMA journal_mode').single['journal_mode'], 'delete');
+      expect(inspect.select('PRAGMA user_version').single['user_version'], 99);
+    } finally {
+      inspect.close();
+    }
+  });
+
+  test('batched memoryEmbeddings preserves domain, revision, ancestor, norm and order invariants', () {
+    const idShared = '00000000-0000-4000-8000-000000000101';
+    const idWithdrawn = '00000000-0000-4000-8000-000000000102';
+    const idDamaged = '00000000-0000-4000-8000-000000000103';
+    const idParent = '00000000-0000-4000-8000-000000000104';
+    const idStaleChild = '00000000-0000-4000-8000-000000000105';
+    for (final (id, text) in [
+      (idShared, 'shared card'),
+      (idWithdrawn, 'withdrawn card'),
+      (idDamaged, 'damaged card'),
+      (idParent, 'parent card'),
+      (idStaleChild, 'stale child'),
+    ]) {
+      store.saveManual(
+        CompanionMemory(id: id, text: text),
+        expectedRowRev: null,
+        currentValueChange: true,
+        realityKnown: true,
+      );
+    }
+    expect(store.saveMemoryEmbedding(characterId: null, cardId: idShared, rowRevision: 1, modelKey: 'm', vector: [3, 4]), isTrue);
+    expect(store.saveMemoryEmbedding(characterId: null, cardId: idWithdrawn, rowRevision: 1, modelKey: 'm', vector: [1, 0]), isTrue);
+    expect(store.saveMemoryEmbedding(characterId: null, cardId: idParent, rowRevision: 1, modelKey: 'm', vector: [0, 1]), isTrue);
+    expect(store.saveMemoryEmbedding(characterId: null, cardId: idStaleChild, rowRevision: 1, modelKey: 'm', vector: [1, 0]), isTrue);
+
+    // Withdraw idWithdrawn, damage idDamaged's vector norm, and make idStaleChild reference an outdated parent rev.
+    database.execute("UPDATE memory_cards SET status = 'withdrawn' WHERE id = ?", [idWithdrawn]);
+    final badVec = ByteData(8)
+      ..setFloat32(0, 2.0, Endian.little)
+      ..setFloat32(4, 0.0, Endian.little);
+    database.execute(
+      'INSERT INTO memory_embeddings(card_id,card_row_rev,model_key,dimensions,vector,created_at_ms) VALUES(?,1,?,2,?,?)',
+      [idDamaged, 'm', badVec.buffer.asUint8List(), now],
+    );
+    database.execute(
+      'INSERT INTO memory_card_references(card_id,parent_card_id,parent_row_rev) VALUES(?,?,99)',
+      [idStaleChild, idParent],
+    );
+
+    final result = store.memoryEmbeddings(
+      characterId: null,
+      candidates: [
+        {'id': idParent, 'row_rev': 1},
+        // Duplicate idShared: one stale rev, one current rev — must still return idShared!
+        {'id': idShared, 'row_rev': 999},
+        {'id': idShared, 'row_rev': 1},
+        {'id': idWithdrawn, 'row_rev': 1},
+        {'id': idDamaged, 'row_rev': 1},
+        {'id': idStaleChild, 'row_rev': 1},
+        {'id': 'nonexistent', 'row_rev': 1},
+      ],
+      modelKey: 'm',
+      dimensions: 2,
+    );
+    expect(result.keys.toList(), [idParent, idShared]);
+    expect(result[idParent]![0], closeTo(0.0, 1e-6));
+    expect(result[idParent]![1], closeTo(1.0, 1e-6));
+    expect(result[idShared]![0], closeTo(0.6, 1e-6));
+    expect(result[idShared]![1], closeTo(0.8, 1e-6));
   });
 }

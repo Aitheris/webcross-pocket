@@ -138,6 +138,9 @@ class CompanionMemoryStore {
       if (version > 22) {
         throw const DshRemoteException('companion/newer-store', 'This memory store needs a newer app', {'status': 409});
       }
+      // Do NOT enable WAL here: Android's CompanionMapLedger / CompanionReminderLedger
+      // open memory.sqlite in the same process via Android's built-in SQLite without WAL,
+      // which would clash on -shm locks with Dart's bundled sqlite3 library.
       if (version == 0) {
         _transaction(() {
           _db.execute(_schema);
