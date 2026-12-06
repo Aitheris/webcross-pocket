@@ -409,7 +409,7 @@ class _SessionPermissionPageState extends ConsumerState<SessionPermissionPage> {
       _busy = true;
       _picked = value;
     });
-    final ok = await ref.read(chatProvider(widget.sessionId).notifier).runCommand('/permission $value');
+    final ok = await ref.read(chatProvider(widget.sessionId).notifier).runCommand('/permission $value', confirmed: true);
     if (!mounted) return;
     ref.invalidate(permissionStateProvider(widget.sessionId));
     setState(() {

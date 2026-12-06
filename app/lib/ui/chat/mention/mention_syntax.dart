@@ -5,9 +5,10 @@
 import 'package:dsh_client/dsh_client.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../webcross/protocol/workflow_reference.dart';
 
 /// What a reference points at.
-enum MentionKind { file, folder, session }
+enum MentionKind { file, folder, session, workflow }
 
 /// One reference span `[start, end)` of a text, and how it reads.
 class MentionToken {
@@ -16,6 +17,10 @@ class MentionToken {
   /// The token for [raw] placed at [start]; null when [raw] is not a
   /// reference.
   static MentionToken? fromRaw(String raw, int start) {
+    final workflow = workflowReferences(raw).firstOrNull;
+    if (workflow != null && workflow.start == 0 && workflow.end == raw.length) {
+      return MentionToken(start: start, end: start + raw.length, kind: MentionKind.workflow, label: workflow.label);
+    }
     final session = sessionMentionPattern.matchAsPrefix(raw);
     if (session != null && session.end == raw.length) {
       return MentionToken(
@@ -97,12 +102,16 @@ final RegExp _trailingPunctuation = RegExp(r'[.,;:!?，。；：！？、）)]+$
 ///   dot inside the name, or `~`) — a lone `@word` stays text;
 /// - trailing punctuation is not part of a bare path.
 List<MentionToken> parseMessageMentions(String text, {Iterable<String> labels = const []}) {
-  if (!text.contains('@')) return const [];
-  final tokens = <MentionToken>[];
+  final tokens = [
+    for (final ref in workflowReferences(text))
+      MentionToken(start: ref.start, end: ref.end, kind: MentionKind.workflow, label: ref.label),
+  ];
+  if (!text.contains('@')) return tokens;
+  bool free(int start, int end) => !tokens.any((t) => t.start < end && start < t.end);
   for (final m in sessionMentionPattern.allMatches(text)) {
+    if (!free(m.start, m.end)) continue;
     tokens.add(MentionToken(start: m.start, end: m.end, kind: MentionKind.session, label: unescapeMentionLabel(m[1]!)));
   }
-  bool free(int start, int end) => !tokens.any((t) => t.start < end && start < t.end);
 
   final known = labels.where((l) => l.isNotEmpty).toList()..sort((a, b) => b.length.compareTo(a.length));
   if (known.isNotEmpty) {

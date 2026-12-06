@@ -59,6 +59,8 @@ OnboardingStep? initialOnboardingStep({
   required OnboardingPrefs prefs,
   bool hasCustomProvider = false,
 }) {
+  if (status is UnavailableRuntimeStatus) return null;
+
   final installedCurrent = status.installedVersion != null && status.installedVersion == status.bundledVersion;
   final needsRuntime = switch (status.phase) {
     RuntimePhase.notInstalled || RuntimePhase.installing => true,

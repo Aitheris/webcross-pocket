@@ -38,7 +38,7 @@ import '../terminal/terminal_page.dart';
 import '../theme/app_icons.dart';
 import '../web/web_target.dart';
 import '../workspace/workspaces_page.dart';
-import 'feature_widgets.dart' show openSessionInChat;
+import '../common/session_navigation.dart';
 import 'jobs_page.dart';
 import 'permission_page.dart';
 import 'schedules_page.dart';
@@ -319,7 +319,9 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.voice,
       action: _backToChat,
       // l10n:keep DSH Web plugin title aliases used for deep-link matching
+      /* Pocket 隐藏语音输入的 DSH 网页入口。
       web: const DshWebTarget(pluginItem: ['语音输入', 'Voice input']),
+      */
     ),
   ]),
   FeatureSection.localized((l10n) => l10n.catalogCommunitySharingSection, [
@@ -374,6 +376,7 @@ final featureSections = <FeatureSection>[
       tile: FeatureKind.workspace,
       native: (_) => const WorkspacesPage(),
     ),
+    /* Pocket 隐藏单次打开 DSH 网页的功能卡片。
     FeatureItem.localized(
       id: 'web',
       title: (l10n) => l10n.commonWeb,
@@ -381,6 +384,7 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.webApp,
       web: const DshWebTarget(),
     ),
+    */
   ]),
   // The same pages as in 设置 (one home, one name), for people who look
   // here first; 全部设置 follows them (AllFeaturesPage).
@@ -476,7 +480,7 @@ final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref)
   final community = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
   final sections = community ? base : _withoutCommunity(base);
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
-  final items = plan.visible;
+  final items = plan.visible.where((item) => item.mode != SeatMode.webLink).toList();
   if (items.isEmpty) return sections;
   final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
   final inventory = ref.watch(seatInventoryProvider);

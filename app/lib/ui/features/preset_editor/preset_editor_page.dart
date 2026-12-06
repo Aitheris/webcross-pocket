@@ -30,6 +30,7 @@ import '../../shell/page_frame.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../feature_format.dart';
+import '../../common/session_navigation.dart';
 import '../feature_widgets.dart';
 import '../schedule_editor/schedule_pickers.dart';
 import 'preset_composition.dart';

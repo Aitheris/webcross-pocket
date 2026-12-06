@@ -26,7 +26,7 @@ import '../plugins/seats/seat_probe.dart';
 import '../settings/search/settings_search_page.dart';
 import '../settings/settings_screen.dart';
 import 'feature_catalog.dart';
-import 'feature_widgets.dart';
+import '../common/session_navigation.dart';
 
 /// Opens DSH Web on a target; tests swap it for a recorder.
 typedef DshWebOpener = void Function(BuildContext context, WidgetRef ref, DshWebTarget target);

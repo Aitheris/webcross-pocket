@@ -161,7 +161,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     fun removeSink(sink: EventSink) = synchronized(sinks) { sinks -= sink }
 
     internal fun shouldAutoStart(autoStart: Boolean): Boolean =
-        !safShare.state.runtimeBlocked &&
+        LOCAL_RUNTIME_ENABLED && !safShare.state.runtimeBlocked &&
             LaunchStart.shouldStart(autoStart, phase.wire, safeState.wire, autoSafe(), strikes)
 
     fun status(): Map<String, Any?> {
@@ -411,6 +411,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         mode: String? = null,
         visualReplies: Boolean = pendingVisualReplies,
     ) {
+        check(LOCAL_RUNTIME_ENABLED) { "Local runtime is disabled in this build" }
         safShare.state.requireRuntimeAvailable()
         pendingPhoneStorage = phoneStorage
         pendingVisualReplies = visualReplies
@@ -435,7 +436,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     }
 
     @Synchronized internal fun prepareServiceStart(recreated: Boolean): Boolean {
-        if (safShare.state.runtimeBlocked) return false
+        if (!LOCAL_RUNTIME_ENABLED || safShare.state.runtimeBlocked) return false
         if (resetting || phase == Phase.INSTALLING || phase == Phase.STOPPING) return false
         val options = serviceRecovery.optionsForStart(recreated) ?: run {
             if (recreated) note("[dsh-app] service recreation skipped: no recoverable launch options")
@@ -1411,6 +1412,8 @@ class RuntimeController private constructor(private val app: Context) : DshProce
 
     companion object {
         private const val PREFS = "dsh_runtime"
+        // Android makes its first launch decision before the Flutter product override is available.
+        private const val LOCAL_RUNTIME_ENABLED = false
         private const val K_SAFE_STATE = "safeState"
         private const val K_SAFE_REASON = "safeReason"
         private const val K_STRIKES = "strikes"

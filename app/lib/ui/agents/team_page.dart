@@ -318,7 +318,7 @@ class _MembersTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListPageCard(
+        ?(members.isEmpty ? null : ListPageCard.new)?.call(
           children: [
             for (final (i, view) in members.indexed)
               FadeSlideIn(

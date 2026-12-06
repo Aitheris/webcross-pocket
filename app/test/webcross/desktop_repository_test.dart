@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dsh_app/webcross/account/account_models.dart';
+import 'package:dsh_app/webcross/desktop/browser_models.dart';
 import 'package:dsh_app/webcross/desktop/desktop_link.dart';
 import 'package:dsh_app/webcross/desktop/desktop_repository.dart';
 import 'package:dsh_app/webcross/desktop/task_models.dart';
@@ -41,6 +42,125 @@ class _RecordingLink extends DesktopLink {
 }
 
 void main() {
+  test('浏览器状态和页面生命周期按桌面格式读取', () {
+    final source = <String, Object?>{
+      'fleetId': 'fleet',
+      'name': 'Browser',
+      'state': 'online',
+      'canOpen': false,
+      'canClose': true,
+      'pagesReady': false,
+      'pages': [
+        {'pageId': 'p', 'title': 'Page', 'url': 'https://example.org', 'active': true, 'lifecycle': 'loading'},
+      ],
+    };
+    final browser = BrowserInstance.fromJson(source);
+    expect(browser.hasLivePages, isFalse);
+    expect(browser.pages.single.lifecycle, BrowserPageLifecycle.loading);
+    for (final key in ['pagesReady', 'canOpen', 'canClose']) {
+      expect(() => BrowserInstance.fromJson({...source}..remove(key)), throwsA(isA<TypeError>()));
+    }
+  });
+
+  test('申请与释放按订阅编号分别提交，重新申请不沿用前次控制编号', () async {
+    var grant = 0;
+    final link = _RecordingLink({
+      'preview.live.acquire': (_) => {'controlId': 'grant-${++grant}'},
+    });
+    final repository = DesktopRepository(link);
+    expect(await repository.acquireControl('view', 'pause'), 'grant-1');
+    await repository.releaseControl('view');
+    expect(await repository.acquireControl('view', null), 'grant-2');
+    expect(link.requests, [
+      [
+        'preview.live.acquire',
+        {'subscriptionId': 'view', 'pauseId': 'pause'},
+      ],
+      [
+        'preview.live.release',
+        {'subscriptionId': 'view'},
+      ],
+      [
+        'preview.live.acquire',
+        {'subscriptionId': 'view'},
+      ],
+    ]);
+  });
+
+  test('浏览历史时新增 31 条操作可分两页取全，同一任务只展示最新动作', () async {
+    Json row(int id, {String? task, int? updated}) => {
+      'executionId': '$id',
+      'method': 'Page.observe',
+      'taskId': task,
+      'status': 'running',
+      'createdAt': id,
+      'updatedAt': updated ?? id,
+    };
+    final link = _RecordingLink({
+      'browser.timeline': (query) {
+        if (query['cursor'] == 'older') {
+          return {
+            'actions': [row(1)],
+            'latestCursor': '2',
+          };
+        }
+        if (query['afterCursor'] == '2') {
+          return {
+            'actions': [for (var i = 3; i <= 32; i++) row(i)],
+            'latestCursor': '33',
+            'nextNewerCursor': '32',
+          };
+        }
+        if (query['afterCursor'] == '32') {
+          return {
+            'actions': [row(33)],
+            'latestCursor': '33',
+          };
+        }
+        return {
+          'actions': [row(2)],
+          'latestCursor': '2',
+          'nextCursor': 'older',
+        };
+      },
+    });
+    final repo = DesktopRepository(link);
+    var view = await repo.browserTimeline('fleet', 'page');
+    view = view.append(await repo.browserTimeline('fleet', 'page', cursor: view.nextCursor), newer: false);
+    final latest = BrowserTimeline.fromJson({
+      'actions': [for (var i = 33; i > 3; i--) row(i)],
+      'latestCursor': '33',
+    });
+    view = view.refresh(latest);
+    expect(view.actions.length, 2);
+    expect(view.hasNewer, isTrue);
+    view = view.append(await repo.browserTimeline('fleet', 'page', afterCursor: view.latestCursor), newer: true);
+    expect(view.nextNewerCursor, '32');
+    expect(view.hasNewer, isTrue);
+    view = view.append(await repo.browserTimeline('fleet', 'page', afterCursor: view.nextNewerCursor), newer: true);
+    expect(view.hasNewer, isFalse);
+    expect(view.actions.map((action) => action.createdAt), [for (var i = 33; i > 0; i--) i]);
+    view = view.append(
+      BrowserTimeline.fromJson({
+        'actions': [row(34, task: 'task'), row(35, task: 'task')],
+      }),
+      newer: true,
+    );
+    view = view.refresh(
+      BrowserTimeline.fromJson({
+        'actions': [row(35, task: 'task', updated: 45)],
+      }),
+    );
+    view = view.refresh(
+      BrowserTimeline.fromJson({
+        'actions': [row(35, task: 'task', updated: 41)],
+      }),
+    );
+    expect(view.actions.singleWhere((action) => action.taskId == 'task').updatedAt, 45);
+    expect(view.actions.first.executionId, '35');
+    expect(view.actions.length, 34);
+  });
+
   test('requests approval without a connection ID and responds to signaling heartbeats', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
@@ -147,11 +267,12 @@ void main() {
       },
     });
     final repository = DesktopRepository(link);
-    final first = await repository.taskExecutionPage(_task, locale: 'zh');
+    final first = await repository.taskExecutionPage(_task);
     final step = first.items.single as TimelineCall;
-    final older = await repository.taskExecutionPage(_task, locale: 'zh', page: 2, snapshot: first.execution!.snapshot);
-    await repository.taskExecutionPage(_task, locale: 'zh', parentId: step.id, snapshot: first.execution!.snapshot);
+    final older = await repository.taskExecutionPage(_task, page: 2, snapshot: first.execution!.snapshot);
+    await repository.taskExecutionPage(_task, parentId: step.id, snapshot: first.execution!.snapshot);
     expect(first.sessionId, 'original-session');
+    expect(step.action, 'Page.observe');
     expect(first.currentTask.status, TaskStatus.running);
     expect(first.append(older).execution?.page, 2);
     expect(link.requests, [
@@ -159,7 +280,6 @@ void main() {
         'tasks.detail',
         {
           'taskId': _task,
-          'locale': 'zh',
           'execution': {'order': 'desc', 'page': 1},
         },
       ],
@@ -167,7 +287,6 @@ void main() {
         'tasks.detail',
         {
           'taskId': _task,
-          'locale': 'zh',
           'execution': {'order': 'desc', 'page': 2, 'snapshot': 90},
         },
       ],
@@ -175,7 +294,6 @@ void main() {
         'tasks.detail',
         {
           'taskId': _task,
-          'locale': 'zh',
           'execution': {'order': 'desc', 'page': 1, 'parentId': 17, 'snapshot': 90},
         },
       ],

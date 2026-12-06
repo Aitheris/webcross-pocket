@@ -10,8 +10,17 @@ import 'drawer_destination.dart';
 class QuickPanelPrefs {
   const QuickPanelPrefs({this.swipe = true, this.items = defaultItems});
 
+  // Pocket only exposes shortcuts that work without the local engine.
+  static const availableDestinations = [
+    DrawerDestination.remote,
+    DrawerDestination.plugins,
+    DrawerDestination.settings,
+    DrawerDestination.settingsSearch,
+    DrawerDestination.features,
+  ];
+
   /// What an install that never chose anything lists.
-  static const defaultItems = [DrawerDestination.plugins, DrawerDestination.engine, DrawerDestination.settings];
+  static const defaultItems = [DrawerDestination.plugins, DrawerDestination.settings];
 
   /// A left swipe over the chat opens the panel.
   final bool swipe;
@@ -46,14 +55,19 @@ class QuickPanelController extends Notifier<QuickPanelPrefs> {
       state = QuickPanelPrefs(
         swipe: prefs.getBool(swipeKey) ?? true,
         // An id no destination answers to (one that was removed) is dropped.
-        items: stored == null
-            ? QuickPanelPrefs.defaultItems
-            : {for (final id in stored) ?DrawerDestination.values.asNameMap()[id]}.toList(),
+        items: _availableItems(
+          stored == null
+              ? QuickPanelPrefs.defaultItems
+              : {for (final id in stored) ?DrawerDestination.values.asNameMap()[id]},
+        ),
       );
     } catch (_) {
       // No preferences backend: the defaults, for this run.
     }
   }
+
+  List<DrawerDestination> _availableItems(Iterable<DrawerDestination> items) =>
+      List.unmodifiable(items.where(QuickPanelPrefs.availableDestinations.contains));
 
   /// Applies after the stored values are in, so a late load can't undo a
   /// change made right after launch.
@@ -71,7 +85,7 @@ class QuickPanelController extends Notifier<QuickPanelPrefs> {
   Future<void> setItems(List<DrawerDestination> items) async {
     await _loaded;
     if (!ref.mounted) return;
-    state = state.copyWith(items: List.unmodifiable(items));
+    state = state.copyWith(items: _availableItems(items));
     try {
       await (await SharedPreferences.getInstance()).setStringList(itemsKey, [for (final d in items) d.name]);
     } catch (_) {

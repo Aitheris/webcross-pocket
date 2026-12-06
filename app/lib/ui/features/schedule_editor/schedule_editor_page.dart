@@ -33,6 +33,7 @@ import '../../settings/settings_widgets.dart';
 import '../../shell/page_frame.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
+import '../../common/session_navigation.dart';
 import '../feature_widgets.dart';
 import 'cron.dart';
 import 'schedule_authorization.dart';

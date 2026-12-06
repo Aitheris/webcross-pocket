@@ -13,31 +13,33 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/android_features.dart';
 import '../../state/app_mode_state.dart';
-import '../../state/engine_settings_state.dart';
+// import '../../state/engine_settings_state.dart';
 import '../../state/quick_panel_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/slim_mode_state.dart';
 import '../../state/table_tint_state.dart';
 import '../../state/ui_mode_state.dart';
-import '../engine_settings/namespace_copy.dart';
+// import '../engine_settings/namespace_copy.dart';
 import '../modes/mode_switch.dart';
-import '../engine_settings/schema_form.dart';
+// import '../engine_settings/schema_form.dart';
 import '../shell/page_frame.dart';
 import '../shell/quick_panel.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../web/dsh_web_launcher.dart';
+// import '../web/dsh_web_launcher.dart';
 import 'quick_panel_items_sheet.dart';
 import 'settings_widgets.dart';
 import 'slim_mode_section.dart';
 
+/* Pocket hides the web-only settings form.
 SchemaFieldSpec _field(String ns, String key) => SchemaFieldSpec(ns, [key], copy: copyOf(ns, [key]));
+*/
 
 class InterfacePage extends ConsumerWidget {
   const InterfacePage({super.key});
 
-  /// The web app's settings on the host's engine.
-  static const namespaces = ['ui-settings', 'ui-chat', 'ui-conversation'];
+  // The web app's settings on the host's engine.
+  // static const namespaces = ['ui-settings', 'ui-chat', 'ui-conversation'];
 
   /// The new home takes over from the bottom of the stack (this page closes
   /// with the rest; the way back is the new home).
@@ -50,10 +52,10 @@ class InterfacePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final mode = ref.watch(uiModeProvider.select((s) => s.mode));
+    // final mode = ref.watch(uiModeProvider.select((s) => s.mode));
     final settings = ref.watch(settingsProvider);
     final tableTint = ref.watch(tableTintProvider);
-    final engine = ref.watch(engineSettingsProvider).value;
+    // final engine = ref.watch(engineSettingsProvider).value;
     final quickPanel = ref.watch(quickPanelProvider);
     final startup = ref.watch(appModeProvider.select((s) => s.startup));
     final modes = ref.watch(slimModeProvider.select((s) => s.modes));
@@ -81,6 +83,7 @@ class InterfacePage extends ConsumerWidget {
               ),
             ],
           ),
+        /* Pocket 隐藏网页首页模式。
         SettingsSection(
           title: l10n.hubInterfaceHome,
           spot: Spots.uiMode,
@@ -102,6 +105,7 @@ class InterfacePage extends ConsumerWidget {
               ),
           ],
         ),
+        */
         SettingsSection(
           title: l10n.hubStartPage,
           children: [
@@ -113,6 +117,7 @@ class InterfacePage extends ConsumerWidget {
             ),
           ],
         ),
+        /* Pocket 隐藏单次打开与网页布局。
         SettingsSection(
           title: l10n.commonWeb,
           spot: Spots.webApp,
@@ -132,6 +137,7 @@ class InterfacePage extends ConsumerWidget {
             ),
           ],
         ),
+        */
         SettingsSection(
           title: l10n.hubSettingsChat,
           children: [
@@ -246,6 +252,7 @@ class InterfacePage extends ConsumerWidget {
               ),
           ],
         ),
+        /* Pocket 隐藏 DSH 网页专用的显示和发送设置。
         // The host's own: only once it has said what it keeps.
         if (engine != null && namespaces.any(engine.served))
           ...schemaFormGroups([
@@ -265,6 +272,7 @@ class InterfacePage extends ConsumerWidget {
               fields: [_field('ui-conversation', 'busyEnter'), _field('ui-chat', 'linkOpening')],
             ),
           ], settings: engine),
+        */
       ],
     );
   }

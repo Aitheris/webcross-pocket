@@ -1835,7 +1835,13 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     final cwd =
         ref.read(chatProvider(widget.sessionId).notifier).header?.cwd ??
         knownSessions?.where((session) => session.sessionId == widget.sessionId).firstOrNull?.cwd;
-    return MarkdownImageScope(sessionId: widget.sessionId, baseDir: cwd, turn: turn, child: body);
+    return MarkdownImageScope(
+      sessionId: widget.sessionId,
+      baseDir: cwd,
+      turn: turn,
+      messageSeq: row is AssistantRow ? seq : null,
+      child: body,
+    );
   }
 
   void _restoreVersionBinding(HostRef host) {

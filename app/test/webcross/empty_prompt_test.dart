@@ -1,0 +1,272 @@
+import 'dart:async';
+
+import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/state/android_features.dart';
+import 'package:dsh_app/state/drawer_view_state.dart';
+import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/ui/chat/chat_screen.dart';
+import 'package:dsh_app/ui/remote/pairing_page.dart';
+import 'package:dsh_app/ui/shell/home_shell.dart';
+import 'package:dsh_app/ui/shell/sessions_drawer.dart';
+import 'package:dsh_app/webcross/account/account_models.dart';
+import 'package:dsh_app/webcross/desktop/desktop_link.dart';
+import 'package:dsh_app/webcross/desktop/desktop_snapshot.dart';
+import 'package:dsh_app/webcross/integration/app_overrides.dart';
+import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
+import 'package:dsh_app/webcross/state/account_state.dart';
+import 'package:dsh_app/webcross/state/desktop_controller.dart';
+import 'package:dsh_app/webcross/ui/common/webcross_hero_mark.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../shell/golden_harness.dart';
+
+const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos', key: 'test-key');
+final _host = HostRef.webrtc(_computer.id, name: _computer.name);
+const _drawerKey = ValueKey('drawer');
+const _scannerKey = ValueKey('scanner');
+
+void main() {
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('两处空布局直达登录和扫码页，登录返回后同步切换', (tester) async {
+    final account = _Account(const WebCrossAccountState(ready: true));
+    var drawerCloses = 0;
+    await _pump(tester, account, onClose: () => drawerCloses++);
+
+    final loginButton = find.text(appL10n.webCrossLogIn);
+    expect(_inDrawer(find.text(appL10n.webCrossSignIn)), findsOneWidget);
+    expect(find.text(appL10n.webCrossSignInHint), findsNWidgets(2));
+    expect(loginButton, findsNWidgets(2));
+    expect(_onHome(find.byType(WebCrossHeroMark)), findsOneWidget);
+    expect(_onHome(find.byType(WhaleTail)), findsNothing);
+    expect(find.text(appL10n.localEnvUseRemote), findsNothing);
+
+    await tester.tap(_inDrawer(loginButton));
+    await tester.pumpAndSettle();
+    expect(drawerCloses, 1);
+    expect(find.byType(AutofillGroup), findsOneWidget);
+    await tester.tap(find.byTooltip(appL10n.commonBack));
+    await tester.pumpAndSettle();
+
+    await tester.tap(_onHome(loginButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, appL10n.webCrossEmail), 'fixture@example.org');
+    await tester.enterText(find.widgetWithText(TextField, appL10n.webCrossPassword), '示例密码');
+    await tester.enterText(find.widgetWithText(TextField, appL10n.webCrossDeviceName), '测试手机');
+    await tester.tap(find.text(appL10n.webCrossLogIn).last);
+    await tester.pumpAndSettle();
+
+    expect(loginButton, findsNothing);
+    expect(account.deviceName, '测试手机');
+    expect(find.text(appL10n.remoteLoading), findsNWidgets(2));
+    expect(account.refreshes, 1);
+    account.bindingResult.complete(const []);
+    await tester.pumpAndSettle();
+
+    final pair = find.text(appL10n.webCrossPair);
+    expect(pair, findsNWidgets(2));
+    for (final entry in [_onHome(pair), _inDrawer(pair)]) {
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(find.byKey(_scannerKey), findsOneWidget);
+      await tester.tap(find.byTooltip(appL10n.commonBack));
+      await tester.pumpAndSettle();
+      expect(pair, findsNWidgets(2));
+    }
+    expect(drawerCloses, 2);
+  });
+
+  testWidgets('绑定列表读取失败时提供重试，成功后才显示扫码入口', (tester) async {
+    final account = _Account(const WebCrossAccountState(ready: true, signedIn: true, error: 'request-failed'));
+    await _pump(tester, account);
+
+    expect(find.text(appL10n.webCrossRequestFailed), findsNWidgets(2));
+    expect(find.text(appL10n.webCrossPair), findsNothing);
+    expect(account.refreshes, 0);
+
+    await tester.tap(_onHome(find.text(appL10n.commonRetry)));
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.remoteLoading), findsNWidgets(2));
+    account.bindingResult.complete(const []);
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.webCrossPair), findsNWidgets(2));
+  });
+
+  testWidgets('手机侧栏打开扫码页后收起，取消扫码返回首页', (tester) async {
+    final account = _Account(const WebCrossAccountState(ready: true, signedIn: true, computersLoaded: true));
+    await _pump(
+      tester,
+      account,
+      phoneHome: HomeShell(initiallyOpen: true, chatBuilder: (onOpenDrawer) => ChatScreen(onOpenDrawer: onOpenDrawer)),
+    );
+
+    final pair = find.text(appL10n.webCrossPair);
+    final drawerPair = find.descendant(of: find.byType(SessionsDrawer), matching: pair).hitTestable();
+    await tester.tap(drawerPair);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_scannerKey), findsOneWidget);
+
+    await tester.tap(find.byTooltip(appL10n.commonBack));
+    await tester.pumpAndSettle();
+    expect(drawerPair, findsNothing);
+    expect(_onHome(pair).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('公网刷新完成前按已缓存电脑展示连接进度', (tester) async {
+    SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: _host.encode()});
+    final account = _Account(const WebCrossAccountState(ready: true, signedIn: true, computers: [_computer]));
+    await _pump(tester, account, desktop: _Desktop());
+    expect(account.refreshes, 1);
+    expect(find.text(appL10n.webCrossConnecting), findsNWidgets(2));
+    account.bindingResult.complete([_computer]);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('冷启动恢复已绑定电脑，按连接进度显示提示', (tester) async {
+    SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: _host.encode()});
+    final account = _Account(const WebCrossAccountState(ready: true, signedIn: true));
+    final desktop = _Desktop();
+    await _pump(tester, account, desktop: desktop);
+    expect(find.text(appL10n.webCrossPair), findsNothing);
+
+    account.bindingResult.complete([_computer]);
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.webCrossConnecting), findsNWidgets(2));
+    expect(account.refreshes, 1);
+
+    desktop.update(const DesktopState(status: LinkStatus.retrying));
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.shellRetryNow), findsNWidgets(2));
+
+    desktop.update(const DesktopState(status: LinkStatus.disconnected, failure: DesktopLinkFailure.verification));
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.webCrossPair), findsNWidgets(2));
+
+    desktop.update(
+      const DesktopState(
+        status: LinkStatus.online,
+        snapshot: DesktopSnapshot(
+          locked: false,
+          hasHarness: true,
+          tasks: [],
+          browsers: [],
+          attentions: [],
+          sessionAttentions: [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.webCrossAssistantUnavailable), findsNWidgets(2));
+    expect(find.text(appL10n.webCrossPair), findsNothing);
+  });
+
+  testWidgets('使用 SSH 主机时保留现有对话列表', (tester) async {
+    SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: HostRef.ssh('ssh-host').encode()});
+    final account = _Account(const WebCrossAccountState(ready: true));
+    final session = sampleSessions().first;
+    await _pump(
+      tester,
+      account,
+      extra: [
+        drawerScopeProvider.overrideWithValue(DrawerScope(sessions: [session], bots: const [], scoped: false)),
+      ],
+    );
+
+    expect(_inDrawer(find.text(sessionTitle(session))), findsOneWidget);
+    expect(find.text(appL10n.webCrossSignIn), findsNothing);
+    expect(find.text(appL10n.webCrossPair), findsNothing);
+  });
+}
+
+Finder _inDrawer(Finder finder) => find.descendant(of: find.byKey(_drawerKey), matching: finder);
+Finder _onHome(Finder finder) => find.descendant(of: find.byType(ChatScreen), matching: finder);
+
+Future<void> _pump(
+  WidgetTester tester,
+  _Account account, {
+  VoidCallback? onClose,
+  _Desktop? desktop,
+  List<Override> extra = const [],
+  Widget? phoneHome,
+}) async {
+  if (phoneHome != null) {
+    usePhoneSurface(tester);
+  } else {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(900, 844);
+    addTearDown(tester.view.reset);
+  }
+  await tester.pumpWidget(
+    goldenApp(
+      home:
+          phoneHome ??
+          Scaffold(
+            body: Row(
+              children: [
+                SizedBox(
+                  width: 320,
+                  child: SessionsDrawer(key: _drawerKey, onClose: onClose ?? () {}, onOpen: (_) {}),
+                ),
+                const Expanded(child: ChatScreen()),
+              ],
+            ),
+          ),
+      brightness: Brightness.dark,
+      overrides: [
+        ...webCrossAppOverrides(),
+        operatingSystemProvider.overrideWithValue('ios'),
+        webCrossAccountProvider.overrideWith(() => account),
+        pairingScannerProvider.overrideWithValue((_, _) => const SizedBox.expand(key: _scannerKey)),
+        if (desktop != null) desktopControllerProvider(_computer).overrideWith(() => desktop),
+        ...extra,
+      ],
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+class _Account extends WebCrossAccountController {
+  _Account(this.initial);
+
+  final WebCrossAccountState initial;
+  final bindingResult = Completer<List<Computer>>();
+  int refreshes = 0;
+  String? deviceName;
+
+  @override
+  WebCrossAccountState build() => initial;
+
+  @override
+  Future<void> loadProviders() async {}
+
+  @override
+  Future<void> login(String email, String password, {String? deviceName}) async {
+    this.deviceName = deviceName;
+    state = state.copyWith(signedIn: true);
+  }
+
+  @override
+  Future<void> refreshComputers() async {
+    if (state.busy) return;
+    refreshes++;
+    state = state.copyWith(busy: true, error: null);
+    final computers = await bindingResult.future;
+    state = state.copyWith(busy: false, computersLoaded: true, computers: computers);
+  }
+}
+
+class _Desktop extends DesktopController {
+  _Desktop() : super(_computer);
+
+  @override
+  DesktopState build() => const DesktopState();
+
+  void update(DesktopState next) => state = next;
+}

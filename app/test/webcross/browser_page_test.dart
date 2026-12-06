@@ -1,0 +1,709 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/ui/common/list_page_row.dart';
+import 'package:dsh_app/ui/common/segmented_pill.dart';
+import 'package:dsh_app/ui/shell/page_frame.dart';
+import 'package:dsh_app/ui/theme/app_icons.dart';
+import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:dsh_app/webcross/account/account_models.dart';
+import 'package:dsh_app/webcross/desktop/browser_models.dart';
+import 'package:dsh_app/webcross/desktop/desktop_link.dart';
+import 'package:dsh_app/webcross/desktop/desktop_repository.dart';
+import 'package:dsh_app/webcross/desktop/desktop_snapshot.dart';
+import 'package:dsh_app/webcross/protocol/wire.dart';
+import 'package:dsh_app/webcross/state/browser/browser_preview_controller.dart';
+import 'package:dsh_app/webcross/state/browser/preview_media.dart';
+import 'package:dsh_app/webcross/state/desktop_controller.dart';
+import 'package:dsh_app/webcross/ui/browser/browser_page.dart';
+import 'package:dsh_app/webcross/ui/browser/browser_keyboard_bar.dart';
+import 'package:dsh_app/webcross/ui/browser/browser_keyboard_icon.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos', key: '');
+const _previous = '上一个标签页';
+const _next = '下一个标签页';
+
+void main() {
+  testWidgets('横屏画面卡顿只提醒，用户可手动切到截图并切回实时，实时模式下隐藏刷新按钮', (tester) async {
+    final link = await _openPage(tester, ['first'], live: true);
+    final row = tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, '全屏操控'));
+    expect(row.icon, AppIcons.operate);
+    expect(row.subtitle, isNull);
+
+    await tester.tap(find.text('全屏操控'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final preview = link.previewInstances['first']!;
+    expect(preview.changingControl, isTrue);
+    preview.approval.complete(true);
+    await tester.pumpAndSettle();
+    expect(preview.controlling, isTrue);
+
+    final refreshLabel = MaterialLocalizations.of(tester.element(find.byType(AppBar))).refreshIndicatorSemanticLabel;
+    final refreshInBar = find.descendant(of: find.byType(AppBar), matching: find.byTooltip(refreshLabel));
+    final modePill = find.descendant(of: find.byType(AppBar), matching: find.byType(SegmentedPill<PreviewMode>));
+    final pillRectLive = tester.getRect(modePill);
+    expect(refreshInBar, findsNothing);
+    expect(find.text('— 帧/秒'), findsOneWidget);
+    preview.reportVideoStatus((receivedFrameRate: 24, targetFrameRate: 30));
+    await tester.pump();
+    final rate = find.text('24 帧/秒');
+    final picture = tester.getRect(find.byType(InteractiveViewer));
+    expect(tester.getBottomLeft(rate), picture.bottomLeft + const Offset(16, -12));
+    await tester.tap(find.byTooltip('隐藏帧率'));
+    await tester.pumpAndSettle();
+    expect(rate, findsNothing);
+
+    preview.reportStall();
+    await tester.pumpAndSettle();
+    expect(preview.mode, PreviewMode.live);
+    expect(find.text('实时画面卡顿'), findsOneWidget);
+    expect(link.requests.where((request) => request.$1 == 'preview.frames.open'), isEmpty);
+
+    await tester.tap(find.text('切到截图'));
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.webCrossPreviewEndControlHint), findsOneWidget);
+
+    await tester.tap(find.text('切到截图').last);
+    await tester.pumpAndSettle();
+    expect(preview.mode, PreviewMode.lowFrequency);
+    expect(rate, findsNothing);
+    expect(find.byTooltip('显示帧率'), findsNothing);
+    expect(preview.controlling, isFalse);
+    expect(link.requests.where((request) => request.$1 == 'preview.frames.open'), hasLength(1));
+    expect(refreshInBar, findsOneWidget);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).clipBehavior, Clip.none);
+    expect(tester.getRect(refreshInBar).right, lessThanOrEqualTo(tester.getRect(modePill).left - 8 + 0.01));
+    expect(tester.getRect(modePill).right, moreOrLessEquals(pillRectLive.right, epsilon: 0.5));
+
+    await tester.tap(refreshInBar);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(preview.refreshes, 1);
+    expect(link.requests.where((request) => request.$1.startsWith('preview.frames.')).map((request) => request.$1), [
+      'preview.frames.open',
+      'preview.frames.close',
+      'preview.frames.open',
+    ]);
+    expect(
+      tester
+          .widget<RotationTransition>(find.descendant(of: refreshInBar, matching: find.byType(RotationTransition)))
+          .turns
+          .value,
+      greaterThan(0),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('实时'));
+    await tester.pumpAndSettle();
+    expect(preview.mode, PreviewMode.live);
+    expect(rate, findsNothing);
+    await tester.tap(find.byTooltip('显示帧率'));
+    await tester.pumpAndSettle();
+    expect(rate, findsOneWidget);
+    expect(link.requests.where((request) => request.$1 == 'preview.frames.close'), hasLength(2));
+    expect(refreshInBar, findsNothing);
+    expect(tester.getRect(modePill).right, moreOrLessEquals(pillRectLive.right, epsilon: 0.5));
+  });
+
+  testWidgets('电脑锁屏时仍提交人工确认并展示桌面拒绝原因', (tester) async {
+    final link = await _openPage(tester, ['first'], lockedPause: true);
+    await tester.tap(find.text('确认已处理'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确认已处理').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(link.requests, contains(('attention.respond', 'first')));
+    expect(find.text('请解锁桌面后重试'), findsOneWidget);
+  });
+
+  testWidgets('操作记录统一显示执行时间，单标签隐藏切换控件', (tester) async {
+    final link = await _openPage(tester, ['first']);
+    await tester.tap(find.byTooltip('同步浏览器信息'));
+    await tester.pumpAndSettle();
+    expect(link.requests, contains(('browser.refresh', null)));
+
+    final failed = tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, 'first 失败动作'));
+    expect(failed.subtitle, '2026年12月1日 13:26');
+    expect(failed.meta, '失败');
+    expect(failed.danger, isTrue);
+    final succeeded = tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, 'first 成功动作'));
+    expect(succeeded.subtitle, '2026年12月1日 13:25');
+    expect(succeeded.meta, '已完成');
+    expect(find.text('打开截图失败'), findsNothing);
+    expect(find.text('已返回截图'), findsNothing);
+    expect(find.text('切到此标签页'), findsNothing);
+    expect(find.byTooltip(_previous), findsNothing);
+    expect(find.byTooltip(_next), findsNothing);
+  });
+
+  testWidgets('详情内通过箭头和横滑切换标签，记录和全屏入口同步更新', (tester) async {
+    final orientations = _captureOrientations();
+    final link = await _openPage(tester, ['first', 'second', 'third']);
+    GlassIconButton button(String tooltip) => tester.widget<GlassIconButton>(
+      find.ancestor(of: find.byTooltip(tooltip), matching: find.byType(GlassIconButton)),
+    );
+    Future<void> swipe(double dx) async {
+      await tester.drag(find.byType(AspectRatio), Offset(dx, 0));
+      await tester.pumpAndSettle();
+    }
+
+    expect(button(_previous).onPressed, isNull);
+    expect(find.text('切到此标签页'), findsNothing);
+    await swipe(130);
+    expect(find.text('first.example'), findsOneWidget);
+
+    await tester.tap(find.byTooltip(_next));
+    await tester.pumpAndSettle();
+    expect(find.text('second.example'), findsOneWidget);
+    expect(find.text('first 失败动作'), findsNothing);
+    expect(find.text('second 失败动作'), findsOneWidget);
+
+    await swipe(-130);
+    expect(find.text('third.example'), findsOneWidget);
+    expect(find.text('third 失败动作'), findsOneWidget);
+    expect(button(_next).onPressed, isNull);
+    await swipe(-130);
+    expect(find.text('third.example'), findsOneWidget);
+
+    await swipe(130);
+    expect(find.text('second.example'), findsOneWidget);
+    await tester.tap(find.text('全屏操控'));
+    await tester.pumpAndSettle();
+    expect(link.previews.last, ('second', PreviewProfile.fullscreen));
+    expect(orientations, [
+      ['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight'],
+    ]);
+    expect(link.requests, [
+      ('browser.timeline', 'first'),
+      ('browser.timeline', 'second'),
+      ('browser.timeline', 'third'),
+      ('browser.timeline', 'second'),
+    ]);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(orientations.last, isEmpty);
+    expect(find.text('second.example'), findsOneWidget);
+    await tester.dragFrom(Offset(2, tester.getCenter(find.byType(AspectRatio)).dy), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('进入详情'), findsOneWidget);
+  });
+
+  testWidgets('窄视口中缓慢拖动键盘可越过主操控按钮', (tester) async {
+    const dock = Rect.fromLTWH(0, 154, 84, 40);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: L10n.localizationsDelegates,
+        supportedLocales: L10n.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              key: const ValueKey('keyboard-viewport'),
+              width: 320,
+              height: 350,
+              child: BrowserKeyboardOverlay(
+                visible: true,
+                showVideoStatus: false,
+                dockBounds: dock,
+                onKey: (_) => fail('Dragging must not send a key'),
+                onText: () => fail('Dragging must not open text entry'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final area = tester.getRect(find.byKey(const ValueKey('keyboard-viewport')));
+    final bar = find.byType(BrowserKeyboardBar);
+    expect(tester.getRect(bar).top, greaterThan(area.top + dock.bottom));
+    final drag = await tester.startGesture(tester.getCenter(find.byTooltip('拖动键盘')));
+    for (var step = 0; step < 23; step++) {
+      await drag.moveBy(const Offset(0, -10));
+      await tester.pump();
+    }
+    await drag.up();
+    expect(tester.getRect(bar).bottom, lessThan(area.top + dock.top));
+  });
+
+  testWidgets('全屏操控工具可拖动、展开，未覆盖的画面仍可操作', (tester) async {
+    final orientations = _captureOrientations();
+    final link = await _openPage(tester, ['first'], live: true, theme: buildDarkTheme());
+    await tester.tap(find.text('全屏操控'));
+    tester.view.physicalSize = const Size(844, 390);
+    tester.view.padding = const FakeViewPadding(left: 44, right: 44, bottom: 21);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    final preview = link.previewInstances['first']!;
+    final start = find.byTooltip('开始操控');
+    final more = find.byTooltip('更多');
+    final collapse = find.byTooltip('收起');
+    final stop = find.byTooltip('结束操控');
+    final keyboard = find.byTooltip('常用键');
+    final selection = find.byTooltip('选择文字');
+    final enterText = find.byTooltip('输入文字');
+    IconButton startButton() => tester.widget(find.byWidgetPredicate((w) => w is IconButton && w.tooltip == '开始操控'));
+    expect(preview.changingControl, isTrue);
+    expect(keyboard, findsNothing);
+    expect(startButton().onPressed, isNull);
+    expect(startButton().style!.backgroundColor!.resolve({WidgetState.disabled}), const Color(0xFFFF8A4A));
+    expect(tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).color, Colors.white);
+    await tester.pump(AppMotion.quick);
+    preview.approval.complete(true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byIcon(AppIcons.more), findsOneWidget);
+    expect(tester.getRect(stop).width, lessThan(48));
+    await tester.pumpAndSettle();
+    expect(start, findsNothing);
+    expect(more, findsOneWidget);
+    expect(stop, findsOneWidget);
+    expect(keyboard.hitTestable(), findsOneWidget);
+    expect(enterText, findsNothing);
+
+    await tester.tap(more);
+    await tester.pump();
+    expect(selection, findsNothing);
+    await tester.pump(const Duration(milliseconds: 60));
+    final revealing = tester.getCenter(selection);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(selection).dx, lessThan(tester.getCenter(stop).dx));
+    expect(tester.getCenter(selection).dx, lessThan(revealing.dx));
+
+    await tester.tap(collapse);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(selection, findsOneWidget);
+    expect(selection.hitTestable(), findsNothing);
+    await tester.pumpAndSettle();
+    expect(selection, findsNothing);
+
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+
+    final drag = await tester.startGesture(tester.getCenter(collapse));
+    await drag.moveBy(const Offset(-40, 0));
+    await tester.pump();
+    await drag.moveBy(const Offset(-560, -50));
+    await tester.pump();
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(more).left, closeTo(52, 1));
+    expect(tester.getCenter(stop).dx, greaterThan(tester.getCenter(more).dx));
+    expect(selection, findsNothing);
+
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(selection, findsOneWidget);
+    expect(tester.getCenter(selection).dx, greaterThan(tester.getCenter(stop).dx));
+    expect(tester.getCenter(selection).dy, tester.getCenter(stop).dy);
+    expect(find.byTooltip('复制'), findsOneWidget);
+
+    final gap = (tester.getRect(collapse).right + tester.getRect(stop).left) / 2;
+    await tester.tapAt(Offset(gap, tester.getCenter(stop).dy));
+    expect(preview.inputs.single['type'], 'tap');
+
+    final viewport = find.byType(InteractiveViewer);
+    final viewportRect = tester.getRect(viewport);
+    final displaySize = preview.displaySize;
+    await tester.tap(keyboard);
+    await tester.pumpAndSettle();
+    expect(enterText.hitTestable(), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(tester.getRect(viewport), viewportRect);
+    expect(preview.displaySize, displaySize);
+    final bar = find.byType(BrowserKeyboardBar);
+    expect(tester.getSize(bar).height, 40);
+    expect(tester.getRect(bar).bottom, viewportRect.bottom - 8);
+    expect(find.descendant(of: bar, matching: find.byType(IconButton)), findsNWidgets(9));
+    expect(find.descendant(of: bar, matching: find.byType(BrowserKeyboardIcon)), findsNWidgets(10));
+    expect(find.descendant(of: bar, matching: find.byType(TextButton)), findsNothing);
+    final beforeDrag = tester.getRect(bar);
+    final beforeInput = preview.inputs.length;
+    await tester.drag(find.byTooltip('拖动键盘'), const Offset(40, -82));
+    await tester.pumpAndSettle();
+    final movedBar = tester.getRect(bar);
+    expect(movedBar.top, lessThan(beforeDrag.top - 30));
+    expect(movedBar.left, greaterThan(beforeDrag.left + 15));
+    expect(preview.inputs.length, beforeInput);
+    expect(tester.getRect(viewport), viewportRect);
+    expect(preview.displaySize, displaySize);
+    await tester.tap(keyboard);
+    await tester.pumpAndSettle();
+    expect(bar, findsNothing);
+    expect(tester.getRect(viewport), viewportRect);
+    expect(preview.displaySize, displaySize);
+    await tester.tap(keyboard);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(bar), movedBar);
+    await tester.tapAt(const Offset(420, 155));
+    expect(preview.inputs.last['type'], 'tap');
+
+    final buttons = [
+      (find.byTooltip('左方向键'), 'ArrowLeft'),
+      (find.byTooltip('上方向键'), 'ArrowUp'),
+      (find.byTooltip('下方向键'), 'ArrowDown'),
+      (find.byTooltip('右方向键'), 'ArrowRight'),
+      (find.byTooltip('退格'), 'Backspace'),
+      (find.byTooltip('删除'), 'Delete'),
+      (find.byTooltip('回车'), 'Enter'),
+      (find.byTooltip('Tab'), 'Tab'),
+    ];
+    final initialInputs = preview.inputs.length;
+    for (final (button, _) in buttons) {
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+    expect(preview.inputs.skip(initialInputs), [
+      for (final (_, key) in buttons) {'type': 'key', 'key': key},
+    ]);
+    expect(preview.controlling, isTrue);
+
+    await tester.tap(enterText);
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 190);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    expect(keyboard.hitTestable(), findsNothing);
+    expect(orientations, hasLength(1));
+    await tester.enterText(find.byType(TextField), '横屏输入');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(preview.inputs.last, {'type': 'text', 'text': '横屏输入'});
+    expect(enterText.hitTestable(), findsOneWidget);
+
+    tester.view.padding = FakeViewPadding.zero;
+    tester.view.physicalSize = const Size(270, 650);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(selection).dy, lessThan(tester.getCenter(stop).dy));
+    await tester.ensureVisible(enterText);
+    await tester.pumpAndSettle();
+    expect(enterText.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(stop);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(stop, findsOneWidget);
+    expect(stop.hitTestable(), findsNothing);
+    expect(start.hitTestable(), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(preview.controlling, isFalse);
+    expect(keyboard, findsNothing);
+    expect(enterText, findsNothing);
+    expect(start, findsOneWidget);
+    expect(startButton().style!.backgroundColor!.resolve({}), const Color(0xFFFF8A4A));
+    expect(tester.widget<Icon>(find.byIcon(AppIcons.operate)).color, Colors.white);
+    expect(tester.getSize(start), const Size.square(48));
+    expect(tester.getRect(start).left, closeTo(8, 1));
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(orientations.last, isEmpty);
+  });
+
+  testWidgets('系统减少动态效果时直接切换悬浮工具', (tester) async {
+    final link = await _openPage(tester, ['first'], live: true, reduceMotion: true);
+    await tester.tap(find.text('全屏操控'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    link.previewInstances['first']!.approval.complete(true);
+    await tester.pump();
+    expect(find.byTooltip('结束操控').hitTestable(), findsOneWidget);
+
+    final selection = find.byTooltip('选择文字');
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pump();
+    expect(selection.hitTestable(), findsOneWidget);
+    await tester.tap(find.byTooltip('收起'));
+    await tester.pump();
+    expect(selection, findsNothing);
+
+    await tester.tap(find.byTooltip('结束操控'));
+    await tester.pump();
+    expect(find.byTooltip('开始操控').hitTestable(), findsOneWidget);
+  });
+}
+
+List<List<Object?>> _captureOrientations() {
+  final calls = <List<Object?>>[];
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'SystemChrome.setPreferredOrientations') calls.add(call.arguments as List<Object?>);
+    return null;
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+  return calls;
+}
+
+Future<_Link> _openPage(
+  WidgetTester tester,
+  List<String> ids, {
+  bool live = false,
+  bool lockedPause = false,
+  bool reduceMotion = false,
+  ThemeData? theme,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(390, 844);
+  addTearDown(tester.view.reset);
+  final link = _Link();
+  addTearDown(link.close);
+  final repository = DesktopRepository(link);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        desktopControllerProvider(_computer).overrideWith(() => _Desktop(repository, ids, lockedPause)),
+        liveBrowserPreviewProvider.overrideWith((ref, target) {
+          final preview = _Preview(repository, target, link.previews, live: live);
+          link.previewInstances[target.pageId] = preview;
+          ref.onDispose(preview.dispose);
+          return preview;
+        }),
+      ],
+      child: MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: L10n.localizationsDelegates,
+        supportedLocales: L10n.supportedLocales,
+        theme: theme ?? buildLightTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true, disableAnimations: reduceMotion),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => openBrowserPage(context, _computer, PageTarget('browser', ids.first)),
+              child: const Text('进入详情'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('进入详情'));
+  await tester.pumpAndSettle();
+  return link;
+}
+
+class _Desktop extends DesktopController {
+  _Desktop(this.repository, this.ids, this.lockedPause) : super(_computer);
+
+  @override
+  final DesktopRepository repository;
+  final List<String> ids;
+  final bool lockedPause;
+
+  @override
+  Future<void> refreshBrowsers() async {
+    (repository.link as _Link).requests.add(('browser.refresh', null));
+  }
+
+  @override
+  DesktopState build() => DesktopState(
+    status: LinkStatus.online,
+    snapshot: DesktopSnapshot(
+      locked: lockedPause,
+      hasHarness: true,
+      tasks: const [],
+      attentions: lockedPause
+          ? [Attention('active', null, '测试暂停', PageTarget('browser', ids.first, pauseId: 'pause'))]
+          : const [],
+      sessionAttentions: const [],
+      browsers: [
+        BrowserInstance(
+          fleetId: 'browser',
+          name: '测试浏览器',
+          state: 'online',
+          pagesReady: true,
+          pages: [
+            for (final id in ids) BrowserTab(id, '标签 $id', Uri.https('$id.example'), false, BrowserPageLifecycle.ready),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _Link extends DesktopLink {
+  _Link()
+    : super(
+        computer: _computer,
+        origin: Uri.https('example.org'),
+        authorize: () async => '',
+        sign: (_) async => '',
+        verify: (_, _, _) async => true,
+      );
+
+  final requests = <(String, Object?)>[];
+  final previews = <(String, PreviewProfile)>[];
+  final previewInstances = <String, _Preview>{};
+
+  @override
+  Future<Json> call(String method, [Json input = const {}]) async {
+    final page = input['pageId'];
+    requests.add((method, page));
+    if (method == 'preview.frames.open') return {'accepted': true};
+    if (method == 'preview.frames.close') return {};
+    if (method == 'attention.inspect') {
+      return {
+        'pause': {'pauseId': 'pause', 'reason': '测试暂停'},
+      };
+    }
+    if (method == 'attention.respond') throw const RemoteError('desktop-locked');
+    expect(method, 'browser.timeline');
+    expect(input['fleetId'], 'browser');
+    final createdAt = DateTime(2026, 12, 1, 13, 25).millisecondsSinceEpoch;
+    return {
+      'actions': [
+        {
+          'executionId': '$page-failed',
+          'method': 'Page.screenshot',
+          'purpose': '$page 失败动作',
+          'status': 'failed',
+          'createdAt': createdAt,
+          'updatedAt': createdAt,
+          'taskId': null,
+          'startedAt': createdAt + 60000,
+          'errorSummary': '打开截图失败',
+        },
+        {
+          'executionId': '$page-succeeded',
+          'method': 'Page.screenshot',
+          'purpose': '$page 成功动作',
+          'status': 'succeeded',
+          'createdAt': createdAt,
+          'updatedAt': createdAt,
+          'taskId': null,
+          'resultSummary': '已返回截图',
+        },
+      ],
+    };
+  }
+}
+
+class _Preview extends LiveBrowserPreview {
+  _Preview(DesktopRepository repository, BrowserLocation target, this.previews, {required bool live})
+    : _startsLive = live,
+      super(target.fleetId, target.pageId) {
+    attach(repository);
+  }
+
+  final bool _startsLive;
+  bool _stalled = false;
+
+  @override
+  bool get visible => _profile != null;
+
+  @override
+  bool get live => _startsLive && mode == PreviewMode.live;
+
+  PreviewVideoStatus? _videoStatus;
+
+  @override
+  PreviewVideoStatus? get videoStatus => live ? _videoStatus : null;
+
+  void reportVideoStatus(PreviewVideoStatus status) {
+    _videoStatus = status;
+    notifyListeners();
+  }
+
+  Size? displaySize;
+
+  @override
+  void updateDisplay(Size physicalSize, double refreshRate) {
+    displaySize = physicalSize;
+    super.updateDisplay(physicalSize, refreshRate);
+  }
+
+  @override
+  bool get poorQuality => _stalled && live;
+
+  void reportStall() {
+    _stalled = true;
+    notifyListeners();
+  }
+
+  final List<(String, PreviewProfile)> previews;
+  final approval = Completer<bool>();
+  final inputs = <Json>[];
+  bool _changingControl = false;
+  bool _controlling = false;
+  PreviewProfile? _profile;
+
+  @override
+  late final PreviewFrame? frame = live
+      ? PreviewFrame(
+          base64Decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGPwTt/yHxkzkC4AAAPnJlH/osXzAAAAAElFTkSuQmCC',
+          ),
+          DateTime(2026, 12, 2),
+        )
+      : null;
+
+  @override
+  bool get loading => !live;
+
+  @override
+  bool get canControl => live && _profile == PreviewProfile.fullscreen;
+
+  @override
+  bool get changingControl => _changingControl;
+
+  @override
+  bool get controlling => _controlling;
+
+  @override
+  void show(PreviewProfile profile) {
+    previews.add((pageId, profile));
+    _profile = profile;
+    if (live) notifyListeners();
+  }
+
+  int refreshes = 0;
+
+  @override
+  void refresh() {
+    refreshes++;
+    super.refresh();
+  }
+
+  @override
+  void selectMode(PreviewMode mode) {
+    if (mode == PreviewMode.lowFrequency) _controlling = false;
+    super.selectMode(mode);
+  }
+
+  @override
+  Future<bool> requestControl({String? pauseId}) async {
+    _changingControl = true;
+    notifyListeners();
+    _controlling = await approval.future;
+    _changingControl = false;
+    notifyListeners();
+    return _controlling;
+  }
+
+  @override
+  void releaseControl() {
+    if (!_controlling) return;
+    _controlling = false;
+    notifyListeners();
+  }
+
+  @override
+  int? input(Json event) {
+    inputs.add(event);
+    return inputs.length;
+  }
+}
