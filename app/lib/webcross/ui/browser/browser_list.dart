@@ -385,33 +385,38 @@ class _NewBrowserTabState extends State<_NewBrowserTab> {
   @override
   Widget build(BuildContext context) {
     final copy = context.l10n;
-    return SafeArea(
-      top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetHeader(copy.webCrossNewTab),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _address,
-                  autofocus: true,
-                  keyboardType: TextInputType.url,
-                  textInputAction: TextInputAction.go,
-                  autocorrect: false,
-                  onSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(labelText: copy.webCrossTabUrl, errorText: _error),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SheetHeader(copy.webCrossNewTab),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _address,
+                      autofocus: true,
+                      keyboardType: TextInputType.url,
+                      textInputAction: TextInputAction.go,
+                      autocorrect: false,
+                      onSubmitted: (_) => _submit(),
+                      decoration: InputDecoration(labelText: copy.webCrossTabUrl, errorText: _error),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(onPressed: _creating ? null : _submit, child: Text(copy.commonOpen)),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                FilledButton(onPressed: _creating ? null : _submit, child: Text(copy.commonOpen)),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

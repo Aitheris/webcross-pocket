@@ -171,18 +171,29 @@ void main() {
   });
 
   testWidgets('新建标签页提交网址和当前浏览器，地址无效时保留输入', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
     final controller = await _showBrowserList(tester);
     final card = find.byKey(const ValueKey('regular'));
     await tester.tap(find.descendant(of: card, matching: find.text('新建标签页')));
     await tester.pumpAndSettle();
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+    await tester.pumpAndSettle();
     final input = find.widgetWithText(TextField, '网址');
+    final open = find.widgetWithText(FilledButton, '打开');
+    expect(tester.getRect(input).bottom, lessThanOrEqualTo(844 - 320));
+    expect(tester.getRect(open).bottom, lessThanOrEqualTo(844 - 320));
+
     await tester.enterText(input, 'file:///tmp/test');
-    await tester.tap(find.widgetWithText(FilledButton, '打开'));
+    await tester.tap(open);
     await tester.pumpAndSettle();
     expect(controller.createdTab, isNull);
     expect(find.text('请输入有效的网页地址'), findsOneWidget);
     await tester.enterText(input, 'example.org/path');
-    await tester.tap(find.widgetWithText(FilledButton, '打开'));
+    await tester.tap(open);
     await tester.pumpAndSettle();
     expect(controller.createdTab, ('regular', Uri.https('example.org', '/path')));
     expect(find.byType(BrowserList), findsNothing);
