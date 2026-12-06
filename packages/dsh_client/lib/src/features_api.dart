@@ -372,7 +372,7 @@ class SettingsSection {
       ns: ns,
       value: asMapOrEmpty(map['value']),
       revision: asInt(map['revision']) ?? 0,
-      writable: writable,
+      writable: writable && map['writable'] != false,
       user: asMap(map['user']),
       base: asMap(map['base']),
     );

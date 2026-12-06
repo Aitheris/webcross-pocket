@@ -413,7 +413,7 @@ class SettingsNamespaceView {
         for (final s in asListOrEmpty(map['secrets']))
           if (asMap(s) case final slot?) SettingsSecretSlot(asStringList(slot['path']), set: slot['set'] == true),
       ],
-      writable: writable,
+      writable: writable && map['writable'] != false,
     );
   }
 
