@@ -507,6 +507,8 @@ ThemeColorOverrides _sanitizeModeOverrides(
 /// Results are cached per [ThemePack] instance via [Expando]; packs whose tokens already
 /// meet all thresholds are returned identically without allocation.
 ThemePack sanitizeThemePackContrast(ThemePack pack) {
+  // Built-in WebCross palette mirrors the desktop User console tokens verbatim.
+  if (pack.id == 'webcross') return pack;
   final cached = _sanitizedCache[pack];
   if (cached != null) return cached;
 

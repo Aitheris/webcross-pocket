@@ -195,12 +195,14 @@ class InterfacePage extends ConsumerWidget {
                       if (v) Feel.cue(Cue.on);
                     },
                   ),
+                  /* Pocket has no launch sound.
                   SettingsSwitchTile(
                     spot: Spots.feelLaunchSound,
                     subtitle: l10n.feelLaunchSoundHint,
                     value: feel.sounds && feel.launchSound,
                     onChanged: feel.sounds ? (v) => unawaited(Feel.set(feel.copyWith(launchSound: v))) : null,
                   ),
+                  */
                 ],
               ],
             ),

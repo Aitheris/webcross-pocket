@@ -7,7 +7,7 @@ HarmonyOS, IDE dev/prod) receives:
   2. In-app `BrandGlyph` & `AppIconArt` sync for Settings → Appearance icon picker
   3. Native launch window background colours (#F7F7F8 light / #101114 dark) & LaunchColors
   4. 2.9 s WebCross Pocket launch animation shims + 3.4 s preview rest
-  5. Synced WebCross launch audio (`launch.wav`) and 5-beat `Haptic.launch`
+  5. Synced 5-beat `Haptic.launch` with launch audio disabled
 """
 
 from __future__ import annotations
@@ -164,6 +164,183 @@ def _inject_in_app_brand_mark(stage: Path) -> list[dict]:
         flags=re.S,
     )
     records.append({"category": "in_app_brand", "path": icon_picker.relative_to(stage).as_posix()})
+    return records
+
+
+def _inject_activity_glyph(stage: Path) -> list[dict]:
+    records: list[dict] = []
+
+    pubspec = stage / "app" / "pubspec.yaml"
+    _replace_exact(pubspec, "    - assets/whale/\n", "", "pubspec assets/whale/")
+    records.append({"category": "activity_glyph", "path": pubspec.relative_to(stage).as_posix()})
+
+    whale_assets = stage / "app" / "assets" / "whale"
+    if whale_assets.exists():
+        shutil.rmtree(whale_assets)
+    records.append({"category": "activity_glyph_removed", "path": whale_assets.relative_to(stage).as_posix()})
+
+    whale_tail = stage / "app" / "lib" / "ui" / "chat" / "widgets" / "whale_tail.dart"
+    whale_tail.write_text(
+        "// Injected at build time by app/tool/webcross/build/brand_inject.py.\n"
+        "// Replaces the upstream DeepSeek whale-tail sprites with WebCross's vector OrbitalMark.\n\n"
+        "import 'dart:async';\n"
+        "import 'dart:math' as math;\n"
+        "import 'dart:ui' as ui;\n\n"
+        "import 'package:flutter/foundation.dart';\n"
+        "import 'package:flutter/scheduler.dart';\n"
+        "import 'package:flutter/widgets.dart';\n\n"
+        "import '../../../performance/refresh_rate.dart';\n"
+        "import '../../../webcross/launch/webcross_glyph.g.dart';\n\n"
+        "const deepSeekBlue = Color(0xFF4D6BFE);\n"
+        "const deepSeekBlueDark = Color(0xFF7A98FB);\n\n"
+        "Color whaleColorFor(Brightness brightness) =>\n"
+        "    brightness == Brightness.dark ? deepSeekBlueDark : deepSeekBlue;\n\n"
+        "class WhaleSheet {\n"
+        "  const WhaleSheet(this.image, this.frames, this.frameMs);\n"
+        "  final ui.Image image;\n"
+        "  final int frames;\n"
+        "  final int frameMs;\n\n"
+        "  Duration get loop => Duration(milliseconds: frames * frameMs);\n"
+        "}\n\n"
+        "class WhaleAtlas {\n"
+        "  const WhaleAtlas({\n"
+        "    required this.frameWidth,\n"
+        "    required this.frameHeight,\n"
+        "    required this.columns,\n"
+        "    required this.levels,\n"
+        "  });\n\n"
+        "  final int frameWidth;\n"
+        "  final int frameHeight;\n"
+        "  final int columns;\n"
+        "  final Map<int, WhaleSheet> levels;\n\n"
+        "  double get aspect => frameWidth / frameHeight;\n"
+        "}\n\n"
+        "abstract final class WhaleSprites {\n"
+        "  static const manifest = '';\n"
+        "  static const aspect = WebCrossGlyph.launcherAspect;\n\n"
+        "  static WhaleAtlas? _atlas;\n"
+        "  static Future<WhaleAtlas>? _loading;\n\n"
+        "  static WhaleAtlas? get cached => _atlas;\n\n"
+        "  static Future<WhaleAtlas> load([AssetBundle? bundle]) => _loading ??= SynchronousFuture(\n"
+        "    _atlas = const WhaleAtlas(frameWidth: 132, frameHeight: 100, columns: 1, levels: {}),\n"
+        "  );\n\n"
+        "  @visibleForTesting\n"
+        "  static void reset() {\n"
+        "    _atlas = null;\n"
+        "    _loading = null;\n"
+        "  }\n"
+        "}\n\n"
+        "class WhaleTail extends StatefulWidget {\n"
+        "  const WhaleTail({super.key, this.level = 1, required this.color, this.height = 20, this.still = false});\n\n"
+        "  final int level;\n"
+        "  final Color color;\n"
+        "  final double height;\n"
+        "  final bool still;\n\n"
+        "  @override\n"
+        "  State<WhaleTail> createState() => WhaleTailState();\n"
+        "}\n\n"
+        "class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixin {\n"
+        "  late final Ticker _ticker = createTicker(_onTick);\n"
+        "  final _repaint = ValueNotifier<int>(0);\n"
+        "  final _passive = PassiveMotionHandle();\n"
+        "  bool _reduced = false;\n"
+        "  bool _tickersEnabled = true;\n"
+        "  double _phase = 0;\n"
+        "  double _rate = 0;\n"
+        "  Duration _last = Duration.zero;\n\n"
+        "  static double rateOf(int level) => switch (level) {\n"
+        "    <= 0 => 0.3,\n"
+        "    1 => 0.5,\n"
+        "    _ => 1.0,\n"
+        "  };\n\n"
+        "  @override\n"
+        "  void initState() {\n"
+        "    super.initState();\n"
+        "    _rate = rateOf(widget.level);\n"
+        "  }\n\n"
+        "  @override\n"
+        "  void didChangeDependencies() {\n"
+        "    super.didChangeDependencies();\n"
+        "    _reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;\n"
+        "    _tickersEnabled = TickerMode.valuesOf(context).enabled;\n"
+        "    _sync();\n"
+        "  }\n\n"
+        "  @override\n"
+        "  void didUpdateWidget(WhaleTail oldWidget) {\n"
+        "    super.didUpdateWidget(oldWidget);\n"
+        "    _sync();\n"
+        "  }\n\n"
+        "  @override\n"
+        "  void dispose() {\n"
+        "    _passive.dispose();\n"
+        "    _ticker.dispose();\n"
+        "    _repaint.dispose();\n"
+        "    super.dispose();\n"
+        "  }\n\n"
+        "  bool get _moving => !widget.still && !_reduced;\n\n"
+        "  @visibleForTesting\n"
+        "  int get shownForm => _moving ? widget.level.clamp(2, 4) : 1;\n\n"
+        "  @visibleForTesting\n"
+        "  double get rate => _rate;\n\n"
+        "  @visibleForTesting\n"
+        "  int get frame => (_phase * 24).floor();\n\n"
+        "  void _sync() {\n"
+        "    if (_moving && !_ticker.isActive) {\n"
+        "      _last = Duration.zero;\n"
+        "      _ticker.start();\n"
+        "    } else if (!_moving && _ticker.isActive) {\n"
+        "      _ticker.stop();\n"
+        "      _repaint.value++;\n"
+        "    }\n"
+        "    _passive.setActive(_ticker.isActive && _tickersEnabled && widget.level <= 1);\n"
+        "  }\n\n"
+        "  void _onTick(Duration elapsed) {\n"
+        "    final dt = (elapsed - _last).inMicroseconds / 1e6;\n"
+        "    _last = elapsed;\n"
+        "    if (dt <= 0) return;\n"
+        "    final target = rateOf(widget.level);\n"
+        "    _rate += (target - _rate) * (1 - math.exp(-dt / 0.35));\n"
+        "    _phase = (_phase + dt * 0.45 * _rate) % 1.0;\n"
+        "    _repaint.value++;\n"
+        "  }\n\n"
+        "  @override\n"
+        "  Widget build(BuildContext context) {\n"
+        "    final size = Size(widget.height * WhaleSprites.aspect, widget.height);\n"
+        "    return ExcludeSemantics(\n"
+        "      child: SizedBox.fromSize(\n"
+        "        size: size,\n"
+        "        child: CustomPaint(\n"
+        "          painter: _OrbitalActivityPainter(state: this, repaint: _repaint, color: widget.color),\n"
+        "        ),\n"
+        "      ),\n"
+        "    );\n"
+        "  }\n"
+        "}\n\n"
+        "class _OrbitalActivityPainter extends CustomPainter {\n"
+        "  _OrbitalActivityPainter({required this.state, required Listenable repaint, required this.color})\n"
+        "    : super(repaint: repaint);\n\n"
+        "  final WhaleTailState state;\n"
+        "  final Color color;\n\n"
+        "  @override\n"
+        "  void paint(Canvas canvas, Size size) {\n"
+        "    const box = WebCrossGlyph.markBox;\n"
+        "    final scale = math.min(size.width / box.width, size.height / box.height);\n"
+        "    canvas.save();\n"
+        "    canvas.translate(size.width / 2, size.height / 2);\n"
+        "    if (state._moving) {\n"
+        "      canvas.rotate(state._phase * 2 * math.pi);\n"
+        "    }\n"
+        "    canvas.scale(scale);\n"
+        "    canvas.translate(-box.center.dx, -box.center.dy);\n"
+        "    canvas.drawPath(WebCrossGlyph.mark, Paint()..color = color);\n"
+        "    canvas.restore();\n"
+        "  }\n\n"
+        "  @override\n"
+        "  bool shouldRepaint(_OrbitalActivityPainter old) => old.state != state || old.color != color;\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    records.append({"category": "activity_glyph", "path": whale_tail.relative_to(stage).as_posix()})
     return records
 
 
@@ -439,26 +616,33 @@ def _inject_launch_colors(stage: Path) -> list[dict]:
     return records
 
 
-def _inject_feel(stage: Path, assets_dir: Path) -> list[dict]:
+def _inject_feel(stage: Path) -> list[dict]:
     records: list[dict] = []
 
-    wav_src = assets_dir / "launch.wav"
-    wav_dst = stage / "app" / "assets" / "sounds" / "launch.wav"
-    if not wav_src.exists():
-        raise ValueError(f"Missing WebCross launch audio asset: {wav_src}")
-    shutil.copy2(wav_src, wav_dst)
-    records.append({"category": "feel", "path": wav_dst.relative_to(stage).as_posix(), "bytes": wav_dst.stat().st_size})
+    feel_dart = stage / "app" / "lib" / "feel" / "feel.dart"
+    _replace_exact(
+        feel_dart,
+        "    haptic(Haptic.launch);\n"
+        "    final ready = prefs.value.launchSound && await settled(_launchReady);\n"
+        "    if (!identical(pending, _pendingLaunch)) return;\n"
+        "    _pendingLaunch = null;\n"
+        "    if (ready && _launchLoaded && prefs.value.launchSound) cue(Cue.launch);",
+        "    haptic(Haptic.launch);\n"
+        "    _pendingLaunch = null;",
+        "Feel.launch disable launch audio",
+    )
+    records.append({"category": "feel", "path": feel_dart.relative_to(stage).as_posix()})
 
     feel_patterns = stage / "app" / "lib" / "feel" / "feel_patterns.dart"
     _replace_regex(
         feel_patterns,
         r"\blaunch\(\[.*?\]\),",
         "launch([\n"
-        "    Beat(120, .22, .70),\n"
-        "    Beat(340, .38, .85),\n"
-        "    Beat.swell(960, 340, .30, .65),\n"
-        "    Beat(1320, .68, .82),\n"
-        "    Beat(1860, .24, .55),\n"
+        "    Beat(120, .20, .55),\n"
+        "    Beat(340, .34, .70),\n"
+        "    Beat.swell(860, 440, .36, .42),\n"
+        "    Beat(1320, .66, .62),\n"
+        "    Beat(1860, .22, .68),\n"
         "  ]),",
         "Haptic.launch",
         flags=re.S,
@@ -468,18 +652,27 @@ def _inject_feel(stage: Path, assets_dir: Path) -> list[dict]:
 
 
 def apply_brand_bundle(stage: Path, name_records: list[dict]) -> int:
-    """Injects WebCross icons, launch animation, splash colours, and feel into `stage`."""
+    """Injects WebCross icons, launch animation, splash colours, and haptics into `stage`."""
     assets_dir = stage / ASSETS_REL
     if not assets_dir.is_dir():
         raise ValueError(f"Missing WebCross brand assets directory: {assets_dir}")
 
     icon_records = inject_all_icons(stage, assets_dir)
     in_app_records = _inject_in_app_brand_mark(stage)
+    activity_records = _inject_activity_glyph(stage)
     color_records = _inject_launch_colors(stage)
     anim_records = _inject_launch_animation(stage)
-    feel_records = _inject_feel(stage, assets_dir)
+    feel_records = _inject_feel(stage)
 
-    all_records = [*name_records, *icon_records, *in_app_records, *color_records, *anim_records, *feel_records]
+    all_records = [
+        *name_records,
+        *icon_records,
+        *in_app_records,
+        *activity_records,
+        *color_records,
+        *anim_records,
+        *feel_records,
+    ]
     manifest = {
         "brand": "WebCross Pocket",
         "launchDurationMs": 2900,
@@ -487,6 +680,7 @@ def apply_brand_bundle(stage: Path, name_records: list[dict]) -> int:
             "appName": len(name_records),
             "icons": len([r for r in icon_records if "path" in r]),
             "inAppBrand": len(in_app_records),
+            "activityGlyph": len(activity_records),
             "launchColors": len(color_records),
             "launchAnimation": len(anim_records),
             "feel": len(feel_records),

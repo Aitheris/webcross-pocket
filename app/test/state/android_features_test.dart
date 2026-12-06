@@ -88,7 +88,6 @@ const _rows = {
   'saf-root-maintenance',
   'saf-open-documents-ui',
   'feel-sounds',
-  'feel-launch-sound',
 };
 
 final _zh = lookupL10n(AppLocale.zhCN);
