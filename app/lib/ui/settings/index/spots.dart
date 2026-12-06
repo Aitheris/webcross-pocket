@@ -1837,7 +1837,9 @@ final _rows = <SettingSpot>[
   Spots.feelStreamHaptics,
   Spots.feelLaunchHaptics,
   Spots.feelSounds,
+  /* Pocket 不索引已隐藏的启动音开关。
   Spots.feelLaunchSound,
+  */
   Spots.quickPanel,
   Spots.drawerFeaturesButton,
   Spots.drawerSmallGroupIcons,

@@ -146,6 +146,7 @@ abstract final class DshGlyphs {
   static const info = IconData(0xe062, fontFamily: family);
   static const key = IconData(0xe087, fontFamily: family);
   static const keySlash = IconData(0xe088, fontFamily: family);  // drawn
+  static const keyboard = IconData(0xe0f2, fontFamily: family);
   static const laptop = IconData(0xe079, fontFamily: family);
   static const lightbulb = IconData(0xe0b5, fontFamily: family);
   static const lightning = IconData(0xe06b, fontFamily: family);
@@ -386,6 +387,7 @@ abstract final class DshGlyphs {
     'info': info,
     'key': key,
     'keySlash': keySlash,
+    'keyboard': keyboard,
     'laptop': laptop,
     'lightbulb': lightbulb,
     'lightning': lightning,
