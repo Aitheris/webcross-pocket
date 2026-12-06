@@ -165,6 +165,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_remotepairing._tcp</string>
+		<string>_wc-pocket._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connects to DSH hosts you choose and, when enabled, this iPhone's local developer service for phone control.</string>

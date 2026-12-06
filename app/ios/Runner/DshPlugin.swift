@@ -4,6 +4,7 @@ import Photos
 import QuickLook
 import UIKit
 import UserNotifications
+import dnssd
 
 // The app's own platform channels on iOS. The Android side of each is under
 // android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/. A channel nobody
@@ -142,11 +143,78 @@ private final class AppChannel {
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "getTimeZoneId": result(TimeZone.current.identifier)
+      case "discoverPocketLan":
+        guard let name = call.arguments as? String,
+              name.range(of: #"^[a-f0-9]{24}\._wc-pocket\._tcp\.local$"#, options: .regularExpression) != nil
+        else {
+          result([])
+          return
+        }
+        PocketDNSQuery(name: name, result: result).start()
       // iOS doesn't let an app bring itself forward.
       case "bringToFront": result(nil)
       default: result(FlutterMethodNotImplemented)
       }
     }
+  }
+}
+
+private final class PocketDNSQuery {
+  private let name: String
+  private var result: FlutterResult?
+  private var reference: DNSServiceRef?
+  private var deadline: DispatchWorkItem?
+
+  init(name: String, result: @escaping FlutterResult) {
+    self.name = name
+    self.result = result
+  }
+
+  func start() {
+    let status = DNSServiceQueryRecord(
+      &reference, 0, 0, name, UInt16(kDNSServiceType_TXT), UInt16(kDNSServiceClass_IN),
+      { _, flags, _, error, _, _, _, length, data, _, context in
+        guard let context else { return }
+        let query = Unmanaged<PocketDNSQuery>.fromOpaque(context).takeUnretainedValue()
+        if error != kDNSServiceErr_NoError {
+          query.finish([])
+        } else if flags & DNSServiceFlags(kDNSServiceFlagsAdd) != 0, let data {
+          let payload = Data(bytes: data, count: Int(length))
+          var text: [String] = []
+          var index = payload.startIndex
+          while index < payload.endIndex {
+            let size = Int(payload[index])
+            index += 1
+            guard index + size <= payload.endIndex,
+                  let value = String(data: payload[index..<(index + size)], encoding: .utf8) else {
+              return
+            }
+            text.append(value)
+            index += size
+          }
+          if text.count == 4 { query.finish(text) }
+        }
+      },
+      Unmanaged.passUnretained(self).toOpaque()
+    )
+    guard status == kDNSServiceErr_NoError, let reference,
+          DNSServiceSetDispatchQueue(reference, .main) == kDNSServiceErr_NoError else {
+      finish([])
+      return
+    }
+    let timeout = DispatchWorkItem { self.finish([]) }
+    deadline = timeout
+    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(900), execute: timeout)
+  }
+
+  private func finish(_ values: [String]) {
+    guard let result else { return }
+    self.result = nil
+    deadline?.cancel()
+    deadline = nil
+    if let reference { DNSServiceRefDeallocate(reference) }
+    reference = nil
+    result(values)
   }
 }
 

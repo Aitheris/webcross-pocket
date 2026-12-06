@@ -221,6 +221,7 @@ class MainActivity : FlutterActivity() {
         appChannel!!.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getTimeZoneId" -> result.success(TimeZone.getDefault().id)
+                "getPocketDeviceModel" -> result.success(Build.MODEL)
                 "companionAssistantStatus" -> result.success(mapOf(
                     "selected" to CompanionAssistant.selected(this),
                     "sharePage" to CompanionAssistant.sharePage(this),
