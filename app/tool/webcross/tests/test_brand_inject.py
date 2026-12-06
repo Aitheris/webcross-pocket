@@ -192,6 +192,22 @@ class BrandInjectTest(unittest.TestCase):
         )
         self.write("app/assets/sounds/launch.wav", "old")
         self.write(
+            "app/lib/feel/feel.dart",
+            "abstract final class Feel {\n"
+            "  static Future<void> launch() async {\n"
+            "    haptic(Haptic.launch);\n"
+            "    final ready = prefs.value.launchSound && await settled(_launchReady);\n"
+            "    if (!identical(pending, _pendingLaunch)) return;\n"
+            "    _pendingLaunch = null;\n"
+            "    if (ready && _launchLoaded && prefs.value.launchSound) cue(Cue.launch);\n"
+            "  }\n"
+            "}\n",
+        )
+        self.write("app/pubspec.yaml", "flutter:\n  assets:\n    - assets/whale/\n    - assets/webcross/guide/\n")
+        self.write("app/assets/whale/whale.json", "{}")
+        self.write_bytes("app/assets/whale/whale_1.png", _stub_png(8, 8))
+        self.write("app/lib/ui/chat/widgets/whale_tail.dart", "// upstream\n")
+        self.write(
             "app/lib/feel/feel_patterns.dart",
             "enum Haptic {\n  launch([\n    Beat(430, .32, .30),\n  ]),\n}\n",
         )
@@ -310,16 +326,23 @@ class BrandInjectTest(unittest.TestCase):
             unrelated_ohos,
         )
 
-        # Launch animation shims, colours, haptics, audio, and report.
+        # Launch animation shims, colours, haptics (no launch audio), and report.
         self.assertIn("WebCrossMotion.total", (self.stage / "app/lib/launch/whale_motion.dart").read_text())
         self.assertIn("WebCrossLaunchPainter", (self.stage / "app/lib/ui/launch/whale_painter.dart").read_text())
         self.assertIn("milliseconds: 3400", (self.stage / "app/lib/ui/launch/launch_preview_page.dart").read_text())
         self.assertIn("Color(0xFFF7F7F8)", (self.stage / "app/lib/launch/custom_launch.dart").read_text())
-        self.assertIn("Beat(1320, .68, .82)", (self.stage / "app/lib/feel/feel_patterns.dart").read_text())
-        self.assertEqual(
-            (self.stage / "app/assets/sounds/launch.wav").read_bytes(),
-            (REAL_ASSETS / "launch.wav").read_bytes(),
-        )
+        self.assertIn("Beat(1320, .66, .62)", (self.stage / "app/lib/feel/feel_patterns.dart").read_text())
+        feel_dart = (self.stage / "app/lib/feel/feel.dart").read_text()
+        self.assertIn("haptic(Haptic.launch);", feel_dart)
+        self.assertNotIn("cue(Cue.launch)", feel_dart)
+        self.assertEqual((self.stage / "app/assets/sounds/launch.wav").read_text(), "old")
+        self.assertFalse((self.stage / "app/assets/whale").exists())
+        pubspec = (self.stage / "app/pubspec.yaml").read_text()
+        self.assertNotIn("assets/whale/", pubspec)
+        self.assertIn("assets/webcross/guide/", pubspec)
+        whale_tail = (self.stage / "app/lib/ui/chat/widgets/whale_tail.dart").read_text()
+        self.assertNotIn("assets/whale/", whale_tail)
+        self.assertIn("WebCrossGlyph.mark", whale_tail)
         report = json.loads((self.stage / "webcross-brand.json").read_text())
         self.assertEqual(report["launchDurationMs"], 2900)
         self.assertGreaterEqual(report["counts"]["icons"], 16)
