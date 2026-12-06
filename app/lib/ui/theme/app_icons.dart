@@ -53,6 +53,7 @@ abstract final class AppIcons {
 
   // ── 输入框 ──────────────────────────────────────────────────
   static const send = DshGlyphs.arrowUp;
+  static const keyboard = DshGlyphs.keyboard;
 
   /// 输入框圆键里的停止(生成、语音):实心方块。
   static const stopGenerating = DshGlyphs.stopFill;
