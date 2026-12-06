@@ -30,6 +30,8 @@ Flutter 的 `MethodChannel` 即使 iOS 未注册同名通道也能编译通过�
 
 同名通道的**方法**也需核对：`dsh/media` 的 `saveVideoFile` 已补成 iOS 相册写入（编译和静态契约已验证，实际相册写入尚未做）；`dsh/voice` 的 `streamingPcm` 仍缺少 iOS 原生实时 PCM 帧（调用方捕获失败后回退到原来的识别方式）；`dsh/pet_overlay` 的 `configureCompanion` 和 `reloadPack` 在 iOS 宠物画中画中尚无对应处理，因此 iOS 设置不再提供网页伙伴悬浮渲染选择，控制器也不会启动该路线。App 内伙伴页面不受此限制。`dsh/notify/actions` 在 iOS 注册为空事件流，不属于缺失通道。
 
+Pocket 的局域网接口复用 `dsh/app`。iOS 的 `discoverPocketLan` 接收 `{name, id}`，返回包含 TXT `fields` 和接收接口 `scope` 的记录；`cancelPocketLan` 按查询 ID 结束未完成的 Bonjour 查询。`pocketPrefix` 接收原始 IP 字节并返回匹配网卡的前缀长度。Dart 侧按平台分流，实际发现、取消和配对需在真机验证。
+
 这个清单只证明通道注册与静态调用关系，不证明真实设备上的麦克风、播放、后台或 WebKit 行为。新增共享 UI 功能若调用原生通道，应核对 iOS 注册、每个方法的返回类型和真机路径。
 
 ## 内核特化与 guest 的验证范围
