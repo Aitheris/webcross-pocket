@@ -1,0 +1,5 @@
+{
+  "environment": "dev",
+  "WEBCROSS_DISTRIBUTION": "cn",
+  "WEBCROSS_ACCOUNT_URL": ""
+}
