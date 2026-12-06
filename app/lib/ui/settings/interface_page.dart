@@ -181,12 +181,14 @@ class InterfacePage extends ConsumerWidget {
                     if (v) Feel.cue(Cue.on);
                   },
                 ),
+                /* Pocket 隐藏启动音开关（WebCross 无启动音效；震动随触感反馈总开关控制）。
                 SettingsSwitchTile(
                   spot: Spots.feelLaunchSound,
                   subtitle: l10n.feelLaunchSoundHint,
                   value: feel.sounds && feel.launchSound,
                   onChanged: feel.sounds ? (v) => unawaited(Feel.set(feel.copyWith(launchSound: v))) : null,
                 ),
+                */
               ],
             ],
           ),
