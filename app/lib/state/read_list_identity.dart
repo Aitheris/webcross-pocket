@@ -143,6 +143,8 @@ final readListIdentityProvider = Provider<ReadListIdentity?>((ref) {
   }
 
   switch (selected.kind) {
+    case HostKind.webrtc:
+      return null;
     case HostKind.local:
       final (loaded, resetting, version, mode) = ref.watch(
         localRuntimeProvider.select(

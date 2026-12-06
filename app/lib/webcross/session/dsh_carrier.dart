@@ -140,7 +140,7 @@ class _WebCrossMuxLink implements DshMuxLink {
           case DesktopDshClosed() || DesktopDisconnected():
             unawaited(close(1000, 'Assistant connection closed'));
             onLost(const DshCarrierLostException('WebCross assistant connection closed'), null);
-          case DesktopStateChanged():
+          case DesktopStateChanged() || DesktopPathChanged():
             break;
         }
       },

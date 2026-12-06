@@ -163,7 +163,10 @@ class PetPrefsController extends Notifier<PetPrefs> {
       if (!state.packExplicit) state = state.copyWith(packId: next ? defaultPetId : noPetId);
     });
     _loaded = _load();
-    return const PetPrefs(packExplicit: false);
+    return PetPrefs(
+      packId: ref.read(performanceDefaultsProvider).petEnabled ? defaultPetId : noPetId,
+      packExplicit: false,
+    );
   }
 
   // Some preference stores return whole numbers as int, even for double settings.

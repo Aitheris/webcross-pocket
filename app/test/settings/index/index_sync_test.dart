@@ -25,7 +25,6 @@ import 'package:dsh_app/ui/phone/phone_widgets.dart';
 import 'package:dsh_app/ui/providers/providers_page.dart';
 import 'package:dsh_app/ui/remote/remote_screen.dart';
 import 'package:dsh_app/ui/settings/appearance/appearance_page.dart';
-import 'package:dsh_app/ui/settings/about_page.dart';
 import 'package:dsh_app/ui/settings/background_guide_page.dart';
 import 'package:dsh_app/ui/settings/notification_settings.dart';
 import 'package:dsh_app/ui/settings/interface_page.dart';
@@ -33,7 +32,7 @@ import 'package:dsh_app/ui/settings/performance_page.dart';
 import 'package:dsh_app/ui/settings/personalization_page.dart';
 import 'package:dsh_app/ui/settings/privacy_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
-import 'package:dsh_app/state/app_info.dart';
+import 'package:dsh_app/ui/settings/index/settings_pages.dart' show settingsPage;
 import 'package:dsh_app/ui/settings/index/spots.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -53,17 +52,7 @@ import '../../shell/golden_harness.dart';
 /// Rows that carry no spot on purpose, by page: a choice in a list (the
 /// list's spot covers it) or a row that only shows for a moment.
 final Map<SettingsPageId, List<String Function(L10n)>> _unlisted = {
-  // 鲸屿 opens a 3D keepsake, not a setting to look up.
-  SettingsPageId.hub: [(l) => l.whaleIslandSettingsEntryTitle],
-  // The author's profiles are links, not settings to look up.
-  SettingsPageId.about: [
-    (l) => l.whaleIslandSettingsEntryTitle,
-    (_) => AppInfo.author,
-    (l) => l.hubAboutWebsite,
-    (l) => l.hubAboutBilibili,
-    (l) => l.hubAboutX,
-    (l) => l.hubAboutGithub,
-  ],
+  SettingsPageId.about: [(l) => l.webCrossAboutRepository, (l) => l.webCrossAboutAuthor, (l) => l.webCrossAboutWebsite],
   SettingsPageId.performance: [
     (l) => l.performanceAuto,
     (l) => l.performanceFull,
@@ -229,7 +218,7 @@ void main() {
         ],
       ),
       // HarmonyOS's own pages: 系统操作 stands in for 手机操控, Linux 环境 is extra.
-      absent: {'page:systemActions', 'page:linuxEnvironment'},
+      absent: {'page:systemActions', 'page:linuxEnvironment', 'page:engine'},
     );
   });
 
@@ -243,8 +232,8 @@ void main() {
     );
   });
 
-  testWidgets('关于 DSH Go', (tester) async {
-    await _check(tester, SettingsPageId.about, () => _app(tester, const AboutPage(), _running()));
+  testWidgets('关于 WebCross', (tester) async {
+    await _check(tester, SettingsPageId.about, () => _app(tester, settingsPage(SettingsPageId.about), _running()));
   });
 
   testWidgets('主题', (tester) async {

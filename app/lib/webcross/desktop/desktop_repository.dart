@@ -37,23 +37,14 @@ class DesktopRepository {
         previous: previous,
       );
 
-  Future<TaskTimeline> taskTimeline(String taskId, {String? cursor, String? locale}) async {
-    return TaskTimeline.fromJson(
-      await link.call('tasks.detail', {'taskId': taskId, 'cursor': ?cursor, 'locale': ?locale}),
-    );
+  Future<TaskTimeline> taskTimeline(String taskId, {String? cursor}) async {
+    return TaskTimeline.fromJson(await link.call('tasks.detail', {'taskId': taskId, 'cursor': ?cursor}));
   }
 
-  Future<TaskTimeline> taskExecutionPage(
-    String taskId, {
-    required String locale,
-    int page = 1,
-    int? parentId,
-    int? snapshot,
-  }) async {
+  Future<TaskTimeline> taskExecutionPage(String taskId, {int page = 1, int? parentId, int? snapshot}) async {
     final timeline = TaskTimeline.fromJson(
       await link.call('tasks.detail', {
         'taskId': taskId,
-        'locale': locale,
         'execution': {'order': 'desc', 'page': page, 'parentId': ?parentId, 'snapshot': ?snapshot},
       }),
     );
@@ -63,8 +54,8 @@ class DesktopRepository {
     return timeline;
   }
 
-  Future<TaskFilesPage> taskFiles(String taskId, {required String locale, int? cursor}) async =>
-      TaskFilesPage.fromJson(await link.call('tasks.files', {'taskId': taskId, 'cursor': ?cursor, 'locale': locale}));
+  Future<TaskFilesPage> taskFiles(String taskId, {int? cursor}) async =>
+      TaskFilesPage.fromJson(await link.call('tasks.files', {'taskId': taskId, 'cursor': ?cursor}));
 
   Future<PocketFileDownload> openFile(String taskId, int fileId) => _openFile({'taskId': taskId, 'fileId': fileId});
 

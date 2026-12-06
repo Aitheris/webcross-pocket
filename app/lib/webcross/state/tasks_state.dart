@@ -4,7 +4,7 @@ import '../account/account_models.dart';
 import '../desktop/task_models.dart';
 import 'desktop_controller.dart';
 
-typedef TaskLocation = ({Computer computer, String id, String locale});
+typedef TaskLocation = ({Computer computer, String id});
 
 final taskTimelineProvider = AsyncNotifierProvider.autoDispose
     .family<TaskTimelineController, TaskTimeline, TaskLocation>(TaskTimelineController.new, retry: (_, _) => null);
@@ -20,9 +20,7 @@ class TaskTimelineController extends AsyncNotifier<TaskTimeline> {
     final provider = desktopControllerProvider(target.computer);
     ref.watch(provider.select((value) => value.status));
     final repository = ref.read(provider.notifier).repository;
-    return target.id.startsWith('dsh-')
-        ? repository.taskExecutionPage(target.id, locale: target.locale)
-        : repository.taskTimeline(target.id, locale: target.locale);
+    return target.id.startsWith('dsh-') ? repository.taskExecutionPage(target.id) : repository.taskTimeline(target.id);
   }
 
   Future<void> loadOlder() async {
@@ -37,13 +35,8 @@ class TaskTimelineController extends AsyncNotifier<TaskTimeline> {
     try {
       final repository = ref.read(desktopControllerProvider(target.computer).notifier).repository;
       final older = await (paging == null
-          ? repository.taskTimeline(target.id, cursor: cursor, locale: target.locale)
-          : repository.taskExecutionPage(
-              target.id,
-              page: paging.page + 1,
-              snapshot: paging.snapshot,
-              locale: target.locale,
-            ));
+          ? repository.taskTimeline(target.id, cursor: cursor)
+          : repository.taskExecutionPage(target.id, page: paging.page + 1, snapshot: paging.snapshot));
       if (!ref.mounted || !identical(state.value, current)) return;
       state = AsyncData(current.append(older));
     } finally {
@@ -54,7 +47,7 @@ class TaskTimelineController extends AsyncNotifier<TaskTimeline> {
   Future<TaskTimeline> loadGroupPage(int parentId, int page, int snapshot) => ref
       .read(desktopControllerProvider(target.computer).notifier)
       .repository
-      .taskExecutionPage(target.id, locale: target.locale, parentId: parentId, page: page, snapshot: snapshot);
+      .taskExecutionPage(target.id, parentId: parentId, page: page, snapshot: snapshot);
 }
 
 final taskFilesProvider = AsyncNotifierProvider.autoDispose.family<TaskFilesController, TaskFilesPage, TaskLocation>(
@@ -72,7 +65,7 @@ class TaskFilesController extends AsyncNotifier<TaskFilesPage> {
   Future<TaskFilesPage> build() {
     final provider = desktopControllerProvider(target.computer);
     ref.watch(provider.select((state) => state.status));
-    return ref.read(provider.notifier).repository.taskFiles(target.id, locale: target.locale);
+    return ref.read(provider.notifier).repository.taskFiles(target.id);
   }
 
   Future<void> loadMore() async {
@@ -84,7 +77,7 @@ class TaskFilesController extends AsyncNotifier<TaskFilesPage> {
       final page = await ref
           .read(desktopControllerProvider(target.computer).notifier)
           .repository
-          .taskFiles(target.id, cursor: cursor, locale: target.locale);
+          .taskFiles(target.id, cursor: cursor);
       if (!ref.mounted || state.value != current) return;
       state = AsyncData(TaskFilesPage(items: [...current.items, ...page.items], nextCursor: page.nextCursor));
     } finally {

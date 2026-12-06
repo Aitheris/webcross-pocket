@@ -31,7 +31,7 @@ class _QuickPanelItemsSheetState extends ConsumerState<QuickPanelItemsSheet> {
   /// then the rest. Only the ticked ones' order is stored.
   late final List<DrawerDestination> _rows = [
     ...ref.read(quickPanelProvider).items,
-    for (final d in DrawerDestination.values)
+    for (final d in QuickPanelPrefs.availableDestinations)
       if (!ref.read(quickPanelProvider).items.contains(d)) d,
   ];
   late final Set<DrawerDestination> _ticked = {...ref.read(quickPanelProvider).items};

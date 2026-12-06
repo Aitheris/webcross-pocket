@@ -126,11 +126,12 @@ void main() {
       },
     });
     final repository = DesktopRepository(link);
-    final first = await repository.taskExecutionPage(_task, locale: 'zh');
+    final first = await repository.taskExecutionPage(_task);
     final step = first.items.single as TimelineCall;
-    final older = await repository.taskExecutionPage(_task, locale: 'zh', page: 2, snapshot: first.execution!.snapshot);
-    await repository.taskExecutionPage(_task, locale: 'zh', parentId: step.id, snapshot: first.execution!.snapshot);
+    final older = await repository.taskExecutionPage(_task, page: 2, snapshot: first.execution!.snapshot);
+    await repository.taskExecutionPage(_task, parentId: step.id, snapshot: first.execution!.snapshot);
     expect(first.sessionId, 'original-session');
+    expect(step.action, 'Page.observe');
     expect(first.currentTask.status, TaskStatus.running);
     expect(first.append(older).execution?.page, 2);
     expect(link.requests, [
@@ -138,7 +139,6 @@ void main() {
         'tasks.detail',
         {
           'taskId': _task,
-          'locale': 'zh',
           'execution': {'order': 'desc', 'page': 1},
         },
       ],
@@ -146,7 +146,6 @@ void main() {
         'tasks.detail',
         {
           'taskId': _task,
-          'locale': 'zh',
           'execution': {'order': 'desc', 'page': 2, 'snapshot': 90},
         },
       ],
@@ -154,7 +153,6 @@ void main() {
         'tasks.detail',
         {
           'taskId': _task,
-          'locale': 'zh',
           'execution': {'order': 'desc', 'page': 1, 'parentId': 17, 'snapshot': 90},
         },
       ],

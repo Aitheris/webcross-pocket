@@ -42,11 +42,15 @@ List<Override> _overrides({
   secretStoreProvider.overrideWithValue(MemorySecretStore()),
 ];
 
-Future<void> _pump(WidgetTester tester, List<Override> overrides) async {
+Future<void> _pump(
+  WidgetTester tester,
+  List<Override> overrides, {
+  Widget home = const Scaffold(body: SettingsOverview()),
+}) async {
   usePhoneSurface(tester);
   await tester.pumpWidget(
     goldenApp(
-      home: const Scaffold(body: SettingsOverview()),
+      home: home,
       brightness: Brightness.light,
       overrides: overrides,
     ),
@@ -63,8 +67,7 @@ void main() {
     expect(find.text('登录 DeepSeek 账号'), findsNothing);
     expect(find.text('或填写 API Key'), findsNothing);
     expect(find.bySemanticsLabel('远程主机：实验室服务器，已连接'), findsOneWidget);
-    // The engine line stays: it is where the runtime gets installed.
-    expect(find.text('本机引擎 · 未安装'), findsOneWidget);
+    expect(find.text('本机引擎 · 未安装'), findsNothing);
 
     await tester.tap(find.text('实验室服务器'));
     await tester.pump();
@@ -83,16 +86,16 @@ void main() {
     expect(find.text('远程主机 · 连接失败'), findsOneWidget);
   });
 
-  testWidgets('no runtime, still on 本机: sign-in as before', (tester) async {
-    await _pump(tester, _overrides(host: HostRef.local));
-    expect(find.text('登录 DeepSeek 账号'), findsOneWidget);
-    expect(find.text('实验室服务器'), findsNothing);
+  testWidgets('the settings hub omits the overview on the local host', (tester) async {
+    await _pump(tester, _overrides(host: HostRef.local), home: const SettingsScreen());
+    expect(find.byType(SettingsOverview), findsNothing);
+    expect(find.text('登录 DeepSeek 账号'), findsNothing);
   });
 
-  testWidgets('runtime installed, remote host: sign-in as before', (tester) async {
+  testWidgets('runtime installed, remote host: the card still shows the host', (tester) async {
     await _pump(tester, _overrides(runtime: runningStatus));
-    expect(find.text('登录 DeepSeek 账号'), findsOneWidget);
-    expect(find.text('实验室服务器'), findsNothing);
+    expect(find.text('实验室服务器'), findsOneWidget);
+    expect(find.text('登录 DeepSeek 账号'), findsNothing);
   });
 
   goldenBoth('settings_remote_only', () => const SettingsScreen(), overrides: _overrides);

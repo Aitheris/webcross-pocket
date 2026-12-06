@@ -119,7 +119,7 @@ class HostSheet extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SheetTitleBar(l10n.remoteSwitchHost),
-              SheetGroup(
+              ?(localAvailable || ssh.isNotEmpty || relayHosts.isNotEmpty ? SheetGroup.new : null)?.call(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
                   if (localAvailable)

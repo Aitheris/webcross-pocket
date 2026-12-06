@@ -148,7 +148,7 @@ class PerformanceDefaults {
     required this.recommendRemote,
   });
 
-  factory PerformanceDefaults.resolve(PerformanceSnapshot snapshot, PerformancePrefs prefs) {
+  factory PerformanceDefaults.resolve(PerformanceSnapshot snapshot, PerformancePrefs prefs, {bool? petEnabled}) {
     final light =
         snapshot.thermalLightweight ||
         switch (prefs.mode) {
@@ -167,7 +167,7 @@ class PerformanceDefaults {
       textShimmer: !reduceMotion && (prefs.textShimmer ?? !light),
       textScramble: !reduceMotion && (prefs.textScramble ?? false),
       dynamicToolbar: !reduceMotion && (prefs.dynamicToolbar ?? !light),
-      petEnabled: !light,
+      petEnabled: petEnabled ?? !light,
       autoStartLocal: !light,
       recommendRemote: light || snapshot.tier == DeviceTier.low,
     );

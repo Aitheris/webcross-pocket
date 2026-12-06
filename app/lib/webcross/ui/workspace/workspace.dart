@@ -1,0 +1,235 @@
+import 'dart:async';
+
+import 'package:dsh_remote/dsh_remote.dart' show RemoteTransportMode;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/l10n.dart';
+import '../../state/account_state.dart';
+import '../../state/desktop_controller.dart';
+import '../../../ui/common/empty_view.dart';
+import '../../../ui/common/list_page_row.dart';
+import '../../../ui/common/segmented_pill.dart';
+import '../../../ui/shell/page_frame.dart';
+import '../../../ui/theme/app_icons.dart';
+import '../account/account_error.dart';
+import '../account/account_page.dart';
+import '../account/pairing_page.dart';
+import '../browser/browser_list.dart';
+import '../browser/browser_page.dart';
+import '../common/widgets.dart';
+import '../tasks/task_list.dart';
+import '../tasks/task_page.dart';
+import 'computer_picker.dart';
+
+enum WebCrossDestination {
+  tasks,
+  browser;
+
+  String label(L10n copy) => switch (this) {
+    tasks => copy.webCrossTasks,
+    browser => copy.webCrossBrowser,
+  };
+}
+
+Future<void> openWebCrossWorkspace(BuildContext context, WebCrossDestination destination) =>
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => _Workspace(destination: destination)));
+
+class _Workspace extends ConsumerStatefulWidget {
+  const _Workspace({required this.destination});
+
+  final WebCrossDestination destination;
+
+  @override
+  ConsumerState<_Workspace> createState() => _WorkspaceState();
+}
+
+class _WorkspaceState extends ConsumerState<_Workspace> {
+  late WebCrossDestination _destination = widget.destination;
+  TaskFilter _taskFilter = TaskFilter.all;
+  BrowserFilter _browserFilter = BrowserFilter.all;
+  final _browserSearch = TextEditingController();
+  // 页面按标签保存滚动位置，分段控件跨页面重建时保留滑块状态。
+  final _destinationPillKey = GlobalKey();
+  bool _checkedBindings = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(webCrossAccountProvider.select((state) => state.signedIn), (_, next) {
+      if (next) {
+        unawaited(_refreshBindings());
+      } else if (_checkedBindings) {
+        setState(() => _checkedBindings = false);
+      }
+    }, fireImmediately: true);
+  }
+
+  @override
+  void dispose() {
+    _browserSearch.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refreshBindings() async {
+    await ref.read(webCrossAccountProvider.notifier).refreshComputers();
+    if (mounted) setState(() => _checkedBindings = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = context.l10n;
+    final account = ref.watch(webCrossAccountProvider);
+    final computer = account.selected;
+    final controller = computer == null || !_checkedBindings ? null : desktopControllerProvider(computer);
+    final desktop = controller == null
+        ? null
+        : ref.watch(
+            controller.select(
+              (state) => (
+                status: state.status,
+                path: state.path,
+                locked: state.snapshot?.locked,
+                hasSnapshot: state.snapshot != null,
+                failure: state.failure,
+              ),
+            ),
+          );
+    final pathLabel = switch ((desktop?.status, desktop?.path)) {
+      (LinkStatus.online, RemoteTransportMode.lan) => copy.webCrossLanDirect,
+      (LinkStatus.online, RemoteTransportMode.p2p) => copy.webCrossDirect,
+      _ => null,
+    };
+    final stateLabel = switch ((desktop?.status, desktop?.locked)) {
+      (LinkStatus.online, true) => copy.webCrossLocked,
+      (LinkStatus.online, _) => pathLabel ?? copy.webCrossConnected,
+      (LinkStatus.connecting || LinkStatus.retrying, _) => copy.webCrossConnecting,
+      _ => copy.webCrossOffline,
+    };
+    final destination = _destination;
+    return AppPage.list(
+      key: PageStorageKey((destination, computer?.id)),
+      title: destination.label(copy),
+      subtitle: computer == null || desktop == null
+          ? null
+          : Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _WorkspaceStatusLabel(stateLabel),
+                if (desktop.locked == true && pathLabel != null) _WorkspaceStatusLabel(pathLabel),
+                Text(computer.name),
+              ],
+            ),
+      actions: [
+        if (account.ready && account.signedIn)
+          GlassIconButton(
+            icon: AppIcons.computer,
+            tooltip: copy.webCrossComputers,
+            onPressed: () => showWebCrossComputers(context),
+          ),
+        if (desktop?.status == LinkStatus.online)
+          WebCrossRefreshButton(onPressed: () => ref.read(controller!.notifier).refresh()),
+      ],
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: SegmentedPill<WebCrossDestination>(
+            key: _destinationPillKey,
+            height: 44,
+            segments: [for (final item in WebCrossDestination.values) PillSegment(item, item.label(copy))],
+            selected: destination,
+            onChanged: (value) => setState(() => _destination = value),
+          ),
+        ),
+        if (!account.ready || (account.signedIn && !_checkedBindings))
+          if (account.error != null)
+            EmptyView(
+              icon: AppIcons.warning,
+              title: accountError(copy, account.error),
+              actionLabel: copy.commonRetry,
+              onAction: () => ref.read(webCrossAccountProvider.notifier).initialize(),
+            )
+          else
+            const _Loading()
+        else if (!account.signedIn)
+          EmptyView(
+            icon: AppIcons.account,
+            title: copy.webCrossSignIn,
+            message: account.error == null ? copy.webCrossSignInHint : accountError(copy, account.error),
+            actionLabel: copy.webCrossLogIn,
+            onAction: () => openWebCrossAccount(context),
+          )
+        else if (computer == null)
+          ComputerList(account: account, onRefresh: _refreshBindings)
+        else if (desktop != null) ...[
+          if (desktop.status != LinkStatus.online)
+            DesktopConnectionView(
+              status: desktop.status,
+              failure: desktop.failure,
+              onConnect: () => ref.read(controller!.notifier).connect(),
+              onPair: () => openWebCrossPairing(context),
+            )
+          else if (!desktop.hasSnapshot)
+            const _Loading()
+          else ...[
+            if (desktop.locked == true)
+              ListPageCard(
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [ListPageRow(icon: AppIcons.taskBlocked, title: copy.webCrossLocked)],
+              ),
+            switch (destination) {
+              WebCrossDestination.tasks => TaskList(
+                computer: computer,
+                filter: _taskFilter,
+                onFilter: (filter) => setState(() => _taskFilter = filter),
+                onOpenTask: (id) => openTaskPage(
+                  context,
+                  computer,
+                  id,
+                  onOpenPage: (detailContext, page) => openBrowserPage(detailContext, computer, page),
+                ),
+                onOpenPage: (page) => openBrowserPage(context, computer, page),
+              ),
+              WebCrossDestination.browser => BrowserList(
+                computer: computer,
+                search: _browserSearch,
+                filter: _browserFilter,
+                onFilter: (filter) => setState(() => _browserFilter = filter),
+              ),
+            },
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _WorkspaceStatusLabel extends StatelessWidget {
+  const _WorkspaceStatusLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: theme.colorScheme.surfaceContainerHighest, shape: const StadiumBorder()),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(28),
+    child: Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+  );
+}

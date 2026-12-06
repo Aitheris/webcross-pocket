@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:dsh_remote/dsh_remote.dart' show RemoteTransportMode, selectedPeerPath;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../account/account_models.dart';
@@ -49,6 +50,12 @@ final class DesktopDisconnected extends DesktopLinkEvent {
   final DesktopLinkFailure reason;
 }
 
+final class DesktopPathChanged extends DesktopLinkEvent {
+  const DesktopPathChanged(this.path);
+
+  final RemoteTransportMode? path;
+}
+
 final class DesktopDshFrame extends DesktopLinkEvent {
   const DesktopDshFrame(this.frame);
 
@@ -81,6 +88,7 @@ class DesktopLink {
   final _previewFrames = StreamController<Uint8List>.broadcast();
   final _requests = <String, Completer<PocketPacket>>{};
   final _connected = Completer<void>();
+  int _pathRevision = 0;
   String? _connectionId;
   final _earlyCandidates = <RTCIceCandidate>[];
   Future<void> _outbound = Future.value();
@@ -112,6 +120,7 @@ class DesktopLink {
     await _connect();
     if (_closed) throw DesktopLinkFailure.signaling;
     _ready = true;
+    unawaited(_readPath());
   }
 
   Future<void> _connect() async {
@@ -279,6 +288,22 @@ class DesktopLink {
     _signalWatchdog = Timer(const Duration(seconds: 45), () => _end(DesktopLinkFailure.signaling));
   }
 
+  Future<void> _readPath() async {
+    final peer = _peer;
+    if (!isOpen || peer == null) return;
+    final revision = ++_pathRevision;
+    RemoteTransportMode? path;
+    try {
+      final reports = await peer.getStats();
+      path = selectedPeerPath([
+        for (final report in reports) {...report.values.cast<String, Object?>(), 'id': report.id, 'type': report.type},
+      ]);
+    } catch (_) {
+      // Diagnostics can fail while the data channel is still usable.
+    }
+    if (isOpen && revision == _pathRevision) _events.add(DesktopPathChanged(path));
+  }
+
   void _onIceConnectionState(RTCIceConnectionState state) {
     if (_closed) return;
     switch (state) {
@@ -291,6 +316,7 @@ class DesktopLink {
       case RTCIceConnectionState.RTCIceConnectionStateCompleted:
         _iceGrace?.cancel();
         _iceGrace = null;
+        unawaited(_readPath());
       case RTCIceConnectionState.RTCIceConnectionStateFailed:
         if (_verifiedPeer) _end(DesktopLinkFailure.direct);
       default:

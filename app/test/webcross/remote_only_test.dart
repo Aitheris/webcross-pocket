@@ -1,0 +1,215 @@
+import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/links/page_links.dart';
+import 'package:dsh_app/remote/secret_store.dart';
+import 'package:dsh_app/runtime/local_footprint.dart' show RuntimeMissing;
+import 'package:dsh_app/runtime/runtime_state.dart';
+import 'package:dsh_app/state/android_features.dart' show operatingSystemProvider;
+import 'package:dsh_app/state/drawer_destination.dart';
+import 'package:dsh_app/state/hosts_state.dart' show relayBackendProvider, secretStoreProvider;
+import 'package:dsh_app/state/quick_panel_state.dart';
+import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/state/ui_mode_state.dart';
+import 'package:dsh_app/ui/common/app_sheet.dart' show SheetGroup;
+import 'package:dsh_app/ui/common/list_page_row.dart';
+import 'package:dsh_app/ui/features/feature_catalog.dart';
+import 'package:dsh_app/ui/providers/providers_page.dart';
+import 'package:dsh_app/ui/remote/host_switcher.dart' show HostSheet;
+import 'package:dsh_app/ui/remote/remote_screen.dart';
+import 'package:dsh_app/ui/settings/interface_page.dart';
+import 'package:dsh_app/ui/settings/search/settings_search_page.dart';
+import 'package:dsh_app/ui/shell/root_gate.dart';
+import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
+import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
+import 'package:dsh_app/ui/web/mode_home.dart';
+import 'package:dsh_app/webcross/integration/app_overrides.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../remote/support/fake_relay.dart';
+import '../shell/golden_harness.dart';
+
+void main() {
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('the host switcher omits the host card when every host source is empty', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: Scaffold(body: HostSheet(onManage: () {})),
+        brightness: Brightness.light,
+        overrides: [
+          ...webCrossAppOverrides(),
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
+          relayBackendProvider.overrideWithValue(FakeRelayBackend()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SheetGroup), findsOneWidget);
+    expect(find.text('连接电脑或服务器'), findsOneWidget);
+  });
+
+  for (final phase in ['notInstalled', 'installed']) {
+    testWidgets('本机能力关闭时 $phase 直接进入主界面且不启动本机引擎', (tester) async {
+      const channel = MethodChannel('dsh/runtime');
+      final calls = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        if (call.method != 'getStatus') return null;
+        return {'phase': phase, 'bundledVersion': 'r1', if (phase == 'installed') 'installedVersion': 'r1'};
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      await tester.pumpWidget(
+        goldenApp(
+          home: const RootGate(home: Scaffold(body: Text('主界面'))),
+          brightness: Brightness.light,
+          overrides: [
+            ...webCrossAppOverrides(),
+            settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, autoStartLocal: true))),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('主界面'), findsOneWidget);
+      final container = ProviderScope.containerOf(tester.element(find.byType(RootGate)));
+      expect(container.read(localRuntimeProvider).status.runtimeMissing, isTrue);
+      final runtime = container.read(localRuntimeProvider.notifier);
+      final unavailable = isA<PlatformException>().having((error) => error.code, 'code', 'local_runtime_unavailable');
+      await expectLater(runtime.start(), throwsA(unavailable));
+      await expectLater(runtime.install(), throwsA(unavailable));
+      expect(calls.where({'getStatus', 'install', 'start'}.contains), isEmpty);
+    });
+  }
+
+  testWidgets('隐藏本机快捷入口、设置搜索结果和深链并保留远程主机', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      QuickPanelController.itemsKey: ['engine', 'web', 'settings'],
+    });
+    await tester.pumpWidget(
+      goldenApp(home: const SettingsSearchPage(), brightness: Brightness.light, overrides: webCrossAppOverrides()),
+    );
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(SettingsSearchPage)));
+    container.read(quickPanelProvider);
+    await tester.pumpAndSettle();
+    expect(container.read(quickPanelProvider).items, [DrawerDestination.settings]);
+
+    final resolve = container.read(pageLinkResolverProvider);
+    expect(resolve('engine', null), isNull);
+    expect(resolve('auto-start', null), isNull);
+    expect(resolve('account', null), isNull);
+    expect(resolve('remote', null), isA<RemoteScreen>());
+    expect(resolve('engine-settings', null), isNotNull);
+
+    await tester.enterText(find.byKey(const ValueKey('settings-search-field')), '自动启动');
+    await tester.pumpAndSettle();
+    expect(find.text('打开 App 时自动启动'), findsNothing);
+    expect(find.text('本机引擎'), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('settings-search-field')), appL10n.hubInterfaceOpenWeb);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListPageRow, appL10n.hubInterfaceOpenWeb), findsNothing);
+    expect(
+      container.read(featureSectionsProvider).expand((section) => section.items).where((item) => item.webOnly),
+      isEmpty,
+    );
+  });
+
+  testWidgets('旧网页偏好在原生首页启动，网页启动器也无法打开网页', (tester) async {
+    SharedPreferences.setMockInitialValues({UiModeController.key: 'web'});
+    final pageKey = GlobalKey();
+    await tester.pumpWidget(
+      goldenApp(
+        home: ModeHome(
+          web: (_) => const Scaffold(body: Text('网页首页')),
+          native: DshWebOpenScope(
+            onOpen: (_) => fail('已关闭的网页入口不应调用页面打开逻辑'),
+            child: Consumer(
+              builder: (context, ref, _) => Scaffold(
+                key: pageKey,
+                body: TextButton(onPressed: () => openDshWeb(context, ref), child: const Text('尝试打开网页')),
+              ),
+            ),
+          ),
+        ),
+        brightness: Brightness.light,
+        overrides: webCrossAppOverrides(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(pageKey), findsOneWidget);
+    final container = ProviderScope.containerOf(pageKey.currentContext!);
+    await container.read(uiModeProvider.notifier).set(UiMode.web);
+    expect(container.read(uiModeProvider).mode, UiMode.native);
+    expect(container.read(dshWebAccessProvider), isA<NoDshWeb>());
+    await tester.tap(find.text('尝试打开网页'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(pageKey), findsOneWidget);
+    expect(find.text('网页首页'), findsNothing);
+  });
+
+  testWidgets('界面设置隐藏网页模式与单次网页入口', (tester) async {
+    await tester.pumpWidget(
+      goldenApp(home: const InterfacePage(), brightness: Brightness.light, overrides: webCrossAppOverrides()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ui-mode-web')), findsNothing);
+    expect(find.text(appL10n.hubInterfaceOpenWeb), findsNothing);
+    expect(find.byKey(const ValueKey('interface-startup-mode')), findsOneWidget);
+  });
+
+  testWidgets('未连接远程主机时，模型渠道页隐藏手机端的 DeepSeek 登录', (tester) async {
+    await tester.pumpWidget(
+      goldenApp(home: const ProvidersPage(), brightness: Brightness.light, overrides: webCrossAppOverrides()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('没有连上引擎'), findsOneWidget);
+    expect(find.widgetWithText(ListPageRow, 'DeepSeek'), findsNothing);
+  });
+
+  testWidgets('抽屉在未选择主机时显示远程主机入口', (tester) async {
+    await tester.pumpWidget(
+      goldenApp(
+        home: Scaffold(
+          body: SessionsDrawer(onClose: () {}, onOpen: (_) {}),
+        ),
+        brightness: Brightness.light,
+        overrides: webCrossAppOverrides(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('远程主机'), findsOneWidget);
+    expect(find.byKey(const ValueKey('identity-host-details')), findsNothing);
+    expect(find.byKey(const ValueKey('identity-host-switcher')), findsOneWidget);
+  });
+
+  testWidgets('远程主机显示 WebCross 和 SSH 入口并隐藏 DSH Remote', (tester) async {
+    await tester.pumpWidget(
+      goldenApp(
+        home: const RemoteScreen(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('ios')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('webcross-account')), findsOneWidget);
+    expect(find.text(appL10n.remoteAddSshHost), findsOneWidget);
+    expect(find.text(appL10n.remoteRelaySignInTitle), findsNothing);
+    expect(find.text(appL10n.remotePairEntry), findsNothing);
+    expect(find.text(appL10n.remoteWebConsole), findsNothing);
+  });
+}

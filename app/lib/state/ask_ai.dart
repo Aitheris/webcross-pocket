@@ -115,6 +115,20 @@ String guideAttachmentName(String page) => '$guideSkillName-${page.replaceFirst(
 /// search) rides with: the settings page.
 const freeQuestionGuidePage = '10-settings';
 
+/// Bundled asset path and composer attachment filename for a guide page.
+typedef GuideAttachmentTarget = ({String asset, String filename});
+
+/// Resolves which bundled guide asset and attachment filename a host receives.
+typedef GuideTargetResolver = GuideAttachmentTarget Function(String page, {required bool english, AskAiTopic? topic});
+
+GuideAttachmentTarget defaultGuideTarget(String page, {required bool english, AskAiTopic? topic}) => (
+  asset: guidePageAsset(page, english: english),
+  filename: guideAttachmentName(page),
+);
+
+/// Override to swap in product-specific guide pages without altering `docs/guide`.
+final guideTargetResolverProvider = Provider<GuideTargetResolver>((ref) => defaultGuideTarget);
+
 /// The composer fill for [topic] over [route]. A guide page that can't be read
 /// falls back to the question alone, with the note.
 Future<ComposeRequest> askAiRequest(
@@ -122,7 +136,16 @@ Future<ComposeRequest> askAiRequest(
   required GuideRoute route,
   required GuidePageReader read,
   bool? english,
-}) => askAiQuestionRequest(topic.question, topic.guidePage, route: route, read: read, english: english);
+  GuideTargetResolver? resolveTarget,
+}) => askAiQuestionRequest(
+  topic.question,
+  topic.guidePage,
+  route: route,
+  read: read,
+  english: english,
+  topic: topic,
+  resolveTarget: resolveTarget,
+);
 
 /// [askAiRequest] for any [question], with [guidePage] the page that rides
 /// along where the host takes files.
@@ -132,6 +155,8 @@ Future<ComposeRequest> askAiQuestionRequest(
   required GuideRoute route,
   required GuidePageReader read,
   bool? english,
+  AskAiTopic? topic,
+  GuideTargetResolver? resolveTarget,
 }) async {
   final fallback = ComposeRequest(text: appL10n.askAiAboutApp(question), note: appL10n.askAiNoGuide);
   switch (route) {
@@ -140,13 +165,18 @@ Future<ComposeRequest> askAiQuestionRequest(
     case GuideRoute.none:
       return fallback;
     case GuideRoute.attachment:
+      final target = (resolveTarget ?? defaultGuideTarget)(
+        guidePage,
+        english: english ?? AppLocale.isEnglish,
+        topic: topic,
+      );
       final String page;
       try {
-        page = await read(guidePageAsset(guidePage, english: english ?? AppLocale.isEnglish));
+        page = await read(target.asset);
       } catch (_) {
         return fallback;
       }
-      final file = DraftAttachment.sniff(guideAttachmentName(guidePage), Uint8List.fromList(utf8.encode(page)));
+      final file = DraftAttachment.sniff(target.filename, Uint8List.fromList(utf8.encode(page)));
       return ComposeRequest(text: appL10n.askAiWithGuide(question), attachments: [file]);
   }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'dart:math';
 
+import 'package:dsh_remote/dsh_remote.dart' show RemoteTransportMode;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +52,7 @@ const _unchanged = Object();
 class DesktopState {
   const DesktopState({
     this.status = LinkStatus.connecting,
+    this.path,
     this.snapshot,
     this.syncedAt,
     this.failure,
@@ -58,6 +60,7 @@ class DesktopState {
   });
 
   final LinkStatus status;
+  final RemoteTransportMode? path;
   final DesktopSnapshot? snapshot;
   final DateTime? syncedAt;
   final DesktopLinkFailure? failure;
@@ -65,12 +68,14 @@ class DesktopState {
 
   DesktopState copyWith({
     LinkStatus? status,
+    Object? path = _unchanged,
     DesktopSnapshot? snapshot,
     DateTime? syncedAt,
     Object? failure = _unchanged,
     Map<String, BrowserOperationStatus>? browserOperations,
   }) => DesktopState(
     status: status ?? this.status,
+    path: path == _unchanged ? this.path : path as RemoteTransportMode?,
     snapshot: snapshot ?? this.snapshot,
     syncedAt: syncedAt ?? this.syncedAt,
     failure: failure == _unchanged ? this.failure : failure as DesktopLinkFailure?,
@@ -149,6 +154,8 @@ class DesktopController extends Notifier<DesktopState> {
       switch (event) {
         case DesktopDisconnected(:final reason):
           _reconnect(desktop, reason);
+        case DesktopPathChanged(:final path):
+          if (path != state.path) state = state.copyWith(path: path);
         case DesktopDshFrame() || DesktopDshClosed():
           break;
         case final DesktopStateChanged change:
@@ -206,7 +213,7 @@ class DesktopController extends Notifier<DesktopState> {
     }
     _resetIncident();
     unawaited(_close());
-    state = state.copyWith(status: LinkStatus.disconnected, failure: null, browserOperations: const {});
+    state = state.copyWith(status: LinkStatus.disconnected, path: null, failure: null, browserOperations: const {});
   }
 
   Future<void> refresh() {
@@ -322,6 +329,7 @@ class DesktopController extends Notifier<DesktopState> {
         !needsAccount && reason != DesktopLinkFailure.userDisconnected && reason != DesktopLinkFailure.verification;
     state = state.copyWith(
       status: retry ? LinkStatus.retrying : LinkStatus.disconnected,
+      path: null,
       failure: reason,
       browserOperations: const {},
     );
