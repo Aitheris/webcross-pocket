@@ -14,7 +14,7 @@
 
 ## 发布构建
 
-构建前确认 `app/tool/webcross/config/config_prod.json` 使用目标区域的生产服务地址，并准备对应平台的签名材料。
+构建前确认 `app/tool/webcross/config/config_prod.json` 使用目标区域的生产服务地址，并准备对应平台的签名材料。构建 iOS 时，在本地签名配置中填写目标团队的 Apple Team ID，并在 Xcode 中登录该团队的账户。
 
 在仓库根目录运行 `./app/tool/webcross/build/build-pocket.sh`。按上下方向键选择安卓、iOS 或全部，按回车确认。确认前可按 `Ctrl+C` 退出。
 
@@ -27,6 +27,6 @@
 
 ### 其他构建入口
 
-- 安卓并行测试包运行 `python3 app/tool/webcross/build/with-app-id.py -- bash tooling/build-apk.sh --side -- --dart-define-from-file=tool/webcross/config/config_prod.json`。
+- 安卓并行测试包运行 `python3 app/tool/webcross/build/with-app-id.py -- bash tooling/build-apk.sh --side --no-companion --no-star -- --dart-define-from-file=tool/webcross/config/config_prod.json`。
 - 鸿蒙发布包运行 `python3 app/tool/webcross/build/with-app-id.py -- bash tooling/ohos/build-hap.sh --release --distribution store`。
 - 只准备临时工程运行 `python3 app/tool/webcross/build/with-app-id.py`。

@@ -1,0 +1,439 @@
+"""Build-time WebCross brand, launch animation, splash color, and feel injector.
+
+Runs inside `.webcross-build/preparing` via `with-app-id.py` so upstream source
+files stay completely untouched in Git while every packaged build (Android, iOS,
+HarmonyOS, IDE dev/prod) receives:
+  1. WebCross OrbitalMark app & launch icons across all platforms (discovery-driven)
+  2. In-app `BrandGlyph` & `AppIconArt` sync for Settings → Appearance icon picker
+  3. Native launch window background colours (#F7F7F8 light / #101114 dark) & LaunchColors
+  4. 2.9 s WebCross Pocket launch animation shims + 3.4 s preview rest
+  5. Synced WebCross launch audio (`launch.wav`) and 5-beat `Haptic.launch`
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+import shutil
+
+try:
+    from .icon_rules import IOS_LAUNCH_POINTS, inject_all_icons
+except ImportError:
+    from icon_rules import IOS_LAUNCH_POINTS, inject_all_icons
+
+ASSETS_REL = Path("app") / "tool" / "webcross" / "brand" / "assets"
+
+LIGHT_BG = "#FFF7F7F8"
+LIGHT_ICON_GROUND = "#FFF7F7F9"  # 1 LSB off LIGHT_BG to keep Android 12+ 160dp splash square.
+DARK_BG = "#FF101114"
+DARK_ICON_GROUND = "#FF101115"  # 1 LSB off DARK_BG for Android 12+.
+
+
+def _replace_exact(path: Path, old: str, new: str, label: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise ValueError(f"构建期品牌注入锚点缺失（{label}）：{path}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def _replace_regex(path: Path, pattern: str, replacement: str, label: str, flags: int = 0) -> None:
+    text = path.read_text(encoding="utf-8")
+    updated, count = re.subn(pattern, replacement, text, count=1, flags=flags)
+    if count != 1:
+        raise ValueError(f"构建期品牌注入正则匹配异常（{label}，命中 {count} 次）：{path}")
+    path.write_text(updated, encoding="utf-8")
+
+
+def _inject_launch_animation(stage: Path) -> list[dict]:
+    records: list[dict] = []
+
+    whale_motion = stage / "app" / "lib" / "launch" / "whale_motion.dart"
+    whale_motion.write_text(
+        "// Injected at build time by app/tool/webcross/build/brand_inject.py.\n"
+        "// Redirects the host launch overlay to WebCross Pocket's 2.9 s timeline.\n"
+        "import '../webcross/launch/webcross_motion.dart';\n\n"
+        "abstract final class WhaleMotion {\n"
+        "  static const total = WebCrossMotion.total;\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    records.append({"category": "launch_animation", "path": whale_motion.relative_to(stage).as_posix()})
+
+    whale_painter = stage / "app" / "lib" / "ui" / "launch" / "whale_painter.dart"
+    whale_painter.write_text(
+        "// Injected at build time by app/tool/webcross/build/brand_inject.py.\n"
+        "// Redirects the host launch overlay and settings mini preview to WebCross.\n"
+        "import '../../webcross/launch/webcross_painter.dart';\n\n"
+        "typedef WhaleColours = WebCrossLaunchColours;\n"
+        "typedef WhaleScene = WebCrossLaunchScene;\n"
+        "typedef WhalePainter = WebCrossLaunchPainter;\n",
+        encoding="utf-8",
+    )
+    records.append({"category": "launch_animation", "path": whale_painter.relative_to(stage).as_posix()})
+
+    preview_page = stage / "app" / "lib" / "ui" / "launch" / "launch_preview_page.dart"
+    _replace_exact(
+        preview_page,
+        "static const rest = Duration(milliseconds: 4800);",
+        "static const rest = Duration(milliseconds: 3400);",
+        "LaunchPreviewPage.rest",
+    )
+    records.append({"category": "launch_animation", "path": preview_page.relative_to(stage).as_posix()})
+    return records
+
+
+def _inject_in_app_brand_mark(stage: Path) -> list[dict]:
+    records: list[dict] = []
+
+    brand_glyph = stage / "app" / "lib" / "ui" / "shell" / "brand_glyph.g.dart"
+    brand_glyph.write_text(
+        "// Injected at build time by app/tool/webcross/build/brand_inject.py.\n"
+        "// Maps upstream BrandGlyph symbols to WebCross's OrbitalMark in the 108 grid.\n\n"
+        "// dart format off\n"
+        "import 'dart:ui' as ui;\n"
+        "import 'dart:ui' show Color, Offset, Path, Rect, Shader;\n\n"
+        "import '../../webcross/launch/webcross_glyph.g.dart';\n\n"
+        "abstract final class BrandGlyph {\n"
+        "  static const box = WebCrossGlyph.launcherBox;\n"
+        "  static const aspect = WebCrossGlyph.launcherAspect;\n"
+        "  static const centroid = WebCrossGlyph.launcherCentroid;\n"
+        "  static const tileBox = Rect.fromLTWH(18, 18, 72, 72);\n\n"
+        "  static final Path body = WebCrossGlyph.launcherMark;\n"
+        "  static final Path fin = Path();\n"
+        "  static final Path belly = Path();\n"
+        "  static final Path bubble = Path();\n\n"
+        "  static final Path tile = Path()\n"
+        "    ..moveTo(34.58, 18)\n"
+        "    ..cubicTo(31.39, 18.13, 29.27, 18.57, 27.14, 19.54)\n"
+        "    ..cubicTo(23.87, 21.03, 21.03, 23.87, 19.54, 27.14)\n"
+        "    ..cubicTo(18.57, 29.27, 18.13, 31.39, 18, 34.58)\n"
+        "    ..lineTo(18, 73.42)\n"
+        "    ..cubicTo(18.13, 76.61, 18.57, 78.73, 19.54, 80.86)\n"
+        "    ..cubicTo(21.03, 84.13, 23.87, 86.97, 27.14, 88.46)\n"
+        "    ..cubicTo(29.27, 89.43, 31.39, 89.87, 34.58, 90)\n"
+        "    ..lineTo(73.42, 90)\n"
+        "    ..cubicTo(76.61, 89.87, 78.73, 89.43, 80.86, 88.46)\n"
+        "    ..cubicTo(84.13, 86.97, 86.97, 84.13, 88.46, 80.86)\n"
+        "    ..cubicTo(89.43, 78.73, 89.87, 76.61, 90, 73.42)\n"
+        "    ..lineTo(90, 34.58)\n"
+        "    ..cubicTo(89.87, 31.39, 89.43, 29.27, 88.46, 27.14)\n"
+        "    ..cubicTo(86.97, 23.87, 84.13, 21.03, 80.86, 19.54)\n"
+        "    ..cubicTo(78.73, 18.57, 76.61, 18.13, 73.42, 18)\n"
+        "    ..close();\n\n"
+        "  static final Shader tileFill = ui.Gradient.linear(\n"
+        "    const Offset(7.57, -5.87),\n"
+        "    const Offset(100.43, 113.87),\n"
+        "    const [Color(0xFF17181D), Color(0xFF101114)],\n"
+        "    const [0, 1],\n"
+        "  );\n\n"
+        "  static final Shader tailLight = ui.Gradient.linear(\n"
+        "    const Offset(22, 30),\n"
+        "    const Offset(86, 78),\n"
+        "    const [Color(0xFF0A0A0A), Color(0xFF0A0A0A)],\n"
+        "    const [0, 1],\n"
+        "  );\n"
+        "  static final Shader finLight = tailLight;\n"
+        "  static final Shader bellyLight = tailLight;\n"
+        "  static final Shader bubbleLight = tailLight;\n"
+        "  static final Shader tailDark = ui.Gradient.linear(\n"
+        "    const Offset(22, 30),\n"
+        "    const Offset(86, 78),\n"
+        "    const [Color(0xFFF5F5F4), Color(0xFFF5F5F4)],\n"
+        "    const [0, 1],\n"
+        "  );\n"
+        "  static final Shader finDark = tailDark;\n"
+        "  static final Shader bellyDark = tailDark;\n"
+        "  static final Shader bubbleDark = tailDark;\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    records.append({"category": "in_app_brand", "path": brand_glyph.relative_to(stage).as_posix()})
+
+    icon_picker = stage / "app" / "lib" / "ui" / "settings" / "appearance" / "app_icon_picker.dart"
+    _replace_regex(
+        icon_picker,
+        r"static AppIconArt of\(AppIcon icon\) => switch \(icon\) \{.*?\};",
+        "static AppIconArt of(AppIcon icon) => switch (icon) {\n"
+        "    AppIcon.mist => const AppIconArt._(Color(0xFFFFFFFF), Color(0xFFF7F7F8), AppIconGlyph.mono, Color(0xFF0A0A0A)),\n"
+        "    AppIcon.night => const AppIconArt._(Color(0xFF17181D), Color(0xFF101114), AppIconGlyph.mono, Color(0xFFF5F5F4)),\n"
+        "    AppIcon.frost => const AppIconArt._(Color(0xFFFF6B35), Color(0xFFEA580C), AppIconGlyph.mono, Color(0xFFFFFFFF)),\n"
+        "    AppIcon.ink => const AppIconArt._(Color(0xFF17181D), Color(0xFF101114), AppIconGlyph.mono, Color(0xFFFF8A4A)),\n"
+        "  };",
+        "AppIconArt.of",
+        flags=re.S,
+    )
+    records.append({"category": "in_app_brand", "path": icon_picker.relative_to(stage).as_posix()})
+    return records
+
+
+def _inject_launch_colors(stage: Path) -> list[dict]:
+    records: list[dict] = []
+
+    # 1. Android values & values-night colors.xml
+    android_light = stage / "app" / "android" / "app" / "src" / "main" / "res" / "values" / "colors.xml"
+    _replace_regex(
+        android_light,
+        r'(<color name="launch_background_top">)[^<]+(</color>)',
+        rf"\g<1>{LIGHT_BG}\g<2>",
+        "android light launch_background_top",
+    )
+    _replace_regex(
+        android_light,
+        r'(<color name="launch_background_bottom">)[^<]+(</color>)',
+        rf"\g<1>{LIGHT_BG}\g<2>",
+        "android light launch_background_bottom",
+    )
+    _replace_regex(
+        android_light,
+        r'(<color name="launch_icon_ground">)[^<]+(</color>)',
+        rf"\g<1>{LIGHT_ICON_GROUND}\g<2>",
+        "android light launch_icon_ground",
+    )
+    records.append({"category": "launch_colors", "path": android_light.relative_to(stage).as_posix()})
+
+    android_dark = stage / "app" / "android" / "app" / "src" / "main" / "res" / "values-night" / "colors.xml"
+    _replace_regex(
+        android_dark,
+        r'(<color name="launch_background_top">)[^<]+(</color>)',
+        rf"\g<1>{DARK_BG}\g<2>",
+        "android dark launch_background_top",
+    )
+    _replace_regex(
+        android_dark,
+        r'(<color name="launch_background_bottom">)[^<]+(</color>)',
+        rf"\g<1>{DARK_BG}\g<2>",
+        "android dark launch_background_bottom",
+    )
+    _replace_regex(
+        android_dark,
+        r'(<color name="launch_icon_ground">)[^<]+(</color>)',
+        rf"\g<1>{DARK_ICON_GROUND}\g<2>",
+        "android dark launch_icon_ground",
+    )
+    records.append({"category": "launch_colors", "path": android_dark.relative_to(stage).as_posix()})
+
+    # 2. iOS LaunchBackground.colorset + LaunchScreen.storyboard + LaunchChannel.swift
+    colorset_dir = stage / "app" / "ios" / "Runner" / "Assets.xcassets" / "LaunchBackground.colorset"
+    colorset_dir.mkdir(parents=True, exist_ok=True)
+    colorset_json = colorset_dir / "Contents.json"
+    colorset_json.write_text(
+        json.dumps(
+            {
+                "colors": [
+                    {
+                        "color": {
+                            "color-space": "srgb",
+                            "components": {"alpha": "1.000", "blue": "0xF8", "green": "0xF7", "red": "0xF7"},
+                        },
+                        "idiom": "universal",
+                    },
+                    {
+                        "appearances": [{"appearance": "luminosity", "value": "dark"}],
+                        "color": {
+                            "color-space": "srgb",
+                            "components": {"alpha": "1.000", "blue": "0x14", "green": "0x11", "red": "0x10"},
+                        },
+                        "idiom": "universal",
+                    },
+                ],
+                "info": {"author": "xcode", "version": 1},
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    records.append({"category": "launch_colors", "path": colorset_json.relative_to(stage).as_posix()})
+
+    storyboard = stage / "app" / "ios" / "Runner" / "Base.lproj" / "LaunchScreen.storyboard"
+    _replace_exact(
+        storyboard,
+        '<color key="backgroundColor" systemColor="systemBackgroundColor"/>',
+        '<color key="backgroundColor" name="LaunchBackground"/>',
+        "iOS LaunchScreen.storyboard backgroundColor",
+    )
+    _replace_regex(
+        storyboard,
+        r'<image name="LaunchImage" width="\d+" height="\d+"/>',
+        f'<image name="LaunchImage" width="{IOS_LAUNCH_POINTS}" height="{IOS_LAUNCH_POINTS}"/>',
+        "iOS LaunchScreen.storyboard mark size",
+    )
+    _replace_exact(
+        storyboard,
+        '        <systemColor name="systemBackgroundColor">\n'
+        '            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>\n'
+        '        </systemColor>',
+        '        <namedColor name="LaunchBackground">\n'
+        '            <color red="0.96862745098039216" green="0.96862745098039216" blue="0.97254901960784312" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>\n'
+        '        </namedColor>',
+        "iOS LaunchScreen.storyboard resources",
+    )
+    records.append({"category": "launch_colors", "path": storyboard.relative_to(stage).as_posix()})
+
+    launch_channel = stage / "app" / "ios" / "Runner" / "LaunchChannel.swift"
+    _replace_regex(
+        launch_channel,
+        r"// iOS's own launch screen is a fixed storyboard:.*?\n  private let channel:",
+        "// iOS dismisses LaunchScreen while Flutter draws the same LaunchImage.\n"
+        "final class LaunchChannel {\n"
+        f"  private static let iconPoints: CGFloat = {IOS_LAUNCH_POINTS}\n\n"
+        "  private let channel:",
+        "iOS LaunchChannel.swift mark constants",
+        flags=re.S,
+    )
+    _replace_exact(
+        launch_channel,
+        "let dark = (scene?.traitCollection ?? UITraitCollection.current).userInterfaceStyle == .dark",
+        "let traits = scene?.traitCollection ?? UITraitCollection.current\n"
+        "    let dark = traits.userInterfaceStyle == .dark",
+        "iOS LaunchChannel.swift appearance",
+    )
+    _replace_exact(
+        launch_channel,
+        "let page = dark ? 0xFF00_0000 : 0xFFFF_FFFF",
+        "let page = dark ? 0xFF10_1114 : 0xFFF7_F7F8",
+        "iOS LaunchChannel.swift page colour",
+    )
+    _replace_exact(
+        launch_channel,
+        "var reply: [String: Any] = [",
+        "let pixels = iconPixels(side: side, traits: traits)\n    var reply: [String: Any] = [",
+        "iOS LaunchChannel.swift prepare mark",
+    )
+    _replace_exact(
+        launch_channel,
+        '"systemIcon": false,',
+        '"systemIcon": pixels != nil,',
+        "iOS LaunchChannel.swift mark visibility",
+    )
+    _replace_exact(
+        launch_channel,
+        'if let pixels = iconPixels(side: side) { reply["icon"] = FlutterStandardTypedData(bytes: pixels) }',
+        'if let pixels { reply["icon"] = FlutterStandardTypedData(bytes: pixels) }',
+        "iOS LaunchChannel.swift send mark",
+    )
+    _replace_regex(
+        launch_channel,
+        r"  /// The chosen icon as Dart's motion draws it:.*?\n    var pixels = Data",
+        "  private static func iconPixels(side: Int, traits: UITraitCollection) -> Data? {\n"
+        "    guard side > 0,\n"
+        '      let icon = UIImage(named: "LaunchImage", in: .main, compatibleWith: traits)?.cgImage\n'
+        "    else { return nil }\n"
+        "    var pixels = Data",
+        "iOS LaunchChannel.swift read storyboard asset",
+        flags=re.S,
+    )
+    _replace_exact(
+        launch_channel,
+        "      context.addPath(UIBezierPath(roundedRect: square, cornerRadius: CGFloat(side) * iconCorner).cgPath)\n"
+        "      context.clip()\n",
+        "",
+        "iOS LaunchChannel.swift keep transparent mark bounds",
+    )
+    _replace_regex(
+        launch_channel,
+        r"\n  /// Image sets of their own:.*?\n  private static func chosenIcon\(\).*?\n  }\n",
+        "",
+        "iOS LaunchChannel.swift remove launcher icon selection",
+        flags=re.S,
+    )
+    records.append({"category": "launch_animation", "path": launch_channel.relative_to(stage).as_posix()})
+
+    # 3. HarmonyOS start_window_background
+    for rel, hex_val in (
+        ("app/ohos/entry/src/main/resources/base/element/color.json", "#F7F7F8"),
+        ("app/ohos/entry/src/main/resources/dark/element/color.json", "#101114"),
+    ):
+        cpath = stage / rel
+        data = json.loads(cpath.read_text(encoding="utf-8"))
+        matched = False
+        for item in data.get("color", []):
+            if item.get("name") == "start_window_background":
+                item["value"] = hex_val
+                matched = True
+        if not matched:
+            raise ValueError(f"Missing start_window_background in {cpath}")
+        cpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        records.append({"category": "launch_colors", "path": rel})
+
+    # 4. Flutter LaunchColors in custom_launch.dart
+    custom_launch = stage / "app" / "lib" / "launch" / "custom_launch.dart"
+    _replace_regex(
+        custom_launch,
+        r"abstract final class LaunchColors \{.*?\}",
+        "abstract final class LaunchColors {\n"
+        "  static const mistTop = Color(0xFFF7F7F8);\n"
+        "  static const mistBottom = Color(0xFFF7F7F8);\n"
+        "  static const nightTop = Color(0xFF101114);\n"
+        "  static const nightBottom = Color(0xFF101114);\n\n"
+        "  /// The wordmark: WebCross default ink and paper.\n"
+        "  static const ink = Color(0xFF0A0A0A);\n"
+        "  static const paper = Color(0xFFF5F5F4);\n"
+        "}",
+        "Flutter LaunchColors",
+        flags=re.S,
+    )
+    records.append({"category": "launch_colors", "path": custom_launch.relative_to(stage).as_posix()})
+    return records
+
+
+def _inject_feel(stage: Path, assets_dir: Path) -> list[dict]:
+    records: list[dict] = []
+
+    wav_src = assets_dir / "launch.wav"
+    wav_dst = stage / "app" / "assets" / "sounds" / "launch.wav"
+    if not wav_src.exists():
+        raise ValueError(f"Missing WebCross launch audio asset: {wav_src}")
+    shutil.copy2(wav_src, wav_dst)
+    records.append({"category": "feel", "path": wav_dst.relative_to(stage).as_posix(), "bytes": wav_dst.stat().st_size})
+
+    feel_patterns = stage / "app" / "lib" / "feel" / "feel_patterns.dart"
+    _replace_regex(
+        feel_patterns,
+        r"\blaunch\(\[.*?\]\),",
+        "launch([\n"
+        "    Beat(120, .22, .70),\n"
+        "    Beat(340, .38, .85),\n"
+        "    Beat.swell(960, 340, .30, .65),\n"
+        "    Beat(1320, .68, .82),\n"
+        "    Beat(1860, .24, .55),\n"
+        "  ]),",
+        "Haptic.launch",
+        flags=re.S,
+    )
+    records.append({"category": "feel", "path": feel_patterns.relative_to(stage).as_posix()})
+    return records
+
+
+def apply_brand_bundle(stage: Path, name_records: list[dict]) -> int:
+    """Injects WebCross icons, launch animation, splash colours, and feel into `stage`."""
+    assets_dir = stage / ASSETS_REL
+    if not assets_dir.is_dir():
+        raise ValueError(f"Missing WebCross brand assets directory: {assets_dir}")
+
+    icon_records = inject_all_icons(stage, assets_dir)
+    in_app_records = _inject_in_app_brand_mark(stage)
+    color_records = _inject_launch_colors(stage)
+    anim_records = _inject_launch_animation(stage)
+    feel_records = _inject_feel(stage, assets_dir)
+
+    all_records = [*name_records, *icon_records, *in_app_records, *color_records, *anim_records, *feel_records]
+    manifest = {
+        "brand": "WebCross Pocket",
+        "launchDurationMs": 2900,
+        "counts": {
+            "appName": len(name_records),
+            "icons": len([r for r in icon_records if "path" in r]),
+            "inAppBrand": len(in_app_records),
+            "launchColors": len(color_records),
+            "launchAnimation": len(anim_records),
+            "feel": len(feel_records),
+        },
+        "files": all_records,
+    }
+    (stage / "webcross-brand.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return len([r for r in all_records if "path" in r])
