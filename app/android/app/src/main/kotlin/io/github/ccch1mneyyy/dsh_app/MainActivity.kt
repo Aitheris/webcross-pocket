@@ -225,6 +225,20 @@ class MainActivity : FlutterActivity() {
         appChannel!!.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getTimeZoneId" -> result.success(TimeZone.getDefault().id)
+                "pocketPrefix" -> {
+                    val address = call.arguments as? ByteArray
+                    val prefix = try {
+                        java.net.NetworkInterface.getNetworkInterfaces()?.asSequence()
+                            ?.filter { it.name.startsWith("wlan") || it.name.startsWith("eth") }
+                            ?.flatMap { it.interfaceAddresses.asSequence() }
+                            ?.firstOrNull { it.address.address.contentEquals(address) }
+                            ?.networkPrefixLength?.toInt()
+                    } catch (_: java.net.SocketException) {
+                        null
+                    }
+                    result.success(prefix)
+                }
+                "getPocketDeviceModel" -> result.success(Build.MODEL)
                 "companionAssistantStatus" -> result.success(mapOf(
                     "selected" to CompanionAssistant.selected(this),
                     "sharePage" to CompanionAssistant.sharePage(this),
