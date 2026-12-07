@@ -14,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppMode { work, companion, tavern }
 
+const availableAppModes = [AppMode.work, AppMode.tavern];
+
 class AppModeState {
   const AppModeState({this.startup = AppMode.work, this.loaded = false});
 
@@ -40,7 +42,9 @@ class AppModeController extends Notifier<AppModeState> {
       // No preferences backend (tests) or an unreadable store: 工作.
     }
     // A choice made while reading back wins over the stored value.
-    if (!state.loaded) state = AppModeState(startup: startup, loaded: true);
+    if (!state.loaded) {
+      state = AppModeState(startup: availableAppModes.contains(startup) ? startup : AppMode.work, loaded: true);
+    }
   }
 
   Future<void> setStartup(AppMode mode) async {

@@ -565,7 +565,7 @@ class WebCrossLaunchPainter extends CustomPainter {
       old.scene != scene || old.cover != cover || old.progress != progress;
 }
 
-/// Light and dark palettes mapped directly from `docs/user-design.md` and `lib/webcross/theme/palette.dart`.
+/// Light and dark palettes use the Pocket brand colors.
 class WebCrossLaunchColours {
   const WebCrossLaunchColours({
     required this.ink,

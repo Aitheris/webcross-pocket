@@ -442,7 +442,7 @@ SOUNDS = {
     "mic_off": lambda: mic(False),
     "launch": launch,
     "mode_work": mode_work,
-    "mode_companion": mode_companion,
+    # "mode_companion": mode_companion,
     "mode_tavern": mode_tavern,
     "switch_on": lambda: switch(True),
     "switch_off": lambda: switch(False),

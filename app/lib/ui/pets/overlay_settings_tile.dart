@@ -9,11 +9,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../companion/companion_float.dart';
-import '../../companion/companion_state.dart';
 import '../../l10n/l10n.dart';
 import '../../pets/overlay_channel.dart';
-import '../../pets/pet_prefs.dart';
 import '../common/expand_reveal.dart';
 import '../common/risk_notice.dart';
 import '../phone/restricted_settings_guide.dart';
@@ -78,8 +75,10 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
             onChanged: (v) => unawaited(overlay.setAlwaysShow(v)),
           ),
         ),
+        /* Pocket 停用伙伴悬浮窗的渲染与取景。
         if (on) const _OverlayRendererTile(),
         if (on) const _OverlayFramingTile(),
+        */
         if (restricted)
           SettingsTile(
             title: l10n.botsPetSwitchDisabled,
@@ -102,6 +101,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
   }
 }
 
+/* Pocket 停用伙伴悬浮窗设置。
 /// 「悬浮窗里显示」: the pixel pet, or the companion from her room
 /// (docs/design/companion.md). She can't be picked while her pack
 /// is missing or broken, and the row says why; a choice already made can
@@ -190,7 +190,6 @@ class _OverlayRendererTile extends ConsumerWidget {
     );
   }
 }
-
 /// 「取景」, while she is the one in the window.
 class _OverlayFramingTile extends ConsumerWidget {
   const _OverlayFramingTile();
@@ -215,3 +214,4 @@ class _OverlayFramingTile extends ConsumerWidget {
     );
   }
 }
+*/

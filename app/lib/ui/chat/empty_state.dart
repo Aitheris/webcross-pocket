@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../pets/pet_signals.dart' show petTakesWhaleProvider;
-import '../../state/slim_mode_state.dart' show SlimFeature;
+import '../../state/slim_mode_state.dart' show SlimFeature, availableSlimFeatures;
 import '../../webcross/ui/common/webcross_hero_mark.dart';
 import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
@@ -99,7 +99,8 @@ List<String> defaultTips({Set<SlimFeature> hidden = const {}}) => [
   appL10n.viewTipShareSelect,
   appL10n.viewTipChartDrag,
   appL10n.viewTipCopyPath,
-  if (!hidden.contains(SlimFeature.companion)) appL10n.viewTipCompanion,
+  if (availableSlimFeatures.contains(SlimFeature.companion) && !hidden.contains(SlimFeature.companion))
+    appL10n.viewTipCompanion,
   appL10n.viewTipAnswerInline,
   appL10n.viewTipWallpaper,
 ];

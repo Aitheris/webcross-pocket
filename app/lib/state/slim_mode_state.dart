@@ -35,6 +35,8 @@ enum SlimFeature {
   community,
 }
 
+const availableSlimFeatures = [SlimFeature.tavern, SlimFeature.pets, SlimFeature.community];
+
 class SlimModeState {
   const SlimModeState({this.hidden = const {}, this.loaded = false});
 
@@ -44,7 +46,7 @@ class SlimModeState {
 
   bool get on => hidden.isNotEmpty;
 
-  bool shows(SlimFeature feature) => !hidden.contains(feature);
+  bool shows(SlimFeature feature) => availableSlimFeatures.contains(feature) && !hidden.contains(feature);
 
   /// 工作 always; 伙伴 and 酒馆 while they show.
   bool showsMode(AppMode mode) => switch (mode) {

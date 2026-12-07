@@ -14,16 +14,13 @@ import 'package:intl/intl.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../state/github_stars_state.dart';
 import '../../state/visit_days_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/sliding_number.dart';
 import '../common/smooth_size.dart';
-import '../common/pressable.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../star/star_prompt_dialog.dart' show openStarProject;
 import 'brand_mark.dart';
 
 Future<void> showVisitCalendar(BuildContext context) =>
@@ -69,7 +66,6 @@ class _VisitCalendarState extends ConsumerState<VisitCalendar> with SingleTicker
     _month = DateTime(now.year, now.month);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(ref.read(githubStarsProvider.notifier).refresh());
       // Open across midnight: today still counts.
       unawaited(ref.read(visitDaysProvider.notifier).mark());
       ref.listenManual(visitDaysProvider, (_, visits) => _begin(visits), fireImmediately: true);
@@ -115,7 +111,6 @@ class _VisitCalendarState extends ConsumerState<VisitCalendar> with SingleTicker
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final visits = ref.watch(visitDaysProvider);
-    final stars = ref.watch(githubStarsProvider);
     final now = ref.watch(visitClockProvider)();
     final today = dayKey(now);
     // Until today's bubble is lit, the counts are yesterday's; they roll on with it.
@@ -194,6 +189,7 @@ class _VisitCalendarState extends ConsumerState<VisitCalendar> with SingleTicker
                       ),
                     ),
                   ),
+                  /* Pocket hides the upstream GitHub Star count.
                   if (stars != null) ...[
                     const SizedBox(height: 16),
                     // Goes to the project's page, as 关于's 「给 dsh-go 点个 star」 does.
@@ -218,6 +214,7 @@ class _VisitCalendarState extends ConsumerState<VisitCalendar> with SingleTicker
                       ),
                     ),
                   ],
+                  */
                 ],
               ),
             ),

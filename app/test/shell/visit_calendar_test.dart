@@ -25,7 +25,7 @@ class _Stars extends GithubStars {
   int? build() => 41355;
 
   @override
-  Future<void> refresh() async {}
+  Future<void> refresh() async => fail('The Pocket calendar must not refresh GitHub Stars');
 }
 
 /// The streak, this month and in all, as the sheet shows them.
@@ -51,7 +51,7 @@ void main() {
     expect(_counts(tester), [3, 3, 3]);
     expect(find.text('连续 3 天，鲸鱼记住你了'), findsOneWidget);
     expect(find.bySemanticsLabel('12月9日，来过'), findsOneWidget);
-    expect(find.text('41,355 人在 GitHub 点了 Star'), findsOneWidget);
+    expect(find.text('41,355 人在 GitHub 点了 Star'), findsNothing);
     await tester.runAsync(() async {
       expect((await SharedPreferences.getInstance()).getInt('visits.lit'), 20261209);
     });

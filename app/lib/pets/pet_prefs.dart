@@ -13,17 +13,17 @@ import 'pet_library.dart';
 import 'pet_state.dart';
 
 /// The pets that ship with the app, in picker order.
-const builtInPets = ['deepy-whale', 'whale-girl', 'pink-fish'];
+const builtInPets = <String>[];
 
 /// The default pet.
-const defaultPetId = 'deepy-whale';
+const defaultPetId = noPetId;
 
 /// Explicit choice for the existing Android overlay. Pixel remains the default.
 enum PetOverlayRenderer {
   pixel,
   companion;
 
-  static PetOverlayRenderer fromName(String? value) => values.asNameMap()[value] ?? pixel;
+  static PetOverlayRenderer fromName(String? value) => pixel;
 }
 
 /// 「取景」 for the companion in the overlay, as the stage reads `floatZoom`
