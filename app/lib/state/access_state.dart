@@ -61,7 +61,6 @@ List<AccessFeature> accessFeaturesFor(String os) => switch (os) {
   'ohos' => const [AccessFeature.alerts, AccessFeature.systemActions, AccessFeature.voice],
   _ when androidSystemFeaturesOn(os) => const [
     AccessFeature.files,
-    AccessFeature.pet,
     AccessFeature.phone,
     AccessFeature.background,
     AccessFeature.voice,
@@ -320,7 +319,6 @@ class SystemAccessDriver implements AccessDriver {
     }
     final bridge = ref.read(runtimeBridgeProvider);
     final phone = ref.read(phoneProvider.notifier);
-    final pet = ref.read(petOverlayProvider.notifier);
     final info = _safe(() => ref.read(backgroundSettingsProvider.future));
     final mic = _readMic();
     final storage = _safe(() async => (await bridge.storageStatus()).granted);
@@ -331,10 +329,8 @@ class SystemAccessDriver implements AccessDriver {
       await phone.refreshStatus();
       return true;
     });
-    final overlay = _safe(pet.refresh);
     await phoneRead;
     final status = ref.read(phoneProvider).status;
-    final petStatus = await overlay;
     final settings = await info;
     // Keep the pages that show the same facts in step.
     ref.invalidate(batteryExemptProvider);
@@ -347,10 +343,8 @@ class SystemAccessDriver implements AccessDriver {
       notifications: await notify,
       battery: await battery,
       accessibility: status.ready ? status.a11y.enabled : null,
-      overlay: petStatus == null || !petStatus.native ? null : petStatus.permission.usable,
-      overlayBlocked: petStatus?.permission == PetOverlayPermission.blocked,
       restricted: status.device.restricted,
-      sdk: status.device.sdkInt ?? (petStatus?.sdk == 0 ? null : petStatus?.sdk),
+      sdk: status.device.sdkInt,
       manufacturer: status.device.manufacturer,
       sideloaded: status.device.sideloaded,
       metered: await metered,

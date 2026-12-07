@@ -18,7 +18,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import '../state/android_features.dart';
-import '../ui/companion/companion_page.dart';
 import '../ui/features/feature_catalog.dart';
 import '../ui/settings/index/settings_pages.dart';
 import 'link_router.dart';
@@ -33,7 +32,7 @@ const pageLinkHost = 'open';
 /// [FeatureItem.id]: each is a native page that needs no open conversation.
 /// Settings pages and rows answer through the settings index
 /// ([SettingsIndex.linkIds]).
-const catalogPageLinks = <String>{'schedules', 'cordis', 'agent-team', 'forum', 'community', 'ds-bot', 'workspaces'};
+const catalogPageLinks = <String>{'schedules', 'cordis', 'agent-team', 'community', 'ds-bot', 'workspaces'};
 
 /// 伙伴小屋: the home-screen widget opens it (android companion/CompanionWidget.kt).
 const companionPageLink = 'companion';
@@ -45,7 +44,9 @@ const tavernPageLink = 'tavern';
 Set<String> get pageLinkIds => {
   ...SettingsIndex.linkIds,
   ...catalogPageLinks,
+  /* Pocket 停用伙伴功能。
   companionPageLink,
+  */
   ...registeredPageLinkIds,
 };
 
@@ -64,7 +65,9 @@ String? pageLinkId(Uri uri) {
 /// the chat, as 全部功能 passes it.
 Widget? pageForId(String id, String? sessionId) {
   if (settingsPageForLink(id, sessionId: sessionId) case final page?) return page;
+  /* Pocket 停用伙伴功能。
   if (id == companionPageLink) return const CompanionPage(sections: true);
+  */
   if (buildRegisteredPage(id) case final page?) return page;
   if (!catalogPageLinks.contains(id)) return null;
   for (final section in featureSections) {
@@ -85,8 +88,10 @@ typedef PageResolver = Widget? Function(String id, String? sessionId);
 final pageLinkResolverProvider = Provider<PageResolver>((ref) {
   Widget? resolve(String id, String? sessionId) {
     final spot = SettingsIndex.pageForLink(id)?.entry ?? SettingsIndex.spotForLink(id);
+    if (spot != null && SettingsIndex.isPhoneControl(spot)) return null;
     final page = spot?.opens ?? spot?.page;
-    if (page == SettingsPageId.account || page == SettingsPageId.engine) return null;
+    if (page == SettingsPageId.account || page == SettingsPageId.engine || page == SettingsPageId.pets) return null;
+    if (const {'forum', 'community', 'ds-bot', 'tavern', 'shared-links'}.contains(id)) return null;
     return pageForId(id, sessionId);
   }
 

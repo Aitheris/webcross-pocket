@@ -74,7 +74,10 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
       title: l10n.performanceTitle,
       children: [
         SettingsSection(
+          /* Pocket hides the pet and local engine hint.
           footer: Text(thermal ? l10n.performanceCooling : l10n.performanceChoiceHint),
+          */
+          footer: thermal ? Text(l10n.performanceCooling) : null,
           children: [
             for (final mode in PerformanceMode.values)
               Semantics(

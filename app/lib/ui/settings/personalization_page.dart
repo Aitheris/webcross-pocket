@@ -2,18 +2,26 @@
 // and how it works (Agent 预设). The first two live in this phone's engine,
 // so a remote host shows only the presets.
 
+/* Pocket has no local dsh-ui engine.
 import 'dart:async';
+*/
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+/* Pocket has no local dsh-ui engine.
 import '../../runtime/runtime_bridge.dart';
 import '../../runtime/runtime_state.dart';
+*/
 import '../../share_code/guest_fs.dart';
+/* Pocket has no local dsh-ui engine.
 import '../../state/engine_control.dart';
+*/
 import '../../state/hosts_state.dart';
+/* Pocket has no local dsh-ui engine.
 import '../../state/settings_state.dart';
+*/
 import '../features/agent_presets_page.dart';
 import '../shell/page_frame.dart';
 import 'reply_prefs_page.dart';
@@ -36,6 +44,7 @@ class PersonalizationPage extends ConsumerWidget {
   void _push(BuildContext context, Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
+  /* Pocket has no local dsh-ui engine.
   /// The engine reads its instructions at launch, so the switch takes effect on
   /// the next start; offer one now rather than restarting behind the user's back.
   Future<void> _onVisualReplies(BuildContext context, WidgetRef ref, bool next) async {
@@ -55,11 +64,14 @@ class PersonalizationPage extends ConsumerWidget {
         ),
       );
   }
+  */
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final local = ref.watch(activeHostProvider).isLocal;
+    /* Pocket has no local dsh-ui engine.
+    final local = ref.watch(activeHostProvider).isLocal && ref.watch(localRuntimeProvider.select((s) => s.available));
+    */
     final prefs = canEditReplyPrefs(ref);
     final summary = prefs ? replyPrefsSummary(ref) : null;
     return AppPage.list(
@@ -76,6 +88,7 @@ class PersonalizationPage extends ConsumerWidget {
               ),
             ],
           ),
+        /* Pocket has no local dsh-ui engine.
         if (local)
           SettingsSection(
             title: l10n.hubPersonalizationReplies,
@@ -88,6 +101,7 @@ class PersonalizationPage extends ConsumerWidget {
               ),
             ],
           ),
+        */
         SettingsSection(
           title: l10n.hubPersonalizationWorkStyle,
           children: [
