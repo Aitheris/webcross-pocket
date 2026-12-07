@@ -9,7 +9,7 @@
       "path": "app/lib/app.dart",
       "scope": "ui",
       "module": "theme",
-      "reason": "应用根节点将当前有效主题包传入原有构建器。",
+      "reason": "应用根节点将当前有效主题包传入原有构建器。停用伙伴后台任务与悬浮窗启动。",
       "sources": [
         "app/lib/webcross/theme/palette.dart"
       ]
@@ -25,7 +25,7 @@
       "path": "app/lib/pets/pet_prefs.dart",
       "scope": "state",
       "module": "pets",
-      "reason": "宠物偏好在读取本地存储前采用应用提供的默认值，已保存的选择优先。",
+      "reason": "宠物偏好在读取本地存储前采用应用提供的默认值，已保存的选择优先。移除内置上游宠物选项，旧伙伴悬浮窗偏好回退为像素模式。",
       "sources": ["app/lib/webcross/integration/app_overrides.dart"]
     },
     {
@@ -56,10 +56,16 @@
       ]
     },
     {
+      "path": "app/lib/ui/shell/visit_calendar.dart",
+      "scope": "ui",
+      "module": "navigation",
+      "reason": "隐藏签到日历底部的上游 GitHub 星标行，并停止从该页面请求计数。"
+    },
+    {
       "path": "app/lib/ui/shell/sessions_drawer.dart",
       "scope": "ui",
       "module": "workspace",
-      "reason": "在抽屉搜索框下挂载任务和网页操控入口，复用原有侧栏导航回调。空会话列表在适用时展示 WebCross 登录或配对提示。隐藏本机引擎和网页模式切换入口，保留远程主机切换和网络详情。",
+      "reason": "在抽屉搜索框下挂载任务和网页操控入口，复用原有侧栏导航回调。空会话列表在适用时展示 WebCross 登录或配对提示。隐藏本机引擎和网页模式切换入口，保留远程主机切换和网络详情。停用会话抽屉中的伙伴小屋入口。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/integration/app_overrides.dart"
@@ -188,7 +194,7 @@
       "path": "app/lib/links/page_links.dart",
       "scope": "navigation",
       "module": "local-runtime",
-      "reason": "按设置目录和共享页面注册表定位深链目标，并过滤本机账号、本机引擎及其所属设置项。",
+      "reason": "按设置目录和共享页面注册表定位深链目标，并过滤本机账号、本机引擎及其所属设置项。停用伙伴页面的深链接入口。",
       "sources": [
         "app/lib/ui/settings/index/spots.dart"
       ]
@@ -267,7 +273,7 @@
       "path": "app/lib/ui/remote/host_switcher.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "切换主机面板只在有可显示主机时渲染列表分组，避免隐藏本机运行时时留下空卡片。",
+      "reason": "切换主机面板只在有可显示主机时渲染列表分组，避免隐藏本机运行时时留下空卡片。停用主机切换面板中的伙伴入口。",
       "sources": ["app/lib/webcross/integration/app_overrides.dart"]
     },
     {
@@ -370,7 +376,7 @@
       "path": "app/lib/ui/settings/interface_page.dart",
       "scope": "ui",
       "module": "dsh-web",
-      "reason": "注释隐藏网页模式选择、单次打开入口及网页专用设置。",
+      "reason": "注释隐藏网页模式选择、单次打开入口及网页专用设置。启动模式设置不提供伙伴模式。",
       "sources": [
         "app/lib/webcross/integration/app_overrides.dart"
       ]
@@ -488,7 +494,7 @@
       "path": "app/lib/state/star_prompt.dart",
       "scope": "state",
       "module": "about",
-      "reason": "将星标入口指向 WebCross Pocket 的仓库，沿用原有外链打开和提示完成流程。",
+      "reason": "将星标入口指向 WebCross Pocket 的仓库，沿用原有外链打开和提示完成流程。停用依赖上游贴纸的星标弹窗。",
       "sources": ["app/lib/webcross/config/app_config.dart"]
     },
     {
@@ -596,13 +602,13 @@
       "path": "app/ios/Runner.xcodeproj/project.pbxproj",
       "scope": "ios",
       "module": "build",
-      "reason": "工程文件调整对象顺序，将对象版本从 54 更新为 60，并为伴侣小组件产物显式声明扩展类型。"
+      "reason": "工程文件调整对象顺序，将对象版本从 54 更新为 60，并为伴侣小组件产物显式声明扩展类型。移除伙伴小组件的构建依赖与嵌入配置。"
     },
     {
       "path": "app/pubspec.yaml",
       "scope": "assets",
       "module": "guide",
-      "reason": "声明 WebCross 专属使用说明资源目录。",
+      "reason": "声明 WebCross 专属使用说明资源目录。移除伙伴页面、适配技能、内置像素宠物和贴纸的资源声明。",
       "sources": [
         "app/assets/webcross/guide/zh-overview.md",
         "app/assets/webcross/guide/en-overview.md",
@@ -630,6 +636,79 @@
       "sources": [
         "app/lib/webcross/integration/guide.dart",
         "app/lib/webcross/integration/app_overrides.dart"
+      ]
+    },
+    {
+      "path": "app/android/app/src/main/AndroidManifest.xml",
+      "scope": "android",
+      "module": "companion",
+      "reason": "停用伙伴助手、常驻服务、提醒和桌面小组件的系统注册。"
+    },
+    {
+      "path": "app/ios/Runner/DshPlugin.swift",
+      "scope": "ios",
+      "module": "companion",
+      "reason": "停用伙伴小组件的原生通道注册。"
+    },
+    {
+      "path": "app/lib/state/app_mode_state.dart",
+      "scope": "ui",
+      "module": "companion",
+      "reason": "移除可选伙伴模式，旧启动偏好回退到工作模式。"
+    },
+    {
+      "path": "app/lib/ui/modes/mode_switch.dart",
+      "scope": "ui",
+      "module": "companion",
+      "reason": "移除模式切换与启动设置中的伙伴入口。"
+    },
+    {
+      "path": "app/lib/ui/pets/overlay_settings_tile.dart",
+      "scope": "ui",
+      "module": "companion",
+      "reason": "停用伙伴悬浮窗的渲染与取景设置。"
+    },
+    {
+      "path": "app/lib/ui/shell/system_entry_host.dart",
+      "scope": "ui",
+      "module": "companion",
+      "reason": "停用伙伴提醒、助手和任务的系统启动入口。"
+    },
+    {
+      "path": "app/lib/ui/web/web_home.dart",
+      "scope": "ui",
+      "module": "companion",
+      "reason": "停用网页工作模式中的伙伴启动入口。"
+    },
+    {
+      "path": "app/ohos/entry/src/main/module.json5",
+      "scope": "ohos",
+      "module": "companion",
+      "reason": "停用鸿蒙伙伴卡片的系统注册。"
+    },
+    {
+      "path": "app/assets/sounds/mode_companion.wav",
+      "scope": "assets",
+      "module": "feel",
+      "reason": "移除 Pocket 不再使用的伙伴模式切换音效。",
+      "sources": [
+        "app/lib/feel/feel.dart",
+        "app/tool/make_feel_sounds.py"
+      ]
+    },
+    {
+      "path": "app/tool/make_feel_sounds.py",
+      "scope": "assets",
+      "module": "companion",
+      "reason": "Pocket 的音效生成器跳过停用的伙伴模式提示音。"
+    },
+    {
+      "path": "app/lib/feel/feel.dart",
+      "scope": "ui",
+      "module": "feel",
+      "reason": "移除 Pocket 不提供的伙伴模式切换音效。",
+      "sources": [
+        "app/tool/make_feel_sounds.py"
       ]
     }
   ]
