@@ -41072,6 +41072,12 @@ class L10nJa extends L10n {
   String get webCrossHideToolbar => 'Hide toolbar';
 
   @override
+  String get webCrossNotifyHideDetailsHint => '通知には状態だけを表示。詳細はチャットで';
+
+  @override
+  String get webCrossSpeechReadFooter => '読み上げと通話で共通の声です。';
+
+  @override
   String get workshopTitle => 'ワークショップ';
 
   @override

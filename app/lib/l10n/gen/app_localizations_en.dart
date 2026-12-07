@@ -42580,6 +42580,12 @@ class L10nEn extends L10n {
   String get webCrossHideToolbar => 'Hide toolbar';
 
   @override
+  String get webCrossNotifyHideDetailsHint => 'Notifications show status only. Open the chat for details';
+
+  @override
+  String get webCrossSpeechReadFooter => 'Read-aloud and calls both use this voice.';
+
+  @override
   String get workshopTitle => 'Workshop';
 
   @override

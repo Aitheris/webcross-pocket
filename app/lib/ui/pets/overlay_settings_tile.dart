@@ -9,11 +9,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../companion/companion_float.dart';
-import '../../companion/companion_state.dart';
 import '../../l10n/l10n.dart';
 import '../../pets/overlay_channel.dart';
-import '../../pets/pet_prefs.dart';
 import '../common/expand_reveal.dart';
 import '../common/risk_notice.dart';
 import '../phone/restricted_settings_guide.dart';
@@ -96,8 +93,10 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
               onChanged: (v) => unawaited(ref.read(petPrefsProvider.notifier).setFade(v)),
             ),
           ),
+        /* Pocket 停用伙伴悬浮窗的渲染与取景。
         if (on) const _OverlayRendererTile(),
         if (on) const _OverlayFramingTile(),
+        */
         if (on && !s.ios)
           Row(
             children: [
@@ -131,6 +130,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
             value: ref.watch(petPrefsProvider.select((p) => p.screenshotHere)),
             onChanged: (v) => unawaited(ref.read(petPrefsProvider.notifier).setScreenshotHere(v)),
           ),
+        /* Pocket hides companion rendering controls.
         if (on && !s.ios && ref.watch(petPrefsProvider.select((p) => p.overlayRenderer)) == PetOverlayRenderer.pixel)
           SettingsSwitchTile(
             title: l10n.botsPetAnimateIdle,
@@ -138,6 +138,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
             value: ref.watch(petPrefsProvider.select((p) => p.animateIdle)),
             onChanged: (v) => unawaited(ref.read(petPrefsProvider.notifier).setAnimateIdle(v)),
           ),
+        */
         if (restricted)
           SettingsTile(
             title: l10n.botsPetSwitchDisabled,
@@ -156,6 +157,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
             onTap: () => unawaited(overlay.unsnooze()),
           ),
         if (on && !s.ios) ...[
+          /* Pocket hides companion rendering controls.
           if (ref.watch(petPrefsProvider.select((p) => p.overlayRenderer)) == PetOverlayRenderer.pixel)
             SettingsSwitchTile(
               spot: Spots.petTapAsk,
@@ -163,6 +165,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
               value: s.tapAsk,
               onChanged: (v) => unawaited(overlay.setTapAsk(v)),
             ),
+          */
           const PetAppShortcutsTile(),
           SettingsSwitchTile(
             spot: Spots.petAutoTuck,
@@ -176,6 +179,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
   }
 }
 
+/* Pocket 停用伙伴悬浮窗设置。
 /// 「悬浮窗里显示」: the pixel pet, or the companion from her room
 /// (docs/design/companion.md). She can't be picked while her pack
 /// is missing or broken, and the row says why; a choice already made can
@@ -283,7 +287,6 @@ class _OverlayRendererTile extends ConsumerWidget {
     );
   }
 }
-
 /// 「取景」, while she is the one in the window.
 class _OverlayFramingTile extends ConsumerWidget {
   const _OverlayFramingTile();
@@ -308,3 +311,4 @@ class _OverlayFramingTile extends ConsumerWidget {
     );
   }
 }
+*/

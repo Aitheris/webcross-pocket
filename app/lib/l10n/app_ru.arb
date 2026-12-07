@@ -12452,6 +12452,8 @@
   "webCrossReplacePhoneHint": "This account is registered to “{name}”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.",
   "webCrossShowToolbar": "Show toolbar",
   "webCrossHideToolbar": "Hide toolbar",
+  "webCrossNotifyHideDetailsHint": "Уведомления показывают только статус. Подробности — в чате",
+  "webCrossSpeechReadFooter": "Этот голос — для чтения вслух и звонков.",
   "workshopTitle": "Мастерская",
   "workshopSubtitle": "Темы, питомцы и компаньоны от сообщества — устанавливайте, что нравится",
   "workshopEntrySubtitle": "Найдите питомцев и компаньонов от других пользователей",

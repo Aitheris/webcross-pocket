@@ -25435,6 +25435,8 @@
   },
   "webCrossShowToolbar": "展开顶部工具栏",
   "webCrossHideToolbar": "收起顶部工具栏",
+  "webCrossNotifyHideDetailsHint": "通知只显示状态，打开对话看详情",
+  "webCrossSpeechReadFooter": "朗读键和通话都用这个声音。",
   "workshopTitle": "创意工坊",
   "workshopSubtitle": "大家做的主题、宠物和伙伴，挑喜欢的装上",
   "workshopEntrySubtitle": "找别人做的宠物和伙伴",

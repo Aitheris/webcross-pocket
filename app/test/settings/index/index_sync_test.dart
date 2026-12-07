@@ -1,3 +1,4 @@
+import 'package:dsh_app/state/workshop_dependencies.dart';
 import 'package:dsh_app/ui/settings/about_page.dart';
 // Pages and the settings index agree: every settings page, pumped with
 // everything it can show, carries exactly the rows the index lists for it —
@@ -7,6 +8,7 @@ import 'package:dsh_app/ui/settings/about_page.dart';
 // or drop one and leave it in the index, and this fails.
 
 import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/account_state.dart';
@@ -56,6 +58,7 @@ import '../../engine_settings/support.dart' as engine;
 import '../../phone/harness.dart';
 import '../../plugins/support/fake_plugin_host.dart';
 import '../../providers/support.dart' as providers;
+import '../../pets/support.dart' show FixedPetPrefs;
 import '../../shell/golden_harness.dart';
 
 /// Rows that carry no spot on purpose, by page: a choice in a list (the
@@ -270,7 +273,11 @@ void main() {
     await _check(
       tester,
       SettingsPageId.pets,
-      () => _app(tester, const PetSettingsPage(), _running()),
+      () => _app(tester, const PetSettingsPage(), [
+        ..._running(),
+        petPrefsProvider.overrideWith(() => FixedPetPrefs(const PetPrefs(packId: 'user-test-pet', loaded: true))),
+        workshopOriginProvider.overrideWithValue(null),
+      ]),
       // Once 「App 外显示」 is on.
       absent: {
         'pet-display-when',

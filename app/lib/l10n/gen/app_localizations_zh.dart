@@ -41014,6 +41014,12 @@ class L10nZh extends L10n {
   String get webCrossHideToolbar => '收起顶部工具栏';
 
   @override
+  String get webCrossNotifyHideDetailsHint => '通知只显示状态，打开对话看详情';
+
+  @override
+  String get webCrossSpeechReadFooter => '朗读键和通话都用这个声音。';
+
+  @override
   String get workshopTitle => '创意工坊';
 
   @override

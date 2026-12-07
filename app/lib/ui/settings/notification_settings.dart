@@ -385,7 +385,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
             ),
             SettingsSwitchTile(
               spot: Spots.notifyHideDetails,
-              subtitle: l10n.notifyHideDetailsHint,
+              subtitle: l10n.webCrossNotifyHideDetailsHint,
               value: prefs.hideDetails,
               onChanged: (v) => unawaited(notifier.setHideDetails(v)),
             ),

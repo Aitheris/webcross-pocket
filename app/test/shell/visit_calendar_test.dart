@@ -36,7 +36,7 @@ class _Stars extends GithubStars {
   int? build() => 41355;
 
   @override
-  Future<void> refresh() async {}
+  Future<void> refresh() async => fail('The Pocket calendar must not refresh GitHub Stars');
 }
 
 /// The streak, this month and in all, as the sheet shows them (not the

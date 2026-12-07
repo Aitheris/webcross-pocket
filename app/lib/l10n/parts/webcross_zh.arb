@@ -278,5 +278,7 @@
     }
   },
   "webCrossShowToolbar": "展开顶部工具栏",
-  "webCrossHideToolbar": "收起顶部工具栏"
+  "webCrossHideToolbar": "收起顶部工具栏",
+  "webCrossNotifyHideDetailsHint": "通知只显示状态，打开对话看详情",
+  "webCrossSpeechReadFooter": "朗读键和通话都用这个声音。"
 }

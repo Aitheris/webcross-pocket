@@ -44490,6 +44490,12 @@ class L10nRu extends L10n {
   String get webCrossHideToolbar => 'Hide toolbar';
 
   @override
+  String get webCrossNotifyHideDetailsHint => 'Уведомления показывают только статус. Подробности — в чате';
+
+  @override
+  String get webCrossSpeechReadFooter => 'Этот голос — для чтения вслух и звонков.';
+
+  @override
   String get workshopTitle => 'Мастерская';
 
   @override

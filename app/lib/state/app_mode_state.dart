@@ -14,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppMode { work, companion, tavern, bots }
 
+const availableAppModes = [AppMode.work];
+
 class AppModeState {
   const AppModeState({this.startup = AppMode.work, this.loaded = false});
 

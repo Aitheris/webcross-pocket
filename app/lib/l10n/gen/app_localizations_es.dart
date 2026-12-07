@@ -43203,6 +43203,12 @@ class L10nEs extends L10n {
   String get webCrossHideToolbar => 'Hide toolbar';
 
   @override
+  String get webCrossNotifyHideDetailsHint => 'Los avisos solo muestran el estado. Abre el chat para ver más';
+
+  @override
+  String get webCrossSpeechReadFooter => 'La lectura y las llamadas usan esta voz.';
+
+  @override
   String get workshopTitle => 'Taller';
 
   @override

@@ -41092,6 +41092,12 @@ class L10nKo extends L10n {
   String get webCrossHideToolbar => 'Hide toolbar';
 
   @override
+  String get webCrossNotifyHideDetailsHint => '알림에는 상태만 표시돼요. 자세한 내용은 대화에서 보세요';
+
+  @override
+  String get webCrossSpeechReadFooter => '읽어 주기와 통화에 모두 이 목소리를 써요.';
+
+  @override
   String get workshopTitle => '워크숍';
 
   @override

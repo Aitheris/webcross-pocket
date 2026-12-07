@@ -13,6 +13,7 @@
 //   flutter test --update-goldens test/star/star_prompt_test.dart
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/pets/pet_mood.dart';
@@ -117,6 +118,17 @@ String _title(int hours) => lookupL10n(AppLocale.zhCN).starPromptTitle(hours);
 
 // ── Harness ──────────────────────────────────────────────────────────────────
 
+// Pocket excludes the prompt art from its package; these tests exercise the upstream dialog.
+class _StarTestAssets extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    if (key == StarPromptDialog.asset || key == StarPromptDialog.monthAsset) {
+      return ByteData.sublistView(File(key).readAsBytesSync());
+    }
+    return rootBundle.load(key);
+  }
+}
+
 class _Bench {
   _Bench(this.tester, this.store, this.clock);
 
@@ -205,7 +217,7 @@ Widget _app({
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion, textScaler: TextScaler.linear(scale)),
-      child: MirroredSideInsets(child: child!),
+      child: DefaultAssetBundle(bundle: _StarTestAssets(), child: MirroredSideInsets(child: child!)),
     ),
     home: home,
   ),
@@ -795,37 +807,36 @@ void main() {
       Future<_Bench> pumpGate(WidgetTester tester, {required bool connected}) async {
         usePhoneSurface(tester);
         final bench = _Bench(tester, MemoryStarStore(_due), TestClock());
-        await tester.pumpWidget(
-          goldenApp(
-            home: RootGate(
-              home: Scaffold(
-                body: Stack(
-                  children: [
-                    const StarPromptHost(),
-                    Center(child: Text(connected ? '对话' : '')),
-                  ],
+        final app = goldenApp(
+          home: RootGate(
+            home: Scaffold(
+              body: Stack(
+                children: [
+                  const StarPromptHost(),
+                  Center(child: Text(connected ? '对话' : '')),
+                ],
+              ),
+            ),
+          ),
+          brightness: Brightness.light,
+          overrides: [
+            starPromptGateProvider.overrideWithValue(true),
+            ...bench.overrides,
+            localRuntimeProvider.overrideWith(
+              () => FakeRuntime(
+                const LocalRuntimeState(
+                  loaded: true,
+                  status: RuntimeStatus(phase: RuntimePhase.installed, installedVersion: 'r1', bundledVersion: 'r1'),
                 ),
               ),
             ),
-            brightness: Brightness.light,
-            overrides: [
-              starPromptGateProvider.overrideWithValue(true),
-              ...bench.overrides,
-              localRuntimeProvider.overrideWith(
-                () => FakeRuntime(
-                  const LocalRuntimeState(
-                    loaded: true,
-                    status: RuntimeStatus(phase: RuntimePhase.installed, installedVersion: 'r1', bundledVersion: 'r1'),
-                  ),
-                ),
-              ),
-              settingsProvider.overrideWith(
-                () => FakeSettings(AppSettings(loaded: true, apiKey: connected ? 'sk-0123456789abcdef' : '')),
-              ),
-              phoneChannelProvider.overrideWithValue(NoPhone()),
-            ],
-          ),
+            settingsProvider.overrideWith(
+              () => FakeSettings(AppSettings(loaded: true, apiKey: connected ? 'sk-0123456789abcdef' : '')),
+            ),
+            phoneChannelProvider.overrideWithValue(NoPhone()),
+          ],
         );
+        await tester.pumpWidget(DefaultAssetBundle(bundle: _StarTestAssets(), child: app));
         await tester.pump();
         return bench;
       }

@@ -10,9 +10,12 @@ import 'package:dsh_app/state/hosts_state.dart' show relayBackendProvider, secre
 import 'package:dsh_app/state/quick_panel_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/slim_mode_state.dart';
+import 'package:dsh_app/state/notify_state.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
 import 'package:dsh_app/state/workshop_dependencies.dart' show workshopOriginProvider;
 import 'package:dsh_app/ui/common/app_sheet.dart' show SheetGroup;
+import 'package:dsh_app/ui/chat/activity_copy.dart' show tipPhrasesFor;
+import 'package:dsh_app/ui/chat/empty_state.dart' show defaultTips;
 import 'package:dsh_app/ui/common/list_page_row.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
 import 'package:dsh_app/ui/plugins/plugins_screen.dart';
@@ -22,10 +25,14 @@ import 'package:dsh_app/ui/remote/remote_screen.dart';
 import 'package:dsh_app/ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
 import 'package:dsh_app/ui/settings/background_guide_page.dart';
 import 'package:dsh_app/ui/settings/interface_page.dart';
+import 'package:dsh_app/ui/settings/personalization_page.dart';
+import 'package:dsh_app/ui/settings/notification_settings.dart';
 import 'package:dsh_app/ui/settings/search/settings_search_page.dart';
 import 'package:dsh_app/ui/shell/root_gate.dart';
+import 'package:dsh_app/ui/settings/voice_settings_page.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
 import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
+import 'package:dsh_app/ui/speech/call/call_backdrop.dart' show showCallBackdropSheet;
 import 'package:dsh_app/ui/web/mode_home.dart';
 import 'package:dsh_app/ui/workshop/workshop_screen.dart' show workshopAvailableProvider;
 import 'package:dsh_app/webcross/integration/app_overrides.dart';
@@ -62,6 +69,23 @@ void main() {
     expect(find.byType(SheetGroup), findsOneWidget);
     expect(find.text('连接电脑或服务器'), findsOneWidget);
   });
+
+  testWidgets('后台运行仅保留锁定应用指引', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const BackgroundGuidePage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('最近任务'), findsWidgets);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('2'), findsNothing);
+    expect(find.text(appL10n.pluginsKeepEngineNotification), findsNothing);
+  });
+
 
   for (final phase in ['notInstalled', 'installed']) {
     testWidgets('本机能力关闭时 $phase 直接进入主界面且不启动本机引擎', (tester) async {
@@ -285,5 +309,99 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(appL10n.phoneEngineLocal), findsNothing);
     expect(find.text(appL10n.harmonyBackgroundRemoteTitle), findsOneWidget);
+  });
+
+  testWidgets('Pocket 在个性化页与设置搜索中隐藏可视化回复', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const PersonalizationPage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(appL10n.hubSettingsVisualReplies), findsNothing);
+    expect(find.text(appL10n.featuresAgentPresets), findsOneWidget);
+
+    await tester.pumpWidget(
+      goldenApp(
+        home: const SettingsSearchPage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('settings-search-field')), appL10n.hubSettingsVisualReplies);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListPageRow, appL10n.hubSettingsVisualReplies), findsNothing);
+  });
+
+  testWidgets('通知、语音、通话背景与小技巧不再暴露桌宠和小屋残留', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const NotificationSettingsPage(),
+        brightness: Brightness.light,
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('android'),
+          notifySystemStatusProvider.overrideWith((_) async => const NotifySystemStatus.unavailable()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(appL10n.webCrossNotifyHideDetailsHint), 300);
+    expect(find.text(appL10n.webCrossNotifyHideDetailsHint), findsOneWidget);
+    expect(find.textContaining('桌宠'), findsNothing);
+
+    await tester.pumpWidget(
+      goldenApp(
+        home: const VoiceSettingsPage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.webCrossSpeechReadFooter), findsOneWidget);
+    expect(find.textContaining('小屋'), findsNothing);
+
+    await tester.pumpWidget(
+      goldenApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showCallBackdropSheet(context),
+              child: const Text('打开背景'),
+            ),
+          ),
+        ),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('打开背景'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('backdrop-companion')), findsNothing);
+    expect(find.text(appL10n.speechBackdropNoCompanion), findsNothing);
+
+    final tips = defaultTips();
+    expect(tips, isNot(contains(appL10n.viewTipPetBubble)));
+    expect(tips, isNot(contains(appL10n.viewTipPetPlay)));
+    for (final os in const ['android', 'ios', 'ohos']) {
+      final activityTips = tipPhrasesFor(os);
+      for (final hidden in [
+        appL10n.activityTipPetDrag,
+        appL10n.activityTipCompanionPat,
+        appL10n.activityTipAndroidFloatPet,
+        appL10n.activityTipAndroidPetJump,
+        appL10n.activityTipIosPetPip,
+        appL10n.activityTipOhosWidget,
+      ]) {
+        expect(activityTips, isNot(contains(hidden)), reason: '$os: $hidden');
+      }
+    }
   });
 }

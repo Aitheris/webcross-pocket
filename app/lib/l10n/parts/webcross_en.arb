@@ -251,5 +251,7 @@
   "webCrossReplacePhone": "Replace phone",
   "webCrossReplacePhoneHint": "This account is registered to “{name}”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.",
   "webCrossShowToolbar": "Show toolbar",
-  "webCrossHideToolbar": "Hide toolbar"
+  "webCrossHideToolbar": "Hide toolbar",
+  "webCrossNotifyHideDetailsHint": "Notifications show status only. Open the chat for details",
+  "webCrossSpeechReadFooter": "Read-aloud and calls both use this voice."
 }

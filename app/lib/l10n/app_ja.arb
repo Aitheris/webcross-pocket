@@ -12452,6 +12452,8 @@
   "webCrossReplacePhoneHint": "This account is registered to “{name}”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.",
   "webCrossShowToolbar": "Show toolbar",
   "webCrossHideToolbar": "Hide toolbar",
+  "webCrossNotifyHideDetailsHint": "通知には状態だけを表示。詳細はチャットで",
+  "webCrossSpeechReadFooter": "読み上げと通話で共通の声です。",
   "workshopTitle": "ワークショップ",
   "workshopSubtitle": "みんなが作ったテーマ・ペット・コンパニオンから好きなものを入れられます",
   "workshopEntrySubtitle": "ほかの人が作ったペットやコンパニオンを探す",

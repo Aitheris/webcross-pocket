@@ -101,10 +101,6 @@ const _rows = {
   'pet-screenshot-here',
   'pet-overlay-shows',
   'pet-overlay-framing',
-  'auto-safe',
-  'saf-workspace-share',
-  'saf-root-maintenance',
-  'saf-open-documents-ui',
   'feel-sounds',
   'feel-launch-sound',
   'keep-screen-on',
@@ -437,7 +433,7 @@ void main() {
       expect(resolve('phone-confirm', android: false), isA<PermissionPage>());
       expect(resolve('phone-files', android: false), isNull);
       expect(resolve('system-actions', android: false), isA<SystemActionsPage>());
-      expect(resolve('engine', android: false), isA<EngineScreen>());
+      expect(resolve('engine', android: false), isNull);
       expect(resolve('background', android: false), isA<BackgroundGuidePage>());
       expect(resolve('system-permissions', android: false), isA<SystemAccessPage>());
     });
@@ -504,8 +500,8 @@ void main() {
 
   group('宠物设置', () {
     List<Override> pets() => [
-      petPackProvider.overrideWith((ref, id) async => diskPack(id)),
-      petPrefsProvider.overrideWith(() => FixedPetPrefs(const PetPrefs(loaded: true))),
+      petPackProvider.overrideWith((ref, id) async => diskPack('deepy-whale')),
+      petPrefsProvider.overrideWith(() => FixedPetPrefs(const PetPrefs(packId: 'user-test-pet', loaded: true))),
     ];
 
     testWidgets('on Android: App 外显示', (tester) async {

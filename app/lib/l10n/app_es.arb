@@ -12452,6 +12452,8 @@
   "webCrossReplacePhoneHint": "This account is registered to “{name}”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.",
   "webCrossShowToolbar": "Show toolbar",
   "webCrossHideToolbar": "Hide toolbar",
+  "webCrossNotifyHideDetailsHint": "Los avisos solo muestran el estado. Abre el chat para ver más",
+  "webCrossSpeechReadFooter": "La lectura y las llamadas usan esta voz.",
   "workshopTitle": "Taller",
   "workshopSubtitle": "Temas, mascotas y compañeros creados por otros. Instala los que te gusten",
   "workshopEntrySubtitle": "Encuentra mascotas y compañeros creados por otros",

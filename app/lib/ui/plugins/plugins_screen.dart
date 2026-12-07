@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../plugins/native/native_state.dart';
+import '../../runtime/local_footprint.dart' show UnavailableRuntimeStatus;
 import '../../runtime/runtime_state.dart';
 import '../../share_code/guest_fs.dart';
 import '../../state/android_features.dart';
@@ -21,7 +22,6 @@ import '../../state/ssh_retention.dart';
 import '../common/confirm_dialog.dart';
 import '../common/ask_ai.dart';
 import '../common/brief_notice.dart';
-import '../common/segmented_pill.dart';
 import '../engine_settings/engine_settings_page.dart' show EngineSettingsPage;
 import '../features/feature_kit.dart';
 import '../features/feature_widgets.dart' show DshFeatureOffline;
@@ -55,10 +55,12 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
   bool _refreshing = false;
   bool _importing = false;
 
+  bool _showMarketRead() => ref.read(localRuntimeProvider).status is! UnavailableRuntimeStatus;
+
   @override
   void initState() {
     super.initState();
-    if (widget.initialTab == PluginsTab.market) {
+    if (widget.initialTab == PluginsTab.market && _showMarketRead()) {
       if (ref.read(marketDisclaimerProvider).value == true) {
         _tab = PluginsTab.market;
       } else {
@@ -79,6 +81,7 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
   }
 
   Future<void> _selectTab(PluginsTab tab) async {
+    if (tab == PluginsTab.market && !_showMarketRead()) return;
     if (tab == PluginsTab.market && ref.read(marketDisclaimerProvider).value != true) {
       if (!await ref.read(marketDisclaimerProvider.notifier).confirm(context)) return;
     }
@@ -88,11 +91,13 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
   Future<void> _refresh() async {
     if (_refreshing) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final showMarket = _showMarketRead();
+    final activeTab = showMarket ? _tab : PluginsTab.installed;
     setState(() => _refreshing = true);
     try {
-      if (_tab == PluginsTab.installed) {
+      if (activeTab == PluginsTab.installed) {
         // Installed entries use the official catalog for update and withdrawal notices.
-        ref.invalidate(officialMarketProvider);
+        if (showMarket) ref.invalidate(officialMarketProvider);
         rereadNativeContributions(ref);
         await ref.read(installedPluginsProvider.notifier).refresh();
       } else {
@@ -251,19 +256,22 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
         ),
       ],
       slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: SegmentedPill<PluginsTab>(
-              segments: [
-                PillSegment(PluginsTab.installed, l10n.commonInstalled),
-                PillSegment(PluginsTab.market, l10n.pluginsMarketTitle),
-              ],
-              selected: _tab,
-              onChanged: (t) => unawaited(_selectTab(t)),
+        /* Pocket hides the public plugin market.
+        if (showMarket)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SegmentedPill<PluginsTab>(
+                segments: [
+                  PillSegment(PluginsTab.installed, l10n.commonInstalled),
+                  PillSegment(PluginsTab.market, l10n.pluginsMarketTitle),
+                ],
+                selected: activeTab,
+                onChanged: (t) => unawaited(_selectTab(t)),
+              ),
             ),
           ),
-        ),
+        */
         if (host != null && host.kind == HostKind.relay && !host.client.canReachDshGo)
           SliverToBoxAdapter(
             child: Padding(

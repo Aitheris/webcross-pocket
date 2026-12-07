@@ -59,6 +59,7 @@ class SlimModeSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (availableSlimFeatures.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final slim = ref.watch(slimModeProvider);
     return SettingsSection(
@@ -66,7 +67,7 @@ class SlimModeSection extends ConsumerWidget {
       spot: Spots.slimMode,
       footer: Text(l10n.slimFooter),
       children: [
-        for (final feature in SlimFeature.values)
+        for (final feature in availableSlimFeatures)
           SettingsSwitchTile(
             key: ValueKey('slim-${feature.name}'),
             icon: feature.icon,

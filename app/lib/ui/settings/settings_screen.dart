@@ -11,13 +11,13 @@ import '../../desktop/ui/desktop_layout_state.dart' show desktopFirstRunDoneProv
 import '../../desktop/window.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_state.dart';
-import '../../state/agent_backend_state.dart';
+// import '../../state/agent_backend_state.dart';
 import '../../state/android_features.dart';
 import '../../state/ask_ai.dart' show askAiAvailableProvider;
 import '../../state/connection_state.dart';
 import '../../state/features_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/phone_state.dart';
+/* import '../../state/phone_state.dart'; */
 import '../../state/plugins_state.dart';
 import '../../state/quick_panel_state.dart';
 import '../../state/sessions_state.dart';
@@ -46,14 +46,14 @@ import '../features/feature_catalog.dart' show communityPage;
 import '../features/feature_format.dart' show permissionName;
 import '../features/permission_page.dart';
 import '../pets/pet_settings_page.dart';
-import '../phone/phone_control_screen.dart';
+/* import '../phone/phone_control_screen.dart'; */
 import '../phone/system_actions_page.dart';
 import '../plugins/native/native_settings_items.dart';
 import '../plugins/plugins_screen.dart';
 import '../plugins/seats/plugin_settings_tiles.dart';
 import '../plugins/seats/seat_probe.dart';
 import '../providers/providers_page.dart';
-import '../remote/agents_page.dart';
+// import '../remote/agents_page.dart';
 import '../remote/host_status.dart';
 import '../remote/remote_screen.dart';
 import '../shell/brand_mark.dart';
@@ -63,7 +63,7 @@ import '../theme/theme.dart';
 import 'appearance/appearance_page.dart';
 import 'background_guide_page.dart';
 import 'chat_text_size_tile.dart';
-import 'diagnostics_page.dart';
+// import 'diagnostics_page.dart';
 import 'index/settings_pages.dart' show openSpot;
 import 'interface_page.dart';
 import 'language_tile.dart';
@@ -119,13 +119,14 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
     final desktop = isDesktop;
+    /* Pocket hides the local engine status.
     final runtime = desktop ? null : ref.watch(localRuntimeProvider);
     final engine = runtime == null ? null : EngineStatusView.of(runtime);
+    */
     final colors = DshColors.of(context);
     final notifier = ref.read(settingsProvider.notifier);
     final android = !desktop && ref.watch(androidSystemFeaturesProvider);
     final os = ref.watch(operatingSystemProvider);
-    final ios = !desktop && os == 'ios';
     final uiMode = ref.watch(uiModeProvider.select((s) => s.mode));
     final slim = ref.watch(slimModeProvider);
     final host = ref.watch(activeHostProvider);
@@ -138,7 +139,9 @@ class SettingsScreen extends ConsumerWidget {
         ? (replyPrefsSummary(ref) == null ? l10n.commonNotSet : l10n.hubValueSet)
         : null;
     // 能力.
-    final phone = android || ios ? ref.watch(phoneProvider) : null;
+    /* Pocket does not monitor local phone automation.
+    final ios = !desktop && os == 'ios';
+    final phone = android ? ref.watch(phoneProvider) : null;
     final phoneValue = phone == null || !phone.loaded || !phone.status.ready
         ? null
         : !phone.status.enabled
@@ -146,6 +149,7 @@ class SettingsScreen extends ConsumerWidget {
         : (ios ? phone.status.bridgeListening : phone.status.a11y.ok)
         ? l10n.pluginsTurnedOn
         : l10n.hubValueOneStep;
+    */
     final plugins = ref.watch(installedPluginsProvider.select((s) => s.value?.where((b) => b.installed).length));
     /* Pocket routes web search to the WebCross browser guide and has no searchProvider setting.
     // Read only once the host's settings are at hand: the hub asks for nothing.
@@ -200,6 +204,7 @@ class SettingsScreen extends ConsumerWidget {
               spot: SettingsIndex.entry(SettingsPageId.models),
               onTap: () => _push(context, const ProvidersPage()),
             ),
+            /* Pocket 隐藏外部 Agent 入口。
             // Which agent chats run on, and everything about the others.
             SettingsTile(
               icon: AppIcons.engine,
@@ -212,6 +217,7 @@ class SettingsScreen extends ConsumerWidget {
               }),
               onTap: () => _push(context, const AgentsPage()),
             ),
+            */
             SettingsTile(
               icon: AppIcons.permissions,
               tint: SettingsHues.ai,
@@ -240,8 +246,9 @@ class SettingsScreen extends ConsumerWidget {
                 spot: SettingsIndex.entry(SettingsPageId.allFeatures),
                 onTap: () => _push(context, const AllFeaturesPage()),
               ),
+            /* Pocket hides local phone controls.
             if (!desktop)
-              if (android || ios)
+              if (android)
                 SettingsTile(
                   icon: AppIcons.phoneControl,
                   tint: SettingsHues.abilities,
@@ -249,7 +256,8 @@ class SettingsScreen extends ConsumerWidget {
                   value: text(phoneValue, color: phoneValue == l10n.hubValueOneStep ? colors.warning : null),
                   onTap: () => _push(context, const PhoneControlScreen()),
                 )
-              else if (os == 'ohos')
+            */
+            if (!desktop && os == 'ohos')
                 SettingsTile(
                   icon: AppIcons.phoneControl,
                   tint: SettingsHues.abilities,
@@ -442,6 +450,7 @@ class SettingsScreen extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubGroupHosts,
           children: [
+            /* Pocket 隐藏本机引擎设置入口。
             if (!desktop && engine != null)
               SettingsTile(
                 icon: AppIcons.engine,
@@ -487,12 +496,14 @@ class SettingsScreen extends ConsumerWidget {
                 spot: Spots.community,
                 onTap: () => _push(context, communityPage()),
               ),
+            /* Pocket 隐藏诊断入口。
             SettingsTile(
               icon: AppIcons.diagnostics,
               tint: SettingsHues.help,
               spot: SettingsIndex.entry(SettingsPageId.diagnostics),
               onTap: () => _push(context, const DiagnosticsPage()),
             ),
+            */
             SettingsTile(
               icon: AppIcons.info,
               tint: SettingsHues.help,

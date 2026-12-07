@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 
+import '../../state/slim_mode_state.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -42,7 +43,6 @@ import '../files/files_page.dart';
 import '../plugins/config/plugin_settings_page.dart';
 import '../plugins/connectors_page.dart';
 import '../features/schedules_page.dart';
-import '../forum/forum_link_host.dart';
 import '../notify/background_net_host.dart';
 import '../notify/background_pause_host.dart';
 import '../notify/chat_alert_host.dart';
@@ -140,9 +140,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
       if (!_drawerOpen.value) ref.read(drawerSelectionProvider.notifier).end();
     });
     _quickPanel.addListener(() => _quickPanelOpen.value = _quickPanel.value > 0);
-    _petSettings = ref.read(petOverlayChannelProvider).settingsRequests.listen((_) {
-      if (mounted) unawaited(PetSettingsPage.open(context));
-    });
+    if (availableSlimFeatures.contains(SlimFeature.pets)) {
+      _petSettings = ref.read(petOverlayChannelProvider).settingsRequests.listen((_) {
+        if (mounted) unawaited(PetSettingsPage.open(context));
+      });
+    }
   }
 
   @override
@@ -377,7 +379,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     // Share sheet, launcher shortcuts, the tile: into the chat (draws nothing).
     SystemEntryHost(onReveal: _revealChat, chatVisible: () => !_drawerOpen.value && !_quickPanelOpen.value),
     // Forum links (sign-in return, topics): registers them with the router.
+    /* Pocket 暂隐藏论坛链接处理入口。
     const ForumLinkHost(),
+    */
     // DS Bot: keeps its feed and notifications alive with the shell.
     const BotAlertsHost(),
   ];

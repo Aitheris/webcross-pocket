@@ -10,7 +10,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/* Pocket 隐藏外部 Agent 入口。
 import '../remote/agent_engine_bar.dart';
+*/
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../links/launcher_entries.dart' show RecentShortcut;
@@ -38,12 +40,8 @@ import '../../state/slim_mode_state.dart';
 import '../../state/read_list_cache.dart';
 import '../../state/read_list_identity.dart';
 import '../../state/workspaces_state.dart';
-import '../../ui_config/ui_config_model.dart';
-import '../../ui_config/ui_config_state.dart';
 import '../bots/bots_page.dart' show BotsPage, UnreadBadge, showBotShortcuts;
 import '../chat/media/media_format.dart' show chatTitleShown;
-import '../companion/companion_drawer_row.dart';
-import '../companion/companion_page.dart';
 import '../common/app_sheet.dart';
 import '../common/empty_view.dart';
 import '../common/pressable.dart';
@@ -83,7 +81,6 @@ import 'drawer/archive_notice.dart';
 import 'drawer/drawer_filter_bar.dart';
 import 'drawer/drawer_list.dart';
 import 'drawer/session_swipe.dart';
-import 'drawer/remote_attention.dart';
 import 'drawer/selection_bars.dart';
 import 'drawer/session_deletion.dart';
 import 'session_search_page.dart';
@@ -175,9 +172,11 @@ class SessionsDrawer extends ConsumerWidget {
         ref.watch(drawerScopeProvider)?.readOnly == true;
     // 精简模式: her row goes with her room, and 模式 with the last mode besides 工作
     // (网页界面 is still in 设置 › 界面).
+    /* Pocket hides the companion row.
     final companion =
         ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion))) &&
         !ref.watch(uiHiddenProvider(UiHideItem.companionRow));
+    */
     final modes = ref.watch(slimModeProvider.select((s) => s.modes.length > 1));
     final top = <Widget>[
       AnimatedSwitcher(
@@ -234,6 +233,7 @@ class SessionsDrawer extends ConsumerWidget {
         onClose: onClose,
         trailing: switcher ? null : _ViewOptionsKey(onClose: onClose, besideSearch: true),
       ),
+      /* Pocket 隐藏外部 Agent 入口。
       // Whose conversations the list below is.
       AgentEngineBar(onLeave: onClose),
       if (!selecting) RemoteAttentionRow(onClose: onClose),

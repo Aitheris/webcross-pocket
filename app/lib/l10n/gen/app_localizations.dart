@@ -74842,6 +74842,18 @@ abstract class L10n {
   /// **'收起顶部工具栏'**
   String get webCrossHideToolbar;
 
+  /// No description provided for @webCrossNotifyHideDetailsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'通知只显示状态，打开对话看详情'**
+  String get webCrossNotifyHideDetailsHint;
+
+  /// No description provided for @webCrossSpeechReadFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读键和通话都用这个声音。'**
+  String get webCrossSpeechReadFooter;
+
   /// No description provided for @workshopTitle.
   ///
   /// In zh, this message translates to:

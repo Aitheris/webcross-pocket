@@ -12452,6 +12452,8 @@
   "webCrossReplacePhoneHint": "This account is registered to “{name}”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.",
   "webCrossShowToolbar": "Show toolbar",
   "webCrossHideToolbar": "Hide toolbar",
+  "webCrossNotifyHideDetailsHint": "알림에는 상태만 표시돼요. 자세한 내용은 대화에서 보세요",
+  "webCrossSpeechReadFooter": "읽어 주기와 통화에 모두 이 목소리를 써요.",
   "workshopTitle": "워크숍",
   "workshopSubtitle": "다른 사람들이 만든 테마, 펫, 컴패니언 중 마음에 드는 것을 설치해 보세요",
   "workshopEntrySubtitle": "다른 사람들이 만든 펫과 컴패니언 찾아보기",

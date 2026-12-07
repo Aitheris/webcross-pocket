@@ -29,7 +29,6 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../companion/companion_state.dart' show companionSessionFilterProvider, companionSessionsProvider;
 import '../../l10n/l10n.dart';
 import '../../links/app_links.dart';
 import '../../links/launcher_entries.dart';
@@ -47,8 +46,6 @@ import '../../state/phone_skill_draft_target.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
 import '../common/discard_guard.dart';
-import '../companion/companion_page.dart';
-import '../companion/companion_tasks_page.dart';
 import '../tavern/tavern_deepseek_import.dart';
 import '../tavern/tavern_intake.dart';
 import 'share_chat_sheet.dart';
@@ -279,12 +276,14 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
         (selection == null ||
             (generation == _entryGeneration &&
                 ref.read(currentSessionProvider.notifier).selectionRevision == selection));
+    /* Pocket disables Companion entry routing.
     if (entry is OpenChatEntry) {
       // A cold start may still be reading her saved sessions.
       await ref.read(companionSessionsProvider.notifier).ready;
       if (!current()) return;
       entry = entry.forCompanion(ref.read(companionSessionFilterProvider), active: ref.read(activeHostProvider));
     }
+    */
     switch (entry) {
       case NewChatEntry(:final voice, :final text):
         // The microphone opens only for an app on screen; the shortcut's
@@ -353,6 +352,9 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
         if (draftId != null || ref.exists(phoneSkillDraftTargetProvider)) {
           ref.read(phoneSkillDraftTargetProvider.notifier).open(sessionId, draftId);
         }
+      case OpenCompanionTaskEntry() || CompanionAssistantEntry() || OpenCompanionEntry():
+        return;
+      /* Pocket 停用伙伴功能。
       case OpenCompanionTaskEntry(:final taskId, :final taskRev):
         await _untilResumed();
         if (mounted) {
@@ -367,6 +369,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       case OpenCompanionEntry(:final room):
         // Never _showChat: closing the room would end her turn, and she is no chat.
         if (room && mounted && !keepCall()) await showCompanionRoom(context, ref);
+      */
     }
   }
 
