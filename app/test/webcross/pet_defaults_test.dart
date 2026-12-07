@@ -32,15 +32,16 @@ void main() {
     expect(container.read(petPrefsProvider).packId, noPetId);
   });
 
-  test('手动选择的宠物在重启后仍然生效', () async {
+  test('手动选择的自定义宠物在重启后仍然生效', () async {
+    const importedPet = 'user-custom-pet';
     final container = start();
-    await container.read(petPrefsProvider.notifier).setPack(defaultPetId);
+    await container.read(petPrefsProvider.notifier).setPack(importedPet);
     expect(container.read(petPrefsProvider).enabled, isTrue);
 
     final restarted = start();
     restarted.read(petPrefsProvider);
     await pumpEventQueue();
-    expect(restarted.read(petPrefsProvider).packId, defaultPetId);
+    expect(restarted.read(petPrefsProvider).packId, importedPet);
     expect(restarted.read(petPrefsProvider).packExplicit, isTrue);
   });
 }

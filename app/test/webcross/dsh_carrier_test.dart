@@ -186,17 +186,21 @@ void main() {
     expect(link.requests.single.$2['endpoint'], 'models/catalog');
   });
 
-  test('桌面未开放当前模型目录时不会改用旧接口', () async {
-    final link = _AssistantLink();
+  test('桌面只声明旧模型目录时沿用上游兼容路径', () async {
+    final link = _AssistantLink(
+      onDshCall: (_) => {
+        'ok': true,
+        'value': {
+          'routableProviders': ['legacy'],
+        },
+      },
+    );
     final client = DshClient.withCarrier(WebCrossDshCarrier(link, {'session/modelCatalog'}));
     addTearDown(link.frames.close);
     addTearDown(client.close);
 
-    await expectLater(
-      client.listModels(),
-      throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', 'METHOD_NOT_ALLOWED')),
-    );
-    expect(link.requests, isEmpty);
+    expect((await client.listModels()).routableProviders, contains('legacy'));
+    expect(link.requests.single.$2['endpoint'], 'session/modelCatalog');
   });
 
   test('工作流可在未建会话时按描述选择并按桌面格式恢复', () async {
@@ -366,8 +370,9 @@ void main() {
     addTearDown(client.close);
     final bytes = Uint8List(256 * 1024 + 1)..last = 247;
     expect(client.supportsFileUpload, isTrue);
-    final receipt = await client.uploadFile('target', bytes, name: 'picked.bin');
-    expect(receipt.receiptId, 'staged');
+    expect(client.supportsEndpoint('fileUploads/upload'), isFalse);
+    final receipt = await client.tryStagePromptFile('target', bytes, name: 'picked.bin');
+    expect(receipt?.receiptId, 'staged');
     expect(link.requests.map((r) => r.$1), [
       'dsh.upload.open',
       'dsh.upload.chunk',

@@ -282,6 +282,18 @@ void main() {
     expect(find.text('sheet'), findsNothing);
   });
 
+  testWidgets('Pocket hides the local choices hint and retains thermal warnings', (tester) async {
+    window(tester);
+    final channel = FakePerformanceChannel(Future.value(snapshot(DeviceTier.high)));
+    await mount(tester, const PerformancePage(), channel: channel);
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.performanceChoiceHint), findsNothing);
+    expect(find.text(appL10n.performanceCooling), findsNothing);
+    channel.events.add(snapshot(DeviceTier.high, hot: true, sequence: 2));
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.performanceCooling), findsOneWidget);
+  });
+
   for (final brightness in Brightness.values) {
     for (final language in [AppLanguage.zh, AppLanguage.en]) {
       for (final scale in [1.0, 2.0]) {

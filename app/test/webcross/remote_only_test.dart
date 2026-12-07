@@ -63,6 +63,21 @@ void main() {
     expect(find.text('连接电脑或服务器'), findsOneWidget);
   });
 
+  testWidgets('后台运行仅保留锁定应用指引', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const BackgroundGuidePage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('最近任务'), findsWidgets);
+    expect(find.text(appL10n.pluginsKeepEngineNotification), findsNothing);
+  });
+
+
   for (final phase in ['notInstalled', 'installed']) {
     testWidgets('本机能力关闭时 $phase 直接进入主界面且不启动本机引擎', (tester) async {
       const channel = MethodChannel('dsh/runtime');
