@@ -27,7 +27,10 @@ import 'sessions_state.dart' show currentSessionProvider;
 import 'voice_state.dart';
 
 /// The release switch: `--dart-define=DSH_STAR_PROMPT=true` on the public build.
+/* Pocket 不打包上游贴纸，停用星标弹窗。
 const starPromptEnabled = bool.fromEnvironment('DSH_STAR_PROMPT');
+*/
+const starPromptEnabled = false;
 
 /// The switch as the app reads it (tests turn it on).
 final starPromptGateProvider = Provider<bool>((ref) => starPromptEnabled);

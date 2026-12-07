@@ -27,8 +27,10 @@ import '../bots/bots_page.dart';
 import '../community/community_page.dart';
 import '../cordis/cordis_page.dart';
 import '../files/files_page.dart';
+/* Pocket 暂隐藏论坛入口。
 import '../forum/forum_home_page.dart';
-import '../phone/phone_control_screen.dart';
+*/
+/* import '../phone/phone_control_screen.dart'; */
 import '../phone/system_actions_page.dart';
 import '../plugins/plugin_detail_sheet.dart';
 import '../plugins/plugins_screen.dart';
@@ -160,9 +162,12 @@ class FeatureSection {
 
 String _session(String? id) => id ?? '';
 
-/// 社区, with the forum card at its top opening the forum's home.
-Widget communityPage() =>
-    Builder(builder: (context) => CommunityPage(onOpenForum: () => Navigator.of(context).push(ForumHomePage.route())));
+/// 社区（暂隐藏论坛入口，传 null 以展示项目卡片）。
+Widget communityPage() => const CommunityPage(
+  /* Pocket 暂隐藏论坛入口。
+  onOpenForum: () => Navigator.of(context).push(ForumHomePage.route()),
+  */
+);
 
 /// Back to the chat, where the composer does the rest (`@`, the mic).
 void _backToChat(BuildContext context, WidgetRef ref, String? _) =>
@@ -357,6 +362,7 @@ final featureSections = <FeatureSection>[
     ),
   ]),
   FeatureSection.localized((l10n) => l10n.catalogCommunitySharingSection, [
+    /* Pocket 暂隐藏论坛入口。
     FeatureItem.localized(
       id: 'forum',
       title: (l10n) => l10n.catalogForum,
@@ -364,6 +370,7 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.forum,
       native: (_) => const ForumHomePage(),
     ),
+    */
     FeatureItem.localized(
       id: 'community',
       title: (l10n) => l10n.catalogCommunity,
@@ -443,6 +450,7 @@ final featureSections = <FeatureSection>[
       requiresDsh: true,
       native: (id) => PermissionPage(sessionId: id),
     ),
+    /* Pocket controls desktop browsers only.
     FeatureItem.localized(
       id: 'phone',
       title: (l10n) => l10n.catalogPhoneControl,
@@ -451,6 +459,7 @@ final featureSections = <FeatureSection>[
       tile: FeatureKind.phone,
       native: (_) => const PhoneControlScreen(),
     ),
+    */
     FeatureItem.localized(
       id: 'remote',
       title: (l10n) => l10n.commonRemoteHost,
@@ -492,22 +501,19 @@ final _sectionsWithoutAndroid = <FeatureSection>[
 String get pluginFeatureSection => appL10n.catalogPlugins;
 
 /// What 精简模式's 社区 takes out of 全部功能.
-const _communityItems = {'forum', 'community'};
+const _communityItems = {'forum', 'community', 'ds-bot', 'share-profile'};
 
 /// [sections] without the forum and the groups.
 List<FeatureSection> _withoutCommunity(List<FeatureSection> sections) => [
   for (final section in sections)
-    if (section.items.any((item) => _communityItems.contains(item.id)))
-      FeatureSection.localized(
-        section.titleIn,
-        [
-          for (final item in section.items)
-            if (!_communityItems.contains(item.id)) item,
-        ],
-        note: section.note,
-        id: section.id,
-      )
-    else
+    if (section.items.any((item) => _communityItems.contains(item.id))) ...[
+      if ([
+            for (final item in section.items)
+              if (!_communityItems.contains(item.id)) item,
+          ]
+          case final kept when kept.isNotEmpty)
+        FeatureSection.localized(section.titleIn, kept, note: section.note, id: section.id),
+    ] else
       section,
 ];
 
@@ -545,7 +551,24 @@ List<FeatureSection> _withoutDsh(List<FeatureSection> sections) => [
 /// at the end of 插件, and without 社区 when 精简模式 put it away. Exactly
 /// [featureSections] without either (on Android).
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
-  final base = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
+  final android = ref.watch(androidSystemFeaturesProvider);
+  final ios = ref.watch(operatingSystemProvider) == 'ios';
+  final base = android
+      ? featureSections
+      : ios
+      ? [
+          for (final section in _sectionsWithoutAndroid)
+            FeatureSection.localized(
+              section.titleIn,
+              [
+                for (final item in section.items)
+                  if (item.id != 'system-actions') item,
+              ],
+              note: section.note,
+              id: section.id,
+            ),
+        ]
+      : _sectionsWithoutAndroid;
   final community = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
   final sections = community ? base : _withoutCommunity(base);
   if (!ref.watch(dshFeaturesAvailableProvider)) return _withoutDsh(sections);
