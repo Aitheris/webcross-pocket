@@ -23,6 +23,7 @@ import '../../common/pressable.dart';
 import '../../shell/page_frame.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
+import '../../workshop/workshop_screen.dart' show workshopAvailableProvider;
 import '../settings_widgets.dart';
 import 'app_icon_picker.dart';
 import 'hue_slider.dart';

@@ -47,8 +47,9 @@
     <!-- 不打扰模式 (optional, default off): Shizuku provides the shell-uid channel. -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
-    <!-- App 外悬浮窗 (pet/PetOverlay.kt): the floating pet over other apps, off until the person turns it on. -->
+    <!-- Pocket 停用桌宠悬浮窗权限。
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    -->
 
     <!-- In-app update: installs the downloaded APK through a PackageInstaller session (update/). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -225,12 +226,15 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- Pocket 停用伙伴组件。
         <activity
             android:name=".companion.CompanionAssistantUnlockActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        -->
 
+        <!-- Pocket 停用伙伴组件。
         <service
             android:name=".companion.CompanionAssistantService"
             android:exported="true"
@@ -241,10 +245,14 @@
             </intent-filter>
             <meta-data android:name="android.voice_interaction" android:resource="@xml/companion_assistant" />
         </service>
+        -->
+        <!-- Pocket 停用伙伴组件。
         <service
             android:name=".companion.CompanionAssistantSessionService"
             android:exported="true"
             android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        -->
+        <!-- Pocket 停用伙伴组件。
         <service
             android:name=".companion.CompanionAssistantRecognitionService"
             android:exported="true"
@@ -254,6 +262,7 @@
             </intent-filter>
             <meta-data android:name="android.speech" android:resource="@xml/companion_assistant_recognition" />
         </service>
+        -->
 
         <!-- The privileged gate starts only this inert receiver. Ordinary apps cannot launch it. -->
         <activity
@@ -277,6 +286,7 @@
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
 
         <!-- The explicit companion switch enables this component. No separate process or FGS. -->
+        <!-- Pocket 停用伙伴组件。
         <service android:name=".companion.NoticeListener"
             android:enabled="false"
             android:exported="false"
@@ -285,8 +295,10 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        -->
         <!-- Quick Settings tile 「新对话」 (tile/NewChatTileService.kt). -->
         <!-- Same cached Flutter engine; explicit default-off companion residency. -->
+        <!-- Pocket 停用伙伴组件。
         <service
             android:name=".companion.CompanionAlwaysOnService"
             android:exported="false"
@@ -295,6 +307,7 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-enabled companion conversation and inline replies" />
         </service>
+        -->
         <receiver android:name=".phone.CompanionScreenPauseReceiver" android:exported="false" />
         <activity android:name=".phone.CompanionScreenProjectionActivity" android:exported="false"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
@@ -332,7 +345,7 @@
                 android:value="Helps keep the user's active remote host connection running in the background" />
         </service>
 
-        <!-- Keeps the floating pet's process up when only remote hosts are used (pet/PetOverlayService.kt). -->
+        <!-- Pocket 停用桌宠悬浮窗服务。
         <service
             android:name=".pet.PetOverlayService"
             android:exported="false"
@@ -341,6 +354,7 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Shows the user's floating assistant pet while their remote agent session runs" />
         </service>
+        -->
 
         <!-- Keeps an active voice call running in the background (speech/VoiceCallService.kt). -->
         <service
@@ -381,6 +395,7 @@
         </receiver>
 
         <!-- 伙伴小屋 on the home screen (companion/CompanionWidget.kt). -->
+        <!-- Pocket 停用伙伴组件。
         <receiver
             android:name=".companion.CompanionWidgetProvider"
             android:exported="false"
@@ -392,16 +407,22 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/companion_widget_info" />
         </receiver>
+        -->
 
         <receiver android:name=".notify.NotifyActionReceiver" android:exported="false" />
         <receiver android:name=".notify.TimerAlarm$Receiver" android:exported="false" />
         <!-- Only this private native process opens Android SQLite for the existing
              companion database. The Flutter process keeps its bundled SQLite. -->
+        <!-- Pocket 停用伙伴组件。
         <receiver android:name=".companion.CompanionReminderReceiver"
             android:exported="false" android:process=":companion_reminder" />
+        -->
+        <!-- Pocket 停用伙伴组件。
         <service android:name=".companion.CompanionReminderJob"
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="true" android:process=":companion_reminder" />
+        -->
+        <!-- Pocket 停用伙伴组件。
         <receiver android:name=".companion.CompanionReminderJob$Receiver"
             android:exported="false" android:process=":companion_reminder">
             <intent-filter>
@@ -412,6 +433,7 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        -->
         <receiver android:name=".phone.a11y.A11yKeeper$Receiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

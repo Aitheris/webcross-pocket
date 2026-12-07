@@ -188,6 +188,7 @@ void main() {
       }
       expect(_ids('引擎'), isNot(contains(SettingsIndex.entry(SettingsPageId.engine).id)));
       expect(_ids(_zh.engineAccountTitle), isNot(contains(SettingsIndex.entry(SettingsPageId.account).id)));
+      expect(_ids(_zh.phoneEngineDiagnostics), isNot(contains(SettingsIndex.entry(SettingsPageId.diagnostics).id)));
     });
 
     test('「别问我」 and 「自动执行命令」 both find 权限', () {
@@ -205,9 +206,9 @@ void main() {
       expect(_ids('联网搜索'), contains(SettingsIndex.entry(SettingsPageId.webSearch).id));
     });
 
-    test('「宠物」: the pets page first', () {
-      expect(_ids('宠物').first, SettingsIndex.entry(SettingsPageId.pets).id);
-      expect(_ids('pets').first, SettingsIndex.entry(SettingsPageId.pets).id);
+    test('「宠物」: hidden pets page and sub-spots are omitted', () {
+      expect(_ids('宠物'), isNot(contains(SettingsIndex.entry(SettingsPageId.pets).id)));
+      expect(_ids('pets'), isNot(contains(SettingsIndex.entry(SettingsPageId.pets).id)));
     });
 
     test('a title beats a synonym, a synonym the path; frequent wins a tie', () {

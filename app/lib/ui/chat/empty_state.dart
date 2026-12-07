@@ -130,7 +130,8 @@ List<String> defaultTips({Set<SlimFeature> hidden = const {}}) {
     appL10n.viewTipShareSelect,
     appL10n.viewTipChartDrag,
     appL10n.viewTipCopyPath,
-    if (!hidden.contains(SlimFeature.companion)) appL10n.viewTipCompanion,
+    if (availableSlimFeatures.contains(SlimFeature.companion) && !hidden.contains(SlimFeature.companion))
+      appL10n.viewTipCompanion,
     appL10n.viewTipAnswerInline,
     appL10n.viewTipWallpaper,
   ];
