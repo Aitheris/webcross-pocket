@@ -4,23 +4,30 @@ import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/runtime/local_footprint.dart' show RuntimeMissing;
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/android_features.dart' show operatingSystemProvider;
+import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/drawer_destination.dart';
 import 'package:dsh_app/state/hosts_state.dart' show relayBackendProvider, secretStoreProvider;
 import 'package:dsh_app/state/quick_panel_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/state/slim_mode_state.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
+import 'package:dsh_app/state/workshop_dependencies.dart' show workshopOriginProvider;
 import 'package:dsh_app/ui/common/app_sheet.dart' show SheetGroup;
 import 'package:dsh_app/ui/common/list_page_row.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
+import 'package:dsh_app/ui/plugins/plugins_screen.dart';
 import 'package:dsh_app/ui/providers/providers_page.dart';
 import 'package:dsh_app/ui/remote/host_switcher.dart' show HostSheet;
 import 'package:dsh_app/ui/remote/remote_screen.dart';
+import 'package:dsh_app/ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
+import 'package:dsh_app/ui/settings/background_guide_page.dart';
 import 'package:dsh_app/ui/settings/interface_page.dart';
 import 'package:dsh_app/ui/settings/search/settings_search_page.dart';
 import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
 import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
 import 'package:dsh_app/ui/web/mode_home.dart';
+import 'package:dsh_app/ui/workshop/workshop_screen.dart' show workshopAvailableProvider;
 import 'package:dsh_app/webcross/integration/app_overrides.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -109,8 +116,13 @@ void main() {
     expect(resolve('engine', null), isNull);
     expect(resolve('auto-start', null), isNull);
     expect(resolve('account', null), isNull);
+    expect(resolve('pets', null), isNull);
     expect(resolve('remote', null), isA<RemoteScreen>());
     expect(resolve('engine-settings', null), isNotNull);
+
+    await tester.enterText(find.byKey(const ValueKey('settings-search-field')), '宠物');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListPageRow, '宠物'), findsNothing);
 
     await tester.enterText(find.byKey(const ValueKey('settings-search-field')), '自动启动');
     await tester.pumpAndSettle();
@@ -166,7 +178,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('ui-mode-web')), findsNothing);
     expect(find.text(appL10n.hubInterfaceOpenWeb), findsNothing);
-    expect(find.byKey(const ValueKey('interface-startup-mode')), findsOneWidget);
+    expect(find.byKey(const ValueKey('interface-startup-mode')), findsNothing);
   });
 
   testWidgets('未连接远程主机时，模型渠道页隐藏手机端的 DeepSeek 登录', (tester) async {
@@ -211,5 +223,62 @@ void main() {
     expect(find.text(appL10n.remoteRelaySignInTitle), findsNothing);
     expect(find.text(appL10n.remotePairEntry), findsNothing);
     expect(find.text(appL10n.remoteWebConsole), findsNothing);
+  });
+
+  testWidgets('iOS Pocket 隐藏上游社区、插件市场、手机操控及本机引擎说明', (tester) async {
+    await tester.pumpWidget(
+      goldenApp(
+        home: const SettingsSearchPage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('ios')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(SettingsSearchPage)));
+    expect(container.read(workshopOriginProvider), isNull);
+    expect(container.read(workshopAvailableProvider), isFalse);
+    expect(container.read(conversationLinkMakerProvider), isNull);
+    expect(container.read(slimModeProvider).modes, [AppMode.work]);
+    final sections = container.read(featureSectionsProvider);
+    expect(sections.every((s) => s.items.isNotEmpty), isTrue);
+    final itemIds = sections.expand((s) => s.items).map((i) => i.id).toSet();
+    expect(
+      itemIds.intersection(const {'forum', 'community', 'ds-bot', 'share-profile', 'phone', 'system-actions'}),
+      isEmpty,
+    );
+
+    final resolve = container.read(pageLinkResolverProvider);
+    for (final hidden in const ['forum', 'community', 'ds-bot', 'tavern', 'shared-links', 'phone']) {
+      expect(resolve(hidden, null), isNull, reason: hidden);
+    }
+
+    for (final query in ['手机操控', '社区', '插件市场', '创意工坊']) {
+      await tester.enterText(find.byKey(const ValueKey('settings-search-field')), query);
+      await tester.pumpAndSettle();
+      expect(find.byType(ListPageRow), findsNothing, reason: query);
+    }
+
+    await tester.pumpWidget(
+      goldenApp(
+        home: const PluginsScreen(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('ios')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.pluginsMarketTitle), findsNothing);
+    expect(find.text(appL10n.pluginsBrowseMarket), findsNothing);
+
+    await tester.pumpWidget(
+      goldenApp(
+        home: const BackgroundGuidePage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('ios')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.phoneEngineLocal), findsNothing);
+    expect(find.text(appL10n.harmonyBackgroundRemoteTitle), findsOneWidget);
   });
 }

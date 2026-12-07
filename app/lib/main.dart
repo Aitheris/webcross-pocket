@@ -14,13 +14,19 @@ import 'dev/frame_probe.dart';
 import 'diagnostics/app_error_log.dart';
 import 'feel/feel.dart';
 import 'launch/launch_state.dart';
+/* Pocket hides Tavern mode.
 import 'links/page_links.dart' show registerPageLink, tavernPageLink;
+*/
 import 'state/locale_state.dart';
 import 'ui/common/third_party_licenses.dart';
+/* Pocket loads shaders on first use.
 import 'ui/fx/metal/metal_shader.dart';
 import 'ui/fx/waves/distortion_wave.dart';
+*/
 import 'ui/settings/font_licenses.dart';
+/* Pocket hides Tavern mode.
 import 'ui/tavern/tavern_home_page.dart';
+*/
 import 'ui/theme/theme.dart';
 import 'webcross/integration/app_overrides.dart';
 
@@ -39,8 +45,10 @@ Future<void> _startApp() async {
   unawaited(Feel.load(deferRest: true));
   registerThirdPartyLicenses();
   registerFontLicenses();
+  /* Pocket hides Tavern mode.
   // dshgo://open/tavern: the page lives in ui/, which links/ does not import.
   registerPageLink(tavernPageLink, () => const TavernHomePage());
+  */
   registerWebCrossPageLinks();
   // Edge-to-edge with transparent system bars; pages refine the icon brightness
   // through AnnotatedRegion(dshSystemOverlay(...)).
@@ -65,10 +73,12 @@ Future<void> _startApp() async {
 void _scheduleDeferredWarmup() {
   void runWarmup() {
     unawaited(Feel.loadRestSounds());
+    /* Pocket has no mode transitions and uses static update badges.
     // The effects' shaders load off the launch path so the first wave or metal
     // word is ready without contending with cold start or the whale motion.
     unawaited(DistortionWave.precache());
     unawaited(MetalShader.load());
+    */
   }
 
   WidgetsBinding.instance.addPostFrameCallback((_) {

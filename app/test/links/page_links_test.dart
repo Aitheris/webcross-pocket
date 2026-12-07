@@ -42,6 +42,7 @@ void main() {
         'dshgo://open:8080/engine',
         'dshgo://open/Engine',
         'dshgo://open/nope',
+        'dshgo://open/forum',
         // 全部功能 entries that are actions, web pages or need a conversation.
         'dshgo://open/search',
         'dshgo://open/share-profile',
@@ -71,6 +72,7 @@ void main() {
       expect(item.needsSession, isFalse, reason: id);
     }
     expect(SettingsIndex.linkIds.intersection(catalogPageLinks), isEmpty);
+    expect(catalogPageLinks, isNot(contains('forum')));
     for (final id in pageLinkIds) {
       expect(pageForId(id, null), isNotNull, reason: id);
     }
@@ -81,7 +83,7 @@ void main() {
     // The ids before the settings index (0.9.6): none may stop working.
     const before = {
       'schedules', 'permission', 'agent-presets', 'models', 'subagent-settings', 'agent-loop', //
-      'shell-settings', 'web-search', 'plugins', 'plugin-inventory', 'cordis', 'agent-team', 'forum', //
+      'shell-settings', 'web-search', 'plugins', 'plugin-inventory', 'cordis', 'agent-team',
       'community', 'ds-bot', 'notifications', 'workspaces', 'general', 'account', 'remote', 'phone', //
       'engine', 'diagnostics', 'settings', 'appearance', 'pets', 'shared-links', 'engine-settings', //
       'all-features', 'background',

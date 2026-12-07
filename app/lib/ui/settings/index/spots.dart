@@ -277,11 +277,22 @@ abstract final class SettingsIndex {
     yield* _rows;
   }
 
-  /// 搜索目录。Pocket 隐藏手机本机引擎及其子项和本机账号。
+  static bool isPhoneControl(SettingSpot spot) {
+    final page = spot.opens ?? spot.page;
+    return page == SettingsPageId.phone ||
+        pages[page]?.parent == SettingsPageId.phone ||
+        spot == Spots.phoneFiles ||
+        spot == Spots.permissionPhoneConfirm;
+  }
+
+  /// 搜索目录。Pocket 隐藏手机本机引擎及其子项、本机账号、诊断和宠物。
   static final List<SettingSpot> spots = [
     for (final spot in _registeredSpots)
-      if ((spot.opens ?? spot.page) != SettingsPageId.engine &&
-          (spot.opens ?? spot.page) != SettingsPageId.account)
+      if (!isPhoneControl(spot) &&
+          (spot.opens ?? spot.page) != SettingsPageId.engine &&
+          (spot.opens ?? spot.page) != SettingsPageId.account &&
+          (spot.opens ?? spot.page) != SettingsPageId.diagnostics &&
+          (spot.opens ?? spot.page) != SettingsPageId.pets)
         spot,
   ];
 
@@ -442,7 +453,9 @@ final _pages = <SettingsPageMeta>[
     freq: Freq.medium,
     links: const ['phone'],
     androidOnly: true,
+    /* Pocket hides iOS phone control.
     iosToo: true,
+    */
   ),
   SettingsPageMeta(
     SettingsPageId.systemActions,
@@ -847,7 +860,9 @@ abstract final class Spots {
     title: (l) => l.phoneReturnAfterDone,
     keywords: (l) => l.searchKwPhoneReturn,
     condition: SpotCondition.phoneControlOn,
+    /* Pocket hides iOS phone control.
     iosToo: true,
+    */
   );
   static final phoneBackgroundGuide = SettingSpot(
     'phone-background-guide',
@@ -1397,8 +1412,10 @@ final _rows = <SettingSpot>[
   Spots.foldTurns,
   Spots.language,
   Spots.askAi,
+  /* Pocket hides upstream community, agents and market rows.
   Spots.community,
   Spots.agents,
+  */
   Spots.addProvider,
   Spots.permissionCurrent,
   Spots.permissionDefault,
@@ -1412,7 +1429,9 @@ final _rows = <SettingSpot>[
   Spots.phoneSystemIsland,
   Spots.phoneReturn,
   Spots.phoneBackgroundGuide,
+  /* Pocket hides upstream market row.
   Spots.pluginsMarket,
+  */
   /* WebCross browser search has no API key form.
   Spots.webSearchKey,
   */
@@ -1431,7 +1450,9 @@ final _rows = <SettingSpot>[
   Spots.petOverlayShows,
   Spots.petOverlayFraming,
   Spots.petMake,
+  /* Pocket hides upstream workshop row.
   Spots.workshop,
+  */
   Spots.slimMode,
   /* Pocket 不索引已隐藏的 DSH 网页模式。
   Spots.uiMode,
