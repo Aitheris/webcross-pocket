@@ -1,6 +1,6 @@
 // 精简模式 (lib/state/slim_mode_state.dart): what is put away stays put away
 // across launches, leaves 模式 and the tips, takes the pet out of the chat,
-// stops 她一直在 with her room, and comes back from 设置 › 界面.
+// and comes back from 设置 › 界面.
 
 import 'package:dsh_app/companion/companion_residency.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
@@ -67,7 +67,9 @@ void main() {
       final slim = (await _loaded()).read(slimModeProvider);
       expect(slim.loaded, isTrue);
       expect(slim.on, isFalse);
-      expect(slim.modes, AppMode.values);
+      expect(slim.modes, [AppMode.work, AppMode.tavern]);
+      expect(slim.shows(SlimFeature.companion), isFalse);
+      expect(slim.shows(SlimFeature.whaleIsland), isFalse);
     });
 
     test('kept across launches, in the order it lists them; an unknown name is let go', () async {
@@ -81,15 +83,15 @@ void main() {
       });
       final next = (await _loaded()).read(slimModeProvider);
       expect(next.hidden, {SlimFeature.tavern, SlimFeature.pets});
-      expect(next.modes, [AppMode.work, AppMode.companion]);
+      expect(next.modes, [AppMode.work]);
     });
 
     test('one switch at a time leaves the rest as they are', () async {
       final container = await _loaded();
       final notifier = container.read(slimModeProvider.notifier);
-      await notifier.show(SlimFeature.companion, false);
+      await notifier.show(SlimFeature.tavern, false);
       await notifier.show(SlimFeature.pets, false);
-      await notifier.show(SlimFeature.companion, true);
+      await notifier.show(SlimFeature.tavern, true);
       expect(container.read(slimModeProvider).hidden, {SlimFeature.pets});
     });
   });
@@ -120,12 +122,10 @@ void main() {
 
   test('no tips about what is put away', () {
     final all = defaultTips();
-    final slim = defaultTips(hidden: {SlimFeature.pets, SlimFeature.companion});
-    for (final tip in [appL10n.viewTipPetBubble, appL10n.viewTipPetPlay, appL10n.viewTipCompanion]) {
-      expect(all, contains(tip));
-      expect(slim, isNot(contains(tip)));
+    expect(all, isNot(contains(appL10n.viewTipCompanion)));
+    for (final tip in [appL10n.viewTipPetBubble, appL10n.viewTipPetPlay]) {
+      expect(all, isNot(contains(tip)));
     }
-    expect(all.length - slim.length, 3);
   });
 
   group('模式', () {
@@ -156,37 +156,28 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('mode-row-tavern')), findsNothing);
-      expect(find.byKey(const ValueKey('mode-row-companion')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mode-row-companion')), findsNothing);
       final startup = find.byKey(const ValueKey('mode-startup'));
-      expect(find.descendant(of: startup, matching: find.text('酒馆')), findsNothing);
-      expect(find.descendant(of: startup, matching: find.text('伙伴')), findsOneWidget);
-
-      // 工作 only stands in for 酒馆; tapping it makes 工作 the choice, so
-      // bringing 酒馆 back doesn't bring back launching into it.
+      expect(startup, findsNothing);
       expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'tavern');
+
+      final container = ProviderScope.containerOf(tester.element(find.byType(ModeSheet)));
+      await container.read(slimModeProvider.notifier).show(SlimFeature.tavern, true);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: startup, matching: find.text('酒馆')), findsOneWidget);
+      expect(find.descendant(of: startup, matching: find.text('伙伴')), findsNothing);
       await tester.tap(find.descendant(of: startup, matching: find.text('工作')));
       await tester.pumpAndSettle();
       expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'work');
     });
   });
 
-  testWidgets('设置 › 界面: a switch puts it away and brings it back', (tester) async {
+  testWidgets('设置 › 界面: no slim-mode switches are shown when no slim features are available', (tester) async {
     await tester.pumpWidget(_app(const Scaffold(body: SingleChildScrollView(child: SlimModeSection()))));
     await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(tester.element(find.byType(SlimModeSection)));
-    expect(find.text('精简模式'), findsOneWidget);
+    expect(find.text('精简模式'), findsNothing);
     for (final feature in SlimFeature.values) {
-      expect(find.byKey(ValueKey('slim-${feature.name}')), findsOneWidget);
+      expect(find.byKey(ValueKey('slim-${feature.name}')), findsNothing);
     }
-
-    await tester.tap(find.byKey(const ValueKey('slim-tavern')));
-    await tester.pumpAndSettle();
-    expect(container.read(slimModeProvider).hidden, {SlimFeature.tavern});
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList(SlimModeController.key), ['tavern']);
-
-    await tester.tap(find.byKey(const ValueKey('slim-tavern')));
-    await tester.pumpAndSettle();
-    expect(container.read(slimModeProvider).on, isFalse);
   });
 }

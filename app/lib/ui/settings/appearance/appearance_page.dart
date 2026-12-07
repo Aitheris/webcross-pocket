@@ -23,6 +23,7 @@ import '../../common/pressable.dart';
 import '../../shell/page_frame.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
+import '../../workshop/workshop_screen.dart' show workshopAvailableProvider;
 import '../settings_widgets.dart';
 import 'app_icon_picker.dart';
 import 'hue_slider.dart';
@@ -128,7 +129,9 @@ class AppearancePage extends ConsumerWidget {
         ),
         if (includeThemePacks)
           SettingsSection(
-            title: AppLocale.isEnglish ? 'Theme Packs & Workshop' : '主题包与创意工坊',
+            title: ref.watch(workshopAvailableProvider)
+                ? (AppLocale.isEnglish ? 'Theme Packs & Workshop' : '主题包与创意工坊')
+                : (AppLocale.isEnglish ? 'Theme Packs' : '主题包'),
             children: const [ThemePacksSection()],
           ),
       ],

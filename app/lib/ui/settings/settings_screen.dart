@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_state.dart';
-import '../../state/agent_backend_state.dart';
+// import '../../state/agent_backend_state.dart';
 import '../../state/android_features.dart';
 import '../../state/ask_ai.dart' show askAiAvailableProvider;
 import '../../state/connection_state.dart';
@@ -38,7 +38,7 @@ import '../plugins/plugins_screen.dart';
 import '../plugins/seats/plugin_settings_tiles.dart';
 import '../plugins/seats/seat_probe.dart';
 import '../providers/providers_page.dart';
-import '../remote/agents_page.dart';
+// import '../remote/agents_page.dart';
 import '../remote/host_status.dart';
 import '../remote/remote_screen.dart';
 import '../shell/brand_mark.dart';
@@ -48,7 +48,7 @@ import '../theme/theme.dart';
 import 'appearance/appearance_page.dart';
 import 'background_guide_page.dart';
 import 'chat_text_size_tile.dart';
-import 'diagnostics_page.dart';
+// import 'diagnostics_page.dart';
 import 'index/settings_pages.dart' show openSpot;
 import 'interface_page.dart';
 import 'language_tile.dart';
@@ -105,7 +105,7 @@ class SettingsScreen extends ConsumerWidget {
         ? (replyPrefsSummary(ref) == null ? l10n.commonNotSet : l10n.hubValueSet)
         : null;
     // 能力.
-    final phone = android || ios ? ref.watch(phoneProvider) : null;
+    final phone = android ? ref.watch(phoneProvider) : null;
     final phoneValue = phone == null || !phone.loaded || !phone.status.ready
         ? null
         : !phone.status.enabled
@@ -146,6 +146,7 @@ class SettingsScreen extends ConsumerWidget {
               spot: SettingsIndex.entry(SettingsPageId.models),
               onTap: () => _push(context, const ProvidersPage()),
             ),
+            /* Pocket 隐藏外部 Agent 入口。
             // Which agent chats run on, and everything about the others.
             SettingsTile(
               icon: AppIcons.engine,
@@ -158,6 +159,7 @@ class SettingsScreen extends ConsumerWidget {
               }),
               onTap: () => _push(context, const AgentsPage()),
             ),
+            */
             SettingsTile(
               icon: AppIcons.permissions,
               tint: SettingsHues.ai,
@@ -177,7 +179,7 @@ class SettingsScreen extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubGroupCapabilities,
           children: [
-            if (android || ios)
+            if (android)
               SettingsTile(
                 icon: AppIcons.phoneControl,
                 tint: SettingsHues.abilities,
@@ -185,7 +187,7 @@ class SettingsScreen extends ConsumerWidget {
                 value: text(phoneValue, color: phoneValue == l10n.hubValueOneStep ? colors.warning : null),
                 onTap: () => _push(context, const PhoneControlScreen()),
               )
-            else
+            else if (!ios)
               SettingsTile(
                 icon: AppIcons.phoneControl,
                 tint: SettingsHues.abilities,
@@ -324,12 +326,14 @@ class SettingsScreen extends ConsumerWidget {
                 spot: Spots.community,
                 onTap: () => _push(context, communityPage()),
               ),
+            /* Pocket 隐藏诊断入口。
             SettingsTile(
               icon: AppIcons.diagnostics,
               tint: SettingsHues.help,
               spot: SettingsIndex.entry(SettingsPageId.diagnostics),
               onTap: () => _push(context, const DiagnosticsPage()),
             ),
+            */
             SettingsTile(
               icon: AppIcons.info,
               tint: SettingsHues.help,

@@ -10,7 +10,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/* Pocket 隐藏外部 Agent 入口。
 import '../remote/agent_engine_bar.dart';
+*/
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_bridge.dart';
@@ -32,8 +34,6 @@ import '../../state/workspaces_state.dart';
 import '../../webcross/integration/entrypoints.dart' show WebCrossDrawerLinks, watchWebCrossEmptyPrompt;
 import '../bots/bots_page.dart' show BotsPage, UnreadBadge;
 import '../chat/media/media_format.dart' show chatTitleShown;
-import '../companion/companion_drawer_row.dart';
-import '../companion/companion_page.dart';
 import '../common/app_sheet.dart';
 import '../common/empty_view.dart';
 import '../common/pressable.dart';
@@ -167,7 +167,6 @@ class SessionsDrawer extends ConsumerWidget {
         ref.watch(workspacesProvider.select((s) => s.ready)) || ref.watch(drawerScopeProvider)?.readOnly == true;
     // 精简模式: her row goes with her room, and 模式 with the last mode besides 工作
     // (网页界面 is still in 设置 › 界面).
-    final companion = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion)));
     final modes = ref.watch(slimModeProvider.select((s) => s.modes.length > 1));
     final top = <Widget>[
       AnimatedSwitcher(
@@ -224,10 +223,13 @@ class SessionsDrawer extends ConsumerWidget {
         onClose: onClose,
         trailing: switcher ? null : _ViewOptionsKey(onClose: onClose, besideSearch: true),
       ),
+      /* Pocket 隐藏外部 Agent 入口。
       // Whose conversations the list below is.
       AgentEngineBar(onLeave: onClose),
+      */
       if (!selecting) WebCrossDrawerLinks(onOpen: onOpen),
       // 伙伴小屋 has a fixed place here, whatever list or host is showing.
+      /* Pocket 停用伙伴功能。
       if (companion)
         CompanionDrawerRow(
           onTap: () {
@@ -236,6 +238,7 @@ class SessionsDrawer extends ConsumerWidget {
             Future<void>.delayed(AppMotion.slow, onClose);
           },
         ),
+      */
       // The workspace switcher (once the host's workspace list has
       // arrived) and the list's options, then the status filters. With no
       // switcher the options sit beside the search bar instead of alone on an

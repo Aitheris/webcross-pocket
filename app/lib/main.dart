@@ -10,13 +10,17 @@ import 'dev/frame_probe.dart';
 import 'diagnostics/app_error_log.dart';
 import 'feel/feel.dart';
 import 'launch/launch_state.dart';
+/* Pocket hides Tavern mode.
 import 'links/page_links.dart' show registerPageLink, tavernPageLink;
+*/
 import 'state/locale_state.dart';
 import 'ui/common/third_party_licenses.dart';
 import 'ui/fx/metal/metal_shader.dart';
 import 'ui/fx/waves/distortion_wave.dart';
 import 'ui/settings/font_licenses.dart';
+/* Pocket hides Tavern mode.
 import 'ui/tavern/tavern_home_page.dart';
+*/
 import 'ui/theme/theme.dart';
 import 'webcross/integration/app_overrides.dart';
 
@@ -35,8 +39,10 @@ Future<void> _startApp() async {
   unawaited(Feel.load(deferRest: true));
   registerThirdPartyLicenses();
   registerFontLicenses();
+  /* Pocket hides Tavern mode.
   // dshgo://open/tavern: the page lives in ui/, which links/ does not import.
   registerPageLink(tavernPageLink, () => const TavernHomePage());
+  */
   registerWebCrossPageLinks();
   // Edge-to-edge with transparent system bars; pages refine the icon brightness
   // through AnnotatedRegion(dshSystemOverlay(...)).

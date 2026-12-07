@@ -149,7 +149,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				D55100000000000000000015 /* CompanionWidget.appex in Embed Foundation Extensions */,
 				D5480000000000000000B008 /* ShareExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
@@ -501,7 +500,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				D55100000000000000000017 /* PBXTargetDependency */,
 				D5480000000000000000B015 /* PBXTargetDependency */,
 			);
 			name = Runner;
@@ -598,7 +596,6 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D55100000000000000000020 /* CompanionWidget */,
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				D5480000000000000000E001 /* PhoneRunnerUITests */,

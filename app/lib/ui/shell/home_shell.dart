@@ -18,6 +18,7 @@ import '../../state/adaptive_layout_state.dart';
 import '../../state/android_features.dart';
 import '../../state/drawer_view_state.dart' show drawerSelectionProvider;
 import '../../state/quick_panel_state.dart';
+import '../../state/slim_mode_state.dart' show availableSlimFeatures, SlimFeature;
 import '../../state/agent_backend_state.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
 import '../../webcross/ui/workspace/workspace.dart' show WebCrossDestination, openWebCrossWorkspace;
@@ -30,7 +31,9 @@ import '../companion/social/social_invite_host.dart';
 import '../engine/engine_screen.dart';
 import '../engine/reset_outcome.dart';
 import '../features/all_features_page.dart';
+/* Pocket 暂隐藏论坛链接处理入口。
 import '../forum/forum_link_host.dart';
+*/
 import '../notify/background_net_host.dart';
 import '../notify/background_pause_host.dart';
 import '../notify/chat_alert_host.dart';
@@ -119,9 +122,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     super.initState();
     _drawer.addListener(() => _drawerOpen.value = _drawer.value > 0);
     _quickPanel.addListener(() => _quickPanelOpen.value = _quickPanel.value > 0);
-    _petSettings = ref.read(petOverlayChannelProvider).settingsRequests.listen((_) {
-      if (mounted) unawaited(PetSettingsPage.open(context));
-    });
+    if (availableSlimFeatures.contains(SlimFeature.pets)) {
+      _petSettings = ref.read(petOverlayChannelProvider).settingsRequests.listen((_) {
+        if (mounted) unawaited(PetSettingsPage.open(context));
+      });
+    }
   }
 
   @override
@@ -417,8 +422,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                       const TavernIntakeHost(),
                       // Share sheet, launcher shortcuts, the tile: into the chat (draws nothing).
                       SystemEntryHost(onReveal: _revealChat),
-                      // Forum links (sign-in return, topics): registers them with the router.
+                      /* Pocket 暂隐藏论坛链接处理入口。
                       const ForumLinkHost(),
+                      */
                       // DS Bot: keeps its feed and notifications alive with the shell.
                       const BotAlertsHost(),
                       ListenableBuilder(

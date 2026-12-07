@@ -9,6 +9,7 @@ import 'package:dsh_app/ui/settings/index/settings_pages.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/remote/remote_screen.dart';
 import 'package:dsh_app/ui/common/segmented_pill.dart';
+import 'package:dsh_app/ui/shell/account_notice_card.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
 import 'package:dsh_app/ui/theme/motion.dart';
@@ -94,6 +95,7 @@ void main() {
       await tester.pump();
       await tester.pump(AppMotion.slow);
 
+      expect(find.byType(AccountNoticeCard, skipOffstage: false), findsNothing);
       final drawer = find.byType(SessionsDrawer);
       final motion = tester.widget<SessionsDrawer>(drawer).drawerMotion!;
       expect(motion.value, 1);
@@ -166,10 +168,14 @@ void main() {
     expect(find.byType(SettingsOverview), findsNothing);
     expect(find.text('登录 DeepSeek 账号'), findsNothing);
     expect(find.text('本机引擎'), findsNothing);
+    expect(find.text('手机操控'), findsNothing);
+    expect(find.text('社区'), findsNothing);
     expect(find.text('登录 WebCross 账号'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('webcross-account')));
     await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.widgetWithText(TextField, '邮箱'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '密码'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '本机名称（可选）'), findsOneWidget);
   });
 
   testWidgets('远程主机页使用 WebCross 登录并隐藏第三方控制台', (tester) async {
@@ -196,7 +202,9 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const ValueKey('webcross-account')), -200);
     await tester.tap(find.byKey(const ValueKey('webcross-account')));
     await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.widgetWithText(TextField, '邮箱'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '密码'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '本机名称（可选）'), findsOneWidget);
   });
 
   testWidgets('鸿蒙侧栏和设置页隐藏 WebCross 入口', (tester) async {
