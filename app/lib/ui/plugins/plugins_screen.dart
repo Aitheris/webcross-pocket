@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../plugins/native/native_state.dart';
+import '../../runtime/local_footprint.dart' show UnavailableRuntimeStatus;
 import '../../runtime/runtime_state.dart';
 import '../../share_code/guest_fs.dart';
 import '../../state/android_features.dart';
@@ -49,10 +50,12 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
   bool _refreshing = false;
   bool _importing = false;
 
+  bool _showMarketRead() => ref.read(localRuntimeProvider).status is! UnavailableRuntimeStatus;
+
   @override
   void initState() {
     super.initState();
-    if (widget.initialTab == PluginsTab.market) {
+    if (widget.initialTab == PluginsTab.market && _showMarketRead()) {
       if (ref.read(marketDisclaimerProvider).value == true) {
         _tab = PluginsTab.market;
       } else {
@@ -73,6 +76,7 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
   }
 
   Future<void> _selectTab(PluginsTab tab) async {
+    if (tab == PluginsTab.market && !_showMarketRead()) return;
     if (tab == PluginsTab.market && ref.read(marketDisclaimerProvider).value != true) {
       if (!await ref.read(marketDisclaimerProvider.notifier).confirm(context)) return;
     }
@@ -82,11 +86,13 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
   Future<void> _refresh() async {
     if (_refreshing) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final showMarket = _showMarketRead();
+    final activeTab = showMarket ? _tab : PluginsTab.installed;
     setState(() => _refreshing = true);
     try {
-      if (_tab == PluginsTab.installed) {
+      if (activeTab == PluginsTab.installed) {
         // Installed entries use the official catalog for update and withdrawal notices.
-        ref.invalidate(officialMarketProvider);
+        if (showMarket) ref.invalidate(officialMarketProvider);
         rereadNativeContributions(ref);
         await ref.read(installedPluginsProvider.notifier).refresh();
       } else {
@@ -214,8 +220,10 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
   }
 
   Widget _page(BuildContext context, L10n l10n, PluginHost? host) {
+    final showMarket = !ref.watch(localRuntimeProvider.select((s) => s.status is UnavailableRuntimeStatus));
+    final activeTab = showMarket ? _tab : PluginsTab.installed;
     final importHost =
-        _tab == PluginsTab.installed &&
+        activeTab == PluginsTab.installed &&
             ref.watch(operatingSystemProvider) == 'android' &&
             (host?.isLocal ?? false) &&
             (host?.canInstall ?? false)
@@ -233,19 +241,20 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
         ),
       ],
       slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: SegmentedPill<PluginsTab>(
-              segments: [
-                PillSegment(PluginsTab.installed, l10n.commonInstalled),
-                PillSegment(PluginsTab.market, l10n.pluginsMarketTitle),
-              ],
-              selected: _tab,
-              onChanged: (t) => unawaited(_selectTab(t)),
+        if (showMarket)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SegmentedPill<PluginsTab>(
+                segments: [
+                  PillSegment(PluginsTab.installed, l10n.commonInstalled),
+                  PillSegment(PluginsTab.market, l10n.pluginsMarketTitle),
+                ],
+                selected: activeTab,
+                onChanged: (t) => unawaited(_selectTab(t)),
+              ),
             ),
           ),
-        ),
         if (importHost != null)
           SliverToBoxAdapter(
             child: Padding(
@@ -260,10 +269,12 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
               ),
             ),
           ),
-        switch (_tab) {
+        switch (activeTab) {
           PluginsTab.installed when host == null && ref.watch(pluginListViewProvider).value == null =>
             const SliverToBoxAdapter(child: _NotConnected()),
-          PluginsTab.installed => InstalledPluginsSliver(onBrowse: () => unawaited(_selectTab(PluginsTab.market))),
+          PluginsTab.installed => InstalledPluginsSliver(
+            onBrowse: showMarket ? () => unawaited(_selectTab(PluginsTab.market)) : null,
+          ),
           PluginsTab.market => const MarketSliver(),
         },
       ],

@@ -22,6 +22,7 @@ import 'package:dsh_app/ui/remote/remote_screen.dart';
 import 'package:dsh_app/ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
 import 'package:dsh_app/ui/settings/background_guide_page.dart';
 import 'package:dsh_app/ui/settings/interface_page.dart';
+import 'package:dsh_app/ui/settings/personalization_page.dart';
 import 'package:dsh_app/ui/settings/search/settings_search_page.dart';
 import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
@@ -62,6 +63,21 @@ void main() {
     expect(find.byType(SheetGroup), findsOneWidget);
     expect(find.text('连接电脑或服务器'), findsOneWidget);
   });
+
+  testWidgets('后台运行仅保留锁定应用指引', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const BackgroundGuidePage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('最近任务'), findsWidgets);
+    expect(find.text(appL10n.pluginsKeepEngineNotification), findsNothing);
+  });
+
 
   for (final phase in ['notInstalled', 'installed']) {
     testWidgets('本机能力关闭时 $phase 直接进入主界面且不启动本机引擎', (tester) async {
@@ -285,5 +301,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(appL10n.phoneEngineLocal), findsNothing);
     expect(find.text(appL10n.harmonyBackgroundRemoteTitle), findsOneWidget);
+  });
+
+  testWidgets('Pocket 在个性化页与设置搜索中隐藏可视化回复', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const PersonalizationPage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(appL10n.hubSettingsVisualReplies), findsNothing);
+    expect(find.text(appL10n.featuresAgentPresets), findsOneWidget);
+
+    await tester.pumpWidget(
+      goldenApp(
+        home: const SettingsSearchPage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('settings-search-field')), appL10n.hubSettingsVisualReplies);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListPageRow, appL10n.hubSettingsVisualReplies), findsNothing);
   });
 }

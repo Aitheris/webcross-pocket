@@ -10,6 +10,7 @@ import '../companion/companion_float.dart';
 import '../state/android_features.dart';
 import '../state/live_activity_state.dart';
 import '../state/notify_state.dart';
+import '../state/slim_mode_state.dart' show availableSlimFeatures, SlimFeature;
 import '../ui/common/app_dialog.dart';
 import 'overlay_channel.dart';
 import 'pet_overlay_actions.dart';
@@ -26,10 +27,11 @@ final petOverlayPushProvider = Provider<Future<void> Function(PetState state)>(
 /// change (equal states are not pushed twice). Failures are dropped: no
 /// native side in tests, or the overlay is off.
 final petOverlayBridgeProvider = Provider<void>((ref) {
-  ref.watch(companionFloatProvider.notifier);
-  ref.watch(petOverlayActionBridgeProvider);
   // The status bar's live activity tells the same state in words.
   ref.watch(liveActivityBridgeProvider);
+  if (!availableSlimFeatures.contains(SlimFeature.pets)) return;
+  ref.watch(companionFloatProvider.notifier);
+  ref.watch(petOverlayActionBridgeProvider);
   // 停止 on the Android or iOS live activity is the pet's own stop, with its checks.
   final os = ref.read(operatingSystemProvider);
   if (os == 'ios' || os == 'android') {

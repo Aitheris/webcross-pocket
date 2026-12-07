@@ -117,6 +117,7 @@
         ]
       }
     ],
+    /* Pocket 停用伙伴小组件。
     "extensionAbilities": [
       {
         "name": "CompanionFormAbility",
@@ -132,6 +133,7 @@
         ]
       }
     ],
+    */
     "requestPermissions": [
       {
         "name": "ohos.permission.INTERNET"

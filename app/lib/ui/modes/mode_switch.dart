@@ -14,21 +14,25 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_mode_state.dart';
 import '../../state/slim_mode_state.dart';
-import '../../state/ui_mode_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
-import '../companion/companion_page.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
-import '../tavern/tavern_home_page.dart';
+/* import '../tavern/tavern_home_page.dart'; */
 import '../fx/waves/distortion_wave.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
 /// The page of a mode other than 工作.
 Widget appModePage(AppMode mode) => switch (mode) {
+  /* Pocket 停用伙伴页面。
   AppMode.companion => const CompanionPage(sections: true),
+  */
+  AppMode.companion => const SizedBox.shrink(),
+  /* Pocket excludes Tavern assets.
   AppMode.tavern => const TavernHomePage(),
+  */
+  AppMode.tavern => const SizedBox.shrink(),
   AppMode.work => throw ArgumentError.value(mode, 'mode', '工作 is the home, not a page'),
 };
 
@@ -69,7 +73,8 @@ void openAppMode(BuildContext context, AppMode mode) {
 /// beat — 工作 crisp, 伙伴小屋 a heartbeat, 酒馆 a mug set down on wood (lib/feel/feel_patterns.dart).
 void feelAppMode(AppMode mode) => switch (mode) {
   AppMode.work => Feel.moment(Haptic.modeWork, Cue.modeWork),
-  AppMode.companion => Feel.moment(Haptic.modeCompanion, Cue.modeCompanion),
+  // AppMode.companion => Feel.moment(Haptic.modeCompanion, Cue.modeCompanion),
+  AppMode.companion => null,
   AppMode.tavern => Feel.moment(Haptic.modeTavern, Cue.modeTavern),
 };
 
@@ -146,6 +151,7 @@ class ModeSheet extends ConsumerWidget {
                   ),
                   // 网页界面 is how the home looks rather than a fourth mode: one row
                   // under them, so the drawer needs no key of its own for it.
+                  /* Pocket hides the DSH web mode switch.
                   SheetGroup(
                     margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                     children: [
@@ -162,23 +168,25 @@ class ModeSheet extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  SheetGroup(
-                    margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
-                    children: [
-                      SettingsSegmentTile<AppMode>(
-                        key: const ValueKey('mode-startup'),
-                        title: l10n.modeStartup,
-                        tinted: false,
-                        segments: [for (final mode in modes) PillSegment(mode, appModeShortLabel(l10n, mode))],
-                        selected: modes.contains(startup) ? startup : AppMode.work,
-                        // 工作 stands in for a mode put away: tapping it makes it the choice.
-                        onReselect: modes.contains(startup)
-                            ? null
-                            : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
-                        onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
-                      ),
-                    ],
-                  ),
+                  */
+                  if (modes.length > 1)
+                    SheetGroup(
+                      margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
+                      children: [
+                        SettingsSegmentTile<AppMode>(
+                          key: const ValueKey('mode-startup'),
+                          title: l10n.modeStartup,
+                          tinted: false,
+                          segments: [for (final mode in modes) PillSegment(mode, appModeShortLabel(l10n, mode))],
+                          selected: modes.contains(startup) ? startup : AppMode.work,
+                          // 工作 stands in for a mode put away: tapping it makes it the choice.
+                          onReselect: modes.contains(startup)
+                              ? null
+                              : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
+                          onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 4),
                 ],
               ),

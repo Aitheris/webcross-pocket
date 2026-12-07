@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../remote/remote_background.dart';
 import '../../runtime/background_net.dart';
 import '../../runtime/background_protection.dart';
+import '../../runtime/local_footprint.dart' show UnavailableRuntimeStatus;
 import '../../runtime/runtime_state.dart';
 import '../../state/android_features.dart';
 import '../../state/app_info.dart';
@@ -198,8 +199,10 @@ class _KeepRunningGuideState extends _ProtectionPageState<_KeepRunningGuide> {
         SettingsSection(
           title: l10n.pluginsStayOnline,
           children: [
+            /* Pocket runs the engine on the connected computer.
             _Step(index: 1, text: l10n.pluginsKeepEngineNotification),
-            _Step(index: 2, text: l10n.pluginsLockInRecents(app)),
+            */
+            _Step(index: 1, text: l10n.pluginsLockInRecents(app)),
           ],
         ),
         SettingsSection(
@@ -414,6 +417,7 @@ class _SuspendedPageState extends _ProtectionPageState<_SuspendedPage> {
     // Unknown (not answered, or it couldn't tell): no value rather than a wrong one.
     final notifications = system == null || !system.native ? null : system.allOpen;
     final longTask = ref.watch(localRuntimeProvider.select((s) => s.status.longTaskEligible));
+    final localUnavailable = ref.watch(localRuntimeProvider.select((s) => s.status is UnavailableRuntimeStatus));
     return AppPage.list(
       title: l10n.pluginsBackgroundTitle,
       subtitle: Text(longTask ? l10n.harmonyBackgroundSubtitleLong : l10n.harmonyBackgroundSubtitle),
@@ -421,10 +425,11 @@ class _SuspendedPageState extends _ProtectionPageState<_SuspendedPage> {
         SettingsSection(
           title: l10n.harmonyBackgroundAway,
           children: [
-            SettingsTile(
-              title: l10n.phoneEngineLocal,
-              subtitle: longTask ? l10n.harmonyBackgroundLocalLong : l10n.harmonyBackgroundLocal,
-            ),
+            if (!localUnavailable)
+              SettingsTile(
+                title: l10n.phoneEngineLocal,
+                subtitle: longTask ? l10n.harmonyBackgroundLocalLong : l10n.harmonyBackgroundLocal,
+              ),
             SettingsTile(title: l10n.harmonyBackgroundRemoteTitle, subtitle: l10n.harmonyBackgroundRemote),
           ],
         ),

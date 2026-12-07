@@ -7,6 +7,7 @@ import '../../links/link_router.dart';
 import '../../links/page_link_registry.dart';
 import '../../performance/performance_state.dart';
 import '../../runtime/runtime_state.dart' show localRuntimeProvider;
+import '../../state/agent_backend_state.dart' show agentBackendsProvider;
 import '../../state/appearance_state.dart' show defaultThemePaletteProvider;
 import '../../state/ask_ai.dart' show guideTargetResolverProvider;
 import '../../state/connection_state.dart'
@@ -15,6 +16,8 @@ import '../../state/hosts_state.dart' show HostRef, HostKind, activeHostProvider
 import '../../ui/chat/widgets/attachments.dart' show sessionAttachmentOpenerProvider;
 import '../../state/mention_state.dart' show workflowMentionLookupProvider;
 import '../../state/ui_mode_state.dart';
+import '../../state/workshop_dependencies.dart' show workshopOriginProvider;
+import '../../ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
 import '../config/app_config.dart';
 import '../ui/account/pairing_page.dart';
 import '../ui/tasks/task_file_page.dart';
@@ -70,6 +73,7 @@ List<Override> webCrossAppOverrides() => [
     return router;
   }),
   defaultThemePaletteProvider.overrideWithValue(webCrossDefaultPalette),
+  agentBackendsProvider.overrideWith((ref) async => null),
   performanceDefaultsProvider.overrideWith(
     (ref) => PerformanceDefaults.resolve(
       ref.watch(performanceProvider),
@@ -80,6 +84,8 @@ List<Override> webCrossAppOverrides() => [
   guideTargetResolverProvider.overrideWithValue(resolveWebCrossGuideTarget),
   uiModeProvider.overrideWith(_NativeUiModeController.new),
   localRuntimeProvider.overrideWith(UnavailableLocalRuntime.new),
+  workshopOriginProvider.overrideWithValue(null),
+  conversationLinkMakerProvider.overrideWithValue(null),
   hostNameProvider(HostRef.local).overrideWithValue(null),
   webRtcHostLinkFactoryProvider.overrideWithValue(webCrossHostLink),
   sessionAttachmentOpenerProvider.overrideWith((ref) {
