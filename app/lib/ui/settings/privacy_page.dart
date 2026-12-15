@@ -1,8 +1,3 @@
-// 隐私与分享: what leaves this phone — the links you shared, a configuration
-// to share, anonymous usage statistics, and (when the host has it) the chat
-// log upload to DeepSeek. On HarmonyOS, while the saved credentials can't be
-// read, also the way to clear them.
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,29 +6,39 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../desktop/platform.dart';
 import '../../l10n/l10n.dart';
 import '../../state/credential_recovery.dart';
+import '../../webcross/ui/privacy/privacy_policy_tile.dart';
+import '../shell/page_frame.dart';
+import 'credential_recovery_dialog.dart';
+import 'settings_widgets.dart';
+import 'usage_stats_section.dart';
+
+/* Pocket uses the website policy and its own statistics controls.
 import '../../state/engine_settings_state.dart';
 import '../engine_settings/namespace_copy.dart';
 import '../phone/phone_control_screen.dart';
 import '../engine_settings/schema_form.dart';
 import '../share_code/profile_share_sheet.dart';
 import '../share_hosted/hosted_links_tile.dart';
-import '../shell/page_frame.dart';
-import 'credential_recovery_dialog.dart';
-import 'settings_widgets.dart';
-import 'usage_stats_section.dart';
+*/
 
 class PrivacyPage extends ConsumerWidget {
   const PrivacyPage({super.key});
 
+  /* Used by the upstream privacy page.
   static const logNamespace = 'session-log-deepseek';
+  */
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    /* Upstream engine settings are only needed by the hidden sections.
     final engine = ref.watch(engineSettingsProvider).value;
+    */
     return AppPage.list(
       title: l10n.hubPrivacy,
       children: [
+        const WebCrossPrivacyPolicyTile(),
+        /* Pocket hides the upstream sharing controls on this page.
         SettingsSection(
           title: l10n.hubPrivacySharing,
           children: [
@@ -41,6 +46,7 @@ class PrivacyPage extends ConsumerWidget {
             SettingsTile(spot: Spots.shareConfig, onTap: () => unawaited(showShareProfileSheet(context))),
           ],
         ),
+        */
         if (ref.watch(credentialsUnreadableProvider).value ?? false)
           SettingsSection(
             title: l10n.harmonyCredentialsSection,
@@ -54,6 +60,7 @@ class PrivacyPage extends ConsumerWidget {
             ],
           ),
         const UsageStatsSection(),
+        /* Pocket excludes the local phone and engine privacy controls.
         if (!isDesktop)
           SettingsSection(
             title: l10n.phoneLocalOcrTitle,
@@ -76,6 +83,7 @@ class PrivacyPage extends ConsumerWidget {
               ],
             ),
           ], settings: engine),
+        */
       ],
     );
   }
