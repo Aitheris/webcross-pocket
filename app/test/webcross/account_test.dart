@@ -11,6 +11,7 @@ import 'package:dsh_app/ui/common/smooth_size.dart';
 import 'package:dsh_app/ui/remote/pairing_page.dart' show pairingScannerProvider;
 import 'package:dsh_app/webcross/account/account_models.dart';
 import 'package:dsh_app/webcross/account/account_repository.dart';
+import 'package:dsh_app/webcross/desktop/browser_models.dart';
 import 'package:dsh_app/webcross/protocol/wire.dart';
 import 'package:dsh_app/webcross/state/account_state.dart';
 import 'package:dsh_app/webcross/ui/account/account_page.dart';
@@ -56,6 +57,90 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({'dsh.account': 'separate'});
+  });
+
+  test('官方模板按页读取摘要，按需加载详情并通过远程问答配置任务', () async {
+    const summary = {
+      'id': 'orders',
+      'name': 'Orders',
+      'description': 'Review orders',
+      'platforms': ['Store'],
+      'suggestedSchedule': 'Daily',
+      'actionScope': 'Read only',
+    };
+    final repository = WebCrossAccountRepository(
+      origin: _pairOrigin,
+      os: 'ios',
+      language: () => 'zh',
+      storage: const AppSecureStorage(FlutterSecureStorage()),
+      client: MockClient((request) async {
+        expect(request.headers['Accept-Language'], 'ja');
+        expect(request.headers.containsKey('Authorization'), isFalse);
+        if (request.url.path == '/api/v1/automation-templates') {
+          expect(request.url.queryParameters, {'page': '2'});
+          return _json({'page': 2, 'pageSize': 1, 'total': 2, 'items': [summary]});
+        }
+        expect(request.url.path, '/api/v1/automation-templates/orders');
+        return _json({
+          ...summary,
+          'setupInstruction': 'Confirm before schedule_create with new_once.',
+          'presets': [
+            {'label': 'Daily', 'modules': ['Orders']},
+          ],
+          'groups': [
+            {
+              'label': 'Shop',
+              'inputs': [
+                {'key': 'modules', 'label': 'Tasks', 'type': 'multiselect', 'options': ['Orders'], 'required': true},
+                {
+                  'key': 'returns',
+                  'label': 'Returns',
+                  'type': 'boolean',
+                  'required': true,
+                  'defaultValue': false,
+                  'visibleWhen': {'key': 'modules', 'contains': 'Orders'},
+                },
+              ],
+            },
+          ],
+          'steps': ['Review'],
+          'environment': 'required-page',
+          'outputs': ['Report'],
+          'prerequisites': ['Sign in'],
+          'taskInstruction': 'Report late orders',
+        });
+      }),
+    );
+    final page = await repository.automationTemplates(2, 'ja');
+    expect(page.page, 2);
+    final item = await repository.automationTemplate(page.items.single.id, 'ja');
+    expect(item.groups.single.items.first, contains('Orders'));
+    expect(item.presets.single.label, 'Daily');
+    expect(item.prompt('ja'), contains('Browser snapshot: null'));
+    expect(item.prompt('ja', browsers: []), contains('Browser snapshot: []'));
+    final prompt = item.prompt('ja', browsers: [
+      for (final state in ['online', 'offline'])
+        BrowserInstance(
+          fleetId: 'shop-$state',
+          name: 'Shop $state',
+          state: state,
+          pagesReady: true,
+          pages: [
+            BrowserTab('tab', 'Orders $state', Uri.parse('https://shop.test/private?key=secret'), true, BrowserPageLifecycle.ready),
+          ],
+        ).toTemplateChoice(),
+    ]);
+    expect(prompt, contains('Shop offline'));
+    expect(prompt, contains('Orders online'));
+    expect(prompt, contains('shop.test'));
+    expect(prompt, isNot(contains('Orders offline')));
+    expect(prompt, isNot(contains('secret')));
+    expect(prompt, contains('report in ja'));
+    expect(prompt, contains('"defaultValue":false'));
+    expect(prompt, contains('visibleWhen'));
+    for (final part in ['Report late orders', 'ask_user_question', 'Scheduled execution environment: required-page', 'schedule_create', 'new_once']) {
+      expect(prompt, contains(part));
+    }
   });
 
   test('配对链接解析支持不同地址的入口，并校验路径和公钥', () {
