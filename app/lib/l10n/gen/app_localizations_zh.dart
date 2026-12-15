@@ -37509,6 +37509,12 @@ class L10nZh extends L10n {
   String get webCrossRelayDisabled => '当前账号未开启服务器中转，请尝试直连。';
 
   @override
+  String get webCrossUsageTitle => '分享使用统计';
+
+  @override
+  String get webCrossUsageDisclosure => '开启后按日发送应用与系统版本、随机统计标识及功能使用次数，用于改进配对、连接和浏览器体验。不发送账号、对话内容或网址。可随时关闭。';
+
+  @override
   String get webCrossTasks => '任务';
 
   @override
