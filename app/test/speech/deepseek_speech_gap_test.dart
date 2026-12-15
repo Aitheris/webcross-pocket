@@ -30,7 +30,10 @@ void main() {
       const DeepSeekSpeechError(DeepSeekSpeechFailure.accountUnusable),
       listening: true,
     );
+    /*
     expect(text, l10n.speechAccountUnusable);
+    */
+    expect(text, l10n.webCrossSpeechUnavailable);
     expect(text, isNot(l10n.speechNoCredential));
   });
 }

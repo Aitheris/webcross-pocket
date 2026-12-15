@@ -19,9 +19,15 @@ String speechErrorText(L10n l10n, Object error, {bool listening = false}) => swi
   ReadAloudNotSetUp() => l10n.speechNotSetUp,
   CallSendFailed() => l10n.speechCallSendFailed,
   DeepSeekSpeechError(:final failure) => switch (failure) {
+    // Pocket cannot resolve a speech failure by signing in to DeepSeek.
+    /*
     DeepSeekSpeechFailure.noCredential => l10n.speechNoCredential,
     DeepSeekSpeechFailure.accountUnusable => l10n.speechAccountUnusable,
     DeepSeekSpeechFailure.signIn => l10n.speechSignIn,
+    */
+    DeepSeekSpeechFailure.noCredential ||
+    DeepSeekSpeechFailure.accountUnusable ||
+    DeepSeekSpeechFailure.signIn => l10n.webCrossSpeechUnavailable,
     DeepSeekSpeechFailure.unauthorized => l10n.speechUnauthorized,
     DeepSeekSpeechFailure.insufficientBalance => l10n.speechBalance,
     DeepSeekSpeechFailure.rateLimited => l10n.speechRateLimited,

@@ -33,7 +33,10 @@ import '../../speech/speech_audio.dart';
 import '../../speech/speech_out.dart';
 import '../../speech/speech_settings.dart';
 import '../../speech/voice_cloud.dart';
+// Pocket does not use DeepSeek account credentials for speech.
+/*
 import '../../state/account_state.dart';
+*/
 import '../../state/app_notes.dart';
 import '../../state/hosts_state.dart' show activeHostProvider;
 import '../../state/notify_state.dart';
@@ -154,7 +157,9 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
     _call.caption,
     _call.error,
     _call.turns.isEmpty,
+    /*
     _call.ended == CallEnd.noRecognizer && ref.read(accountProvider).signedIn,
+    */
     switch (widget.conversation) {
       final ChatCallConversation chat => chat.sessionId,
       final CompanionCallConversation room => room.sessionId,
@@ -470,6 +475,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
         switch (_call.ended) {
           CallEnd.permission => l10n.speechCallEndPermission,
           CallEnd.microphone => l10n.speechCallEndMicrophone,
+          /*
           CallEnd.noRecognizer =>
             wordsForIos
                 ? (ref.read(accountProvider).signedIn
@@ -478,6 +484,8 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
                 : (ref.read(accountProvider).signedIn
                       ? l10n.speechCallEndNoRecognizerSignedIn
                       : l10n.speechCallEndNoRecognizer),
+          */
+          CallEnd.noRecognizer => l10n.webCrossNoRecognizer,
           CallEnd.background => l10n.speechCallEndBackground,
           CallEnd.failed => l10n.speechCallEndFailed,
           CallEnd.hungUp || null => l10n.speechCallEnded,
