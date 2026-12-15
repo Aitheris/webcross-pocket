@@ -31,6 +31,22 @@ class _FakeBalanceController extends BalanceController {
 }
 
 void main() {
+  testWidgets('Pocket keeps session usage without a local wallet for a desktop model', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        const Scaffold(
+          body: UsageSheet(sessionId: 's', model: ModelSelection(provider: 'custom', model: 'test-model')),
+        ),
+        overrides: [
+          sessionUsageProvider.overrideWith2((id) => FakeUsage(id, SessionUsage.empty)),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SessionUsageSections), findsOneWidget);
+    expect(find.byType(BalanceCard), findsNothing);
+  });
+
   testWidgets('OAuth usage replaces DeepSeek balance and labels reported windows', (tester) async {
     await tester.pumpWidget(
       testApp(
@@ -85,7 +101,10 @@ void main() {
     expect(quotaReads, 0);
   });
 
+  /*
   testWidgets('same-named API key route uses DeepSeek balance, not OAuth quota', (tester) async {
+  */
+  testWidgets('Pocket hides the wallet and subscription quota for an API key route', (tester) async {
     var requests = 0;
     await tester.pumpWidget(
       testApp(
@@ -106,7 +125,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    /*
     expect(find.byType(BalanceCard), findsOneWidget);
+    */
+    expect(find.byType(BalanceCard), findsNothing);
     expect(find.text('Codex · 订阅额度'), findsNothing);
     expect(requests, 0);
   });

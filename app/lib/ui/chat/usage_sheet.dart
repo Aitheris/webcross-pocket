@@ -14,7 +14,9 @@ import '../../state/providers_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../theme/theme.dart';
+/*
 import 'balance_widgets.dart';
+*/
 
 /// `999` / `1K` / `43K` / `500K` / `1.05M` / `100M`: K is a thousand and M a
 /// million in every UI language (no 万/亿), the same units model context
@@ -112,11 +114,18 @@ class UsageSheet extends ConsumerWidget {
           children: [
             SheetTitleBar(l10n.activityUsage),
             SessionUsageSections(usage: usage, pricing: pricing, speed: speed, sheet: true, margin: _margin),
+            // Pocket shows session usage without a local DeepSeek wallet.
+            /*
             const SizedBox(height: 16),
             if (subscription == null)
               BalanceCard(title: l10n.activityUsageBalance, margin: _margin)
             else if (subscription != Subscription.chatgptOfficial)
               _SubscriptionQuota(subscription: subscription, margin: _margin),
+            */
+            if (subscription != null && subscription != Subscription.chatgptOfficial) ...[
+              const SizedBox(height: 16),
+              _SubscriptionQuota(subscription: subscription, margin: _margin),
+            ],
           ],
         ),
       ),
@@ -135,7 +144,11 @@ class _SubscriptionQuota extends ConsumerWidget {
     final profile = ref.watch(subscriptionProfileProvider(subscription));
     final currentProfile = profile.isLoading || profile.hasError ? null : profile.value;
     if (currentProfile != null && !isSubscriptionRoute(currentProfile)) {
+      // A desktop API key does not identify a Pocket wallet.
+      /*
       return BalanceCard(title: l10n.activityUsageBalance, margin: margin);
+      */
+      return const SizedBox.shrink();
     }
     Widget message(String text) => SheetGroup(
       margin: margin,

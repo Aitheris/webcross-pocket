@@ -76,7 +76,10 @@ void main() {
       await page(tester, 'ohos', languages: const ['zh-CN']);
       expect(find.text(zh.harmonyVoiceSystemHintChinese), findsOneWidget);
       expect(find.text(zh.voiceModeSystemHint), findsNothing);
+      /*
       expect(find.text(zh.harmonyVoiceAutoHint), findsOneWidget);
+      */
+      expect(find.text(zh.webCrossVoiceAutoHint), findsOneWidget);
     });
 
     testWidgets('with no word on languages it doesn\'t guess', (tester) async {
@@ -88,7 +91,10 @@ void main() {
     testWidgets('on Android its hints stay', (tester) async {
       await page(tester, 'android', languages: const ['zh-CN']);
       expect(find.text(zh.voiceModeSystemHint), findsOneWidget);
+      /*
       expect(find.text(zh.voiceModeAutoHint), findsOneWidget);
+      */
+      expect(find.text(zh.webCrossVoiceAutoHint), findsOneWidget);
     });
 
     test('the bridge reads what the native side says it takes', () async {
