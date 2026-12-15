@@ -11132,6 +11132,8 @@
   "webCrossRetryDirect": "Try direct connection",
   "webCrossRelayHint": "Relay supports chats, read-only file transfers, and managing browsers and tabs. Live previews and interacting with webpages require a direct connection.",
   "webCrossRelayDisabled": "Server relay is not enabled for this account. Try a direct connection.",
+  "webCrossUsageTitle": "Share usage statistics",
+  "webCrossUsageDisclosure": "When enabled, WebCross sends app and OS versions, a random statistics ID, and daily feature counts to improve pairing, connections, and browser controls. No account details, chats or URLs are sent. Turn this off at any time.",
   "webCrossTasks": "Tasks",
   "webCrossBrowser": "Browser control",
   "webCrossPaletteOrange": "Orange",
