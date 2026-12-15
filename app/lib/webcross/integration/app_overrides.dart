@@ -1,3 +1,4 @@
+import 'package:dsh_client/dsh_client.dart' show LocalizedText, MarketIndex;
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,10 @@ import '../../state/connection_state.dart'
 import '../../state/hosts_state.dart' show HostRef, HostKind, activeHostProvider;
 import '../../ui/chat/widgets/attachments.dart' show sessionAttachmentOpenerProvider;
 import '../../state/mention_state.dart' show workflowMentionLookupProvider;
+import '../../state/plugins_state.dart'
+    show MarketCatalog, marketCatalogProvider, officialIndexUrl, officialMarketProvider;
 import '../../state/ui_mode_state.dart';
+import '../../state/market_stats.dart';
 import '../../state/workshop_dependencies.dart' show workshopOriginProvider;
 import '../../ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
 import '../config/app_config.dart';
@@ -23,6 +27,8 @@ import '../ui/account/pairing_page.dart';
 import '../ui/tasks/task_file_page.dart';
 import '../state/account_state.dart';
 import '../state/desktop_controller.dart';
+import '../../usage/usage_stats.dart';
+import '../usage/usage_controller.dart';
 import '../session/host_link.dart';
 import '../session/workflow_mentions.dart';
 import '../theme/palette.dart';
@@ -84,6 +90,15 @@ List<Override> webCrossAppOverrides() => [
   guideTargetResolverProvider.overrideWithValue(resolveWebCrossGuideTarget),
   uiModeProvider.overrideWith(_NativeUiModeController.new),
   localRuntimeProvider.overrideWith(UnavailableLocalRuntime.new),
+  usageStatsProvider.overrideWith(PocketUsageController.new),
+  marketEngagementProvider.overrideWith(PocketMarketController.new),
+  marketStatsProvider.overrideWith((ref) async => MarketStatsSnapshot.empty),
+  officialMarketProvider.overrideWith(
+    (ref) async => MarketCatalog(MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain(''))),
+  ),
+  marketCatalogProvider.overrideWith(
+    (ref) async => MarketCatalog(MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain(''))),
+  ),
   workshopOriginProvider.overrideWithValue(null),
   conversationLinkMakerProvider.overrideWithValue(null),
   hostNameProvider(HostRef.local).overrideWithValue(null),

@@ -65663,6 +65663,18 @@ abstract class L10n {
   /// **'当前账号未开启服务器中转，请尝试直连。'**
   String get webCrossRelayDisabled;
 
+  /// No description provided for @webCrossUsageTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享使用统计'**
+  String get webCrossUsageTitle;
+
+  /// No description provided for @webCrossUsageDisclosure.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后按日发送应用与系统版本、随机统计标识及功能使用次数，用于改进配对、连接和浏览器体验。不发送账号、对话内容或网址。可随时关闭。'**
+  String get webCrossUsageDisclosure;
+
   /// No description provided for @webCrossTasks.
   ///
   /// In zh, this message translates to:
