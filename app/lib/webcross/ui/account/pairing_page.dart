@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../state/account_state.dart';
+import '../../usage/usage_controller.dart';
 import '../../account/account_models.dart';
 import '../../../ui/common/brief_notice.dart';
 import '../../../ui/common/empty_view.dart';
@@ -133,6 +134,7 @@ class _WebCrossPairPageState extends ConsumerState<_WebCrossPairPage> {
       await account.chooseComputer(computer);
       if (!mounted) return;
       if (ref.read(webCrossAccountProvider).selected == computer) {
+        ref.read(pocketUsageProvider)?.record(PocketMetric.pairingSuccess);
         Navigator.of(context).pop(true);
       } else {
         _retry('request-failed');
@@ -151,6 +153,7 @@ class _WebCrossPairPageState extends ConsumerState<_WebCrossPairPage> {
   }
 
   void _retry(String error) {
+    if (error != 'invalid-code') ref.read(pocketUsageProvider)?.record(PocketMetric.pairingFailure);
     setState(() {
       _claim = null;
       _error = error;

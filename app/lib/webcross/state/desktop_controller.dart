@@ -15,6 +15,7 @@ import '../desktop/browser_models.dart';
 import '../desktop/desktop_snapshot.dart';
 import '../desktop/desktop_repository.dart';
 import '../protocol/wire.dart';
+import '../usage/usage_controller.dart';
 
 /// Selects a list structure independently of the summaries displayed in its rows.
 class PocketVisibleIds {
@@ -224,6 +225,7 @@ class DesktopController extends Notifier<DesktopState> {
       if (_desktop != desktop || !ref.mounted) return;
       if (state.status != LinkStatus.connecting) return;
       _publish(_applyPending(snapshot), operationsAtRequest, lockAtRequest);
+      ref.read(pocketUsageProvider)?.record(PocketMetric.connectionSuccess, path: state.path);
       if (_dirty.isNotEmpty) unawaited(_refresh());
     } catch (_) {
       _reconnect(desktop, DesktopLinkFailure.synchronization);
@@ -360,6 +362,9 @@ class DesktopController extends Notifier<DesktopState> {
 
   void _reconnect(DesktopRepository desktop, DesktopLinkFailure reason) {
     if (_desktop != desktop || !_foreground || !ref.mounted) return;
+    if (state.status == LinkStatus.connecting && reason != DesktopLinkFailure.userDisconnected) {
+      ref.read(pocketUsageProvider)?.record(PocketMetric.connectionFailure);
+    }
     final needsAccount = reason == DesktopLinkFailure.authentication || reason == DesktopLinkFailure.revoked;
     final retry =
         !needsAccount &&

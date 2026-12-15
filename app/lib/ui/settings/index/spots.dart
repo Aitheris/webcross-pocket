@@ -654,6 +654,7 @@ final _pages = <SettingsPageMeta>[
     parent: SettingsPageId.privacy,
     keywords: (l) => l.searchKwSharedLinks,
     links: const ['shared-links'],
+    row: false,
   ),
   // 主机
   SettingsPageMeta(
@@ -743,6 +744,12 @@ final _pages = <SettingsPageMeta>[
 
 /// Rows by name, for the pages that draw them.
 abstract final class Spots {
+  static final privacyPolicy = SettingSpot(
+    'webcross-privacy-policy',
+    page: SettingsPageId.privacy,
+    title: (l) => l.webCrossPrivacyPolicy,
+  );
+
   static final pocketRepository = SettingSpot(
     'pocket-repository',
     page: SettingsPageId.about,
@@ -1927,6 +1934,7 @@ final _rows = <SettingSpot>[
   Spots.notifyLive,
   Spots.notifyLiveChipStatus,
   Spots.notifySystem,
+  /* The corresponding rows are hidden on Pocket's privacy page.
   Spots.shareConfig,
   Spots.importConfig,
   Spots.appSettingsBackup,
@@ -1934,6 +1942,9 @@ final _rows = <SettingSpot>[
   Spots.recentsPreview,
   Spots.usageStats,
   Spots.chatLogUpload,
+  */
+  Spots.privacyPolicy,
+  Spots.usageStats,
   Spots.autoStart,
   Spots.stopOnTaskRemoval,
   Spots.autoSafe,

@@ -9,6 +9,7 @@ import 'package:dsh_app/webcross/desktop/desktop_repository.dart';
 import 'package:dsh_app/webcross/protocol/wire.dart';
 import 'package:dsh_app/webcross/state/browser/browser_preview_controller.dart';
 import 'package:dsh_app/webcross/state/browser/preview_frames.dart';
+import 'package:dsh_app/webcross/usage/usage_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FrameLink extends DesktopLink {
@@ -53,6 +54,37 @@ class _FrameLink extends DesktopLink {
 }
 
 void main() {
+  testWidgets('首次显示才计预览，刷新不重复计数，重新打开另计一次', (tester) async {
+    final link = _FrameLink();
+    link.accepted.complete({'accepted': true});
+    final events = <PocketMetric>[];
+    final preview = LiveBrowserPreview('fleet', 'page', record: events.add)
+      ..attach(DesktopRepository(link))
+      ..selectMode(PreviewMode.lowFrequency);
+    Future<void> displayFrame() async {
+      await tester.pump();
+      final id = string(object(link.requests.last.last), 'subscriptionId');
+      link.send(id, 0);
+      link.send(id, 1);
+      final frame = preview.frame!;
+      preview.frameDisplayed(frame);
+      preview.frameDisplayed(frame);
+    }
+
+    preview.show(PreviewProfile.detail);
+    expect(events, isEmpty);
+    await displayFrame();
+    preview.refresh();
+    await displayFrame();
+    expect(events, [PocketMetric.browserPreviews]);
+    preview.hide(PreviewProfile.detail);
+    preview.show(PreviewProfile.detail);
+    await displayFrame();
+    expect(events, [PocketMetric.browserPreviews, PocketMetric.browserPreviews]);
+    preview.dispose();
+    await link.packets.close();
+  });
+
   testWidgets('获准后按有效分片续期，显示完成仅确认一次，重复分片不能续期', (tester) async {
     final link = _FrameLink();
     final displayed = <PreviewFrame>[];
