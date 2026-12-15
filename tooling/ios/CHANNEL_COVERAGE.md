@@ -32,6 +32,8 @@ Flutter 的 `MethodChannel` 即使 iOS 未注册同名通道也能编译通过�
 
 Pocket 的局域网接口复用 `dsh/app`。iOS 的 `discoverPocketLan` 接收 `{name, id}`，返回包含 TXT `fields` 和接收接口 `scope` 的记录；`cancelPocketLan` 按查询 ID 结束未完成的 Bonjour 查询。`pocketPrefix` 接收原始 IP 字节并返回匹配网卡的前缀长度。Dart 侧按平台分流，实际发现、取消和配对需在真机验证。
 
+Pocket 打包复用上游通知通道，使用兼容 2.0 通知接口的灵动岛替代实现，能力查询返回不支持。
+
 这个清单只证明通道注册与静态调用关系，不证明真实设备上的麦克风、播放、后台或 WebKit 行为。新增共享 UI 功能若调用原生通道，应核对 iOS 注册、每个方法的返回类型和真机路径。
 
 ## 内核特化与 guest 的验证范围

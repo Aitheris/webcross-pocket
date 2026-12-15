@@ -47159,7 +47159,7 @@ abstract class L10n {
   /// No description provided for @searchKwPlugins.
   ///
   /// In zh, this message translates to:
-  /// **'扩展,市场,安装插件,插件市场'**
+  /// **'扩展,已安装插件'**
   String get searchKwPlugins;
 
   /// No description provided for @searchKwAllFeatures.
@@ -66891,6 +66891,72 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'帮我打开 GitHub Trending，采集今日热门榜单前 10 个项目的名称、简介、编程语言、今日新增星标数和项目链接，整理成表格。'**
   String get webCrossSuggestCollectPrompt;
+
+  /// No description provided for @webCrossTemplates.
+  ///
+  /// In zh, this message translates to:
+  /// **'官方推荐模板'**
+  String get webCrossTemplates;
+
+  /// No description provided for @webCrossTemplateSend.
+  ///
+  /// In zh, this message translates to:
+  /// **'发送给智能体'**
+  String get webCrossTemplateSend;
+
+  /// No description provided for @webCrossTemplateSteps.
+  ///
+  /// In zh, this message translates to:
+  /// **'执行步骤'**
+  String get webCrossTemplateSteps;
+
+  /// No description provided for @webCrossTemplatePrepare.
+  ///
+  /// In zh, this message translates to:
+  /// **'准备条件'**
+  String get webCrossTemplatePrepare;
+
+  /// No description provided for @webCrossTemplateOutput.
+  ///
+  /// In zh, this message translates to:
+  /// **'预期产出'**
+  String get webCrossTemplateOutput;
+
+  /// No description provided for @webCrossTemplateFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要填写'**
+  String get webCrossTemplateFields;
+
+  /// No description provided for @webCrossTemplateError.
+  ///
+  /// In zh, this message translates to:
+  /// **'模板加载失败，请重试。'**
+  String get webCrossTemplateError;
+
+  /// No description provided for @webCrossTemplateSendError.
+  ///
+  /// In zh, this message translates to:
+  /// **'发送失败，请检查工作区和模型设置。'**
+  String get webCrossTemplateSendError;
+
+  /// No description provided for @webCrossTemplatePrevious.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一页'**
+  String get webCrossTemplatePrevious;
+
+  /// No description provided for @webCrossTemplateNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一页'**
+  String get webCrossTemplateNext;
+
+  /// No description provided for @webCrossTemplateEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无推荐模板'**
+  String get webCrossTemplateEmpty;
 
   /// No description provided for @webCrossPrivacyPolicy.
   ///
