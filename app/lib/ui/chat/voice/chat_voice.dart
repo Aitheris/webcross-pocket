@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../speech/voice_cloud.dart';
-import '../../../state/account_state.dart';
 import '../../../state/android_features.dart';
 import '../../../state/connection_state.dart';
 import '../../../state/hosts_state.dart' show HostKind, activeHostProvider;
@@ -39,7 +38,6 @@ VoiceInputController chatVoiceInput(WidgetRef ref, TextEditingController input, 
     harmony: () => ref.read(operatingSystemProvider) == 'ohos',
     cloud: (mode) => ref.read(voiceCloudProvider)(mode),
     cloudLikely: () => ref.read(voiceCloudLikelyProvider)(),
-    signedIn: () => ref.read(accountProvider).signedIn,
     liveWords: (onWords) async {
       final pcm = ref.read(streamingPcmCaptureProvider);
       final asr = ref.read(streamingAsrProvider);

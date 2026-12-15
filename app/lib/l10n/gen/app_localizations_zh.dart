@@ -37455,6 +37455,9 @@ class L10nZh extends L10n {
   String get webCrossBrowserGreeting => '今天想让浏览器帮你做什么？';
 
   @override
+  String get webCrossSystemVoiceHint => '使用手机系统的朗读功能，无需配置 API 密钥。';
+
+  @override
   String get webCrossSuggestResearch => '搜索资料';
 
   @override
@@ -37492,6 +37495,18 @@ class L10nZh extends L10n {
 
   @override
   String get webCrossPrivacyPolicy => '隐私政策';
+
+  @override
+  String get webCrossVoiceAutoHint => '自动选择可用的语音识别服务。';
+
+  @override
+  String get webCrossSpeechKeyHint => '使用 DeepSeek 语音服务，费用由 API 密钥所属账号承担。';
+
+  @override
+  String get webCrossSpeechUnavailable => 'DeepSeek 语音服务不可用，请在语音设置中选择其他服务。';
+
+  @override
+  String get webCrossNoRecognizer => '无法识别通话录音，请在语音设置中选择可用的识别服务。';
 
   @override
   String get webCrossRelay => '服务器中转';

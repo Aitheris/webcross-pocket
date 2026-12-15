@@ -68062,6 +68062,12 @@ abstract class L10n {
   /// **'今天想让浏览器帮你做什么？'**
   String get webCrossBrowserGreeting;
 
+  /// No description provided for @webCrossSystemVoiceHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用手机系统的朗读功能，无需配置 API 密钥。'**
+  String get webCrossSystemVoiceHint;
+
   /// No description provided for @webCrossSuggestResearch.
   ///
   /// In zh, this message translates to:
@@ -68139,6 +68145,30 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'隐私政策'**
   String get webCrossPrivacyPolicy;
+
+  /// No description provided for @webCrossVoiceAutoHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动选择可用的语音识别服务。'**
+  String get webCrossVoiceAutoHint;
+
+  /// No description provided for @webCrossSpeechKeyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用 DeepSeek 语音服务，费用由 API 密钥所属账号承担。'**
+  String get webCrossSpeechKeyHint;
+
+  /// No description provided for @webCrossSpeechUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'DeepSeek 语音服务不可用，请在语音设置中选择其他服务。'**
+  String get webCrossSpeechUnavailable;
+
+  /// No description provided for @webCrossNoRecognizer.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法识别通话录音，请在语音设置中选择可用的识别服务。'**
+  String get webCrossNoRecognizer;
 
   /// No description provided for @webCrossRelay.
   ///
