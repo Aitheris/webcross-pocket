@@ -44,6 +44,7 @@ def _permissions(runner, policy):
     for key in DISABLED:
         info.pop(key, None)
     info.pop("NSSupportsLiveActivities", None)
+    info.pop("NSSupportsLiveActivitiesFrequentUpdates", None)
     info.pop("WebCrossCompanionAccessGroup", None)
     info.pop("DSHCompanionAccessGroup", None)
     for field, name in (("UIBackgroundModes", "backgroundModes"), ("NSBonjourServices", "bonjourServices")):

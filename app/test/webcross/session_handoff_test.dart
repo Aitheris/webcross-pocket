@@ -134,6 +134,8 @@ class _NewBrowserSession extends SessionsController {
     HostConnection conn, {
     required bool Function() isCurrent,
     bool autoApprove = true,
+    String? agentPreset,
+    PresetFallback? onPresetFallback,
   }) async {
     expect(isCurrent(), isTrue);
     creations++;

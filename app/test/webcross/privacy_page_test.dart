@@ -64,7 +64,13 @@ void main() {
     Uri? opened;
     await tester.pumpWidget(
       goldenApp(
-        home: settingsPageForLink('privacy', sessionId: null)!,
+        home: Builder(
+          builder: (context) => Localizations.override(
+            context: context,
+            locale: AppLocale.en,
+            child: settingsPageForLink('privacy', sessionId: null)!,
+          ),
+        ),
         brightness: Brightness.light,
         overrides: [
           ...webCrossAppOverrides(),
