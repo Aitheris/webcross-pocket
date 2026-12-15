@@ -9,13 +9,18 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../desktop/browser_models.dart';
 import '../../desktop/desktop_repository.dart';
 import '../../protocol/wire.dart';
+import '../../usage/usage_controller.dart';
 import '../desktop_controller.dart';
 import 'preview_frames.dart';
 import 'preview_media.dart';
 
 // Keep the user's mode across document changes and reconnects on this tab.
 final _tabPreviewProvider = Provider.autoDispose.family<LiveBrowserPreview, BrowserLocation>((ref, target) {
-  final preview = LiveBrowserPreview(target.fleetId, target.pageId);
+  final preview = LiveBrowserPreview(
+    target.fleetId,
+    target.pageId,
+    record: (metric) => ref.read(pocketUsageProvider)?.record(metric),
+  );
   ref.onDispose(preview.dispose);
   return preview;
 });
@@ -65,7 +70,16 @@ enum _ControlChange { acquiring, releasing }
 class LiveBrowserPreview extends ChangeNotifier {
   static const textInputLimit = 2048;
 
-  LiveBrowserPreview(this.fleetId, this.pageId);
+  LiveBrowserPreview(this.fleetId, this.pageId, {this.record});
+
+  final ValueChanged<PocketMetric>? record;
+  bool _previewCounted = false;
+
+  void _firstFrame() {
+    if (_previewCounted || !visible || _disposed) return;
+    _previewCounted = true;
+    record?.call(PocketMetric.browserPreviews);
+  }
 
   DesktopRepository? _repository;
 
@@ -122,6 +136,7 @@ class LiveBrowserPreview extends ChangeNotifier {
   void hide(PreviewProfile profile) {
     if (_disposed || _profile != profile) return;
     _profile = null;
+    _previewCounted = false;
     final attempt = _media;
     if (attempt != null) _retire(attempt);
     _stopFrames();
@@ -214,6 +229,7 @@ class LiveBrowserPreview extends ChangeNotifier {
   }
 
   void _becameLive() {
+    _firstFrame();
     _live = true;
     _liveUnavailable = false;
     _clearFrame();
@@ -235,6 +251,7 @@ class LiveBrowserPreview extends ChangeNotifier {
       final control = await attempt.repository.acquireControl(attempt.id, pauseId);
       if (_media != attempt || _controlRequest != request || _revokedControl == control) return false;
       _controlId = control;
+      record?.call(PocketMetric.browserControls);
       _sequence = 0;
       return true;
     } catch (_) {
@@ -318,7 +335,9 @@ class LiveBrowserPreview extends ChangeNotifier {
   }
 
   void frameDisplayed(PreviewFrame displayed) {
-    if (frame == displayed) _frames?.displayed(displayed);
+    if (frame != displayed) return;
+    _firstFrame();
+    _frames?.displayed(displayed);
   }
 
   void refresh() {

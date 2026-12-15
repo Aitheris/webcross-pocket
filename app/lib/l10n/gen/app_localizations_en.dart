@@ -38530,6 +38530,13 @@ class L10nEn extends L10n {
   String get webCrossRelayDisabled => 'Server relay is not enabled for this account. Try a direct connection.';
 
   @override
+  String get webCrossUsageTitle => 'Share usage statistics';
+
+  @override
+  String get webCrossUsageDisclosure =>
+      'When enabled, WebCross sends app and OS versions, a random statistics ID, and daily feature counts to improve pairing, connections, and browser controls. No account details, chats or URLs are sent. Turn this off at any time.';
+
+  @override
   String get webCrossTasks => 'Tasks';
 
   @override
