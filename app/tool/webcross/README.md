@@ -1,4 +1,4 @@
-# WebCross Pocket 构建
+# WebCross Pocket 开发与验证
 
 ## iOS 真机调试
 
@@ -32,3 +32,18 @@
 - 安卓并行测试包运行 `python3 app/tool/webcross/build/with-app-id.py -- bash tooling/build-apk.sh --side --no-companion --no-star -- --dart-define-from-file=tool/webcross/config/config_prod.json`。
 - 鸿蒙发布包运行 `python3 app/tool/webcross/build/with-app-id.py -- bash tooling/ohos/build-hap.sh --release --distribution store`。
 - 只准备临时工程运行 `python3 app/tool/webcross/build/with-app-id.py`。
+
+## 权限、分享与统计验证
+
+在 `config/ios_permissions.json` 维护启用的权限、中英文用途、后台模式及局域网服务。仅添加权限声明无法开启已停用的本机能力。主应用隐私清单由 `config/PrivacyInfo.xcprivacy` 注入。准备流程不会复制手机操控库或本机引擎。
+
+Pocket 注册 `webcross://`，导出 `.webcross` 文件。应用和离线对话网页仍能读取旧的分享文件，不注册旧应用协议。准备脚本会在临时工程更新 `site/share/viewer.js`，再运行原有生成器同步网页和脚本摘要。论坛回调同步为 `webcross://forum/auth`，启用论坛授权时需在对应论坛的回调白名单放行该地址。此回调与 WebCross 账号登录无关。
+
+配置变更后重新准备临时工程，在仓库根目录执行以下检查。
+
+```sh
+python3 -m unittest app/tool/webcross/tests/test_*.py
+python3 app/tool/webcross/build/with-app-id.py -- bash -ec 'cd app && flutter test tool/webcross/tests/packaged_links_test.dart'
+```
+
+使用统计默认关闭。开启后使用独立随机标识，约每 90 天轮换。前台恢复时通过 `WEBCROSS_ACCOUNT_URL` 对应的 `/api/v1/reports/pocket-usage` 提交最近 7 个已结束的协调世界日汇总。关闭时删除本地队列和标识。已提交记录由服务端按 30 天窗口清理。真机分别验证授权前、授权后及撤回后的请求，确认未发送上游统计和安装报告。
