@@ -87,7 +87,10 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
     bool Function()? harmony,
     this._cloud,
     this._cloudLikely,
+    // Pocket has no DeepSeek account session.
+    /*
     this._signedIn,
+    */
     this._liveWords,
     this._offlineDictation = _noModel,
     this.onRecognized,
@@ -155,8 +158,10 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
   /// the microphone shows even without a phone or engine recognizer.
   final bool Function()? _cloudLikely;
 
+  /*
   /// Signed in to a DeepSeek account (for saying why DeepSeek cannot listen).
   final bool Function()? _signedIn;
+  */
 
   /// Resolves the local model without taking the microphone. Offline dictation
   /// keeps its final result. Other modes use these words only as a preview.
@@ -394,11 +399,18 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
       _finish();
       _say(
         VoiceMessage(
+          /*
           !_caps.recorder
               ? appL10n.chatVoiceMicrophoneFailed
               : _runMode == VoiceMode.deepseek
               ? (_signedIn?.call() ?? false ? appL10n.speechAccountUnusable : appL10n.speechNoCredential)
               : appL10n.speechCloudNotSetUp,
+          */
+          switch (_runMode) {
+            _ when !_caps.recorder => appL10n.chatVoiceMicrophoneFailed,
+            VoiceMode.deepseek => appL10n.webCrossSpeechUnavailable,
+            _ => appL10n.speechCloudNotSetUp,
+          },
           change: true,
         ),
       );

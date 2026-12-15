@@ -25,7 +25,6 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'balance_widgets.dart';
 import 'token_price_editor.dart';
-
 export '../../state/format_units.dart' show formatPercent;
 
 /// `999` / `1K` / `43K` / `500K` / `1.05M` / `100M`: K is a thousand and M a

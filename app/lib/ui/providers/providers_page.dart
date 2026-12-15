@@ -150,14 +150,7 @@ String? _summary(
 }) {
   if (conn == null || snapshot == null) return null;
   final remote = !conn.isThisDevice;
-  final bool deepSeek;
-  if (remote) {
-    deepSeek = catalogHasDeepSeek(ref.watch(modelCatalogProvider).value);
-  } else {
-    final account = ref.watch(accountProvider);
-    deepSeek = account.signedIn || ref.watch(settingsProvider.select((s) => s.hasApiKey));
-  }
-  final total = 1 + (hasOfficial ? 1 : 0) + channels.length + custom.length;
+  final total = (hasOfficial ? 1 : 0) + channels.length + custom.length;
   final ready = [
     officialReady,
     for (final s in channels) s.signedIn,

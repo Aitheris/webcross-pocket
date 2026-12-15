@@ -39,7 +39,10 @@ import '../speech/voice_call_page.dart';
 import '../../state/agents_state.dart' show subagentParentProvider;
 import '../../state/android_features.dart' show operatingSystemProvider;
 import '../../state/attachments.dart';
+// Pocket does not use a local DeepSeek wallet.
+/*
 import '../../state/balance_state.dart';
+*/
 import '../../state/chat_error_text.dart';
 import '../../state/chat_state.dart';
 import '../../state/commands_state.dart';
@@ -119,7 +122,9 @@ import '../theme/theme.dart';
 import '../wallpaper/wallpaper_backdrop.dart';
 import '../workspace/workspace_switcher.dart' show showWorkspaceSheet;
 import '../workspace/workspaces_page.dart';
+/*
 import 'balance_widgets.dart';
+*/
 import 'chat_chrome.dart';
 import 'chat_header.dart';
 import 'chat_list.dart';
@@ -2273,6 +2278,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
             sessionsProvider.select((async) => async.value?.where((s) => s.sessionId == sessionId).firstOrNull?.title),
           );
     final pendingModel = ref.watch(pendingModelProvider);
+    /* Pocket has no local wallet.
     final wallet = connected
         ? chatBalanceSource(
             (sessionId == null ? pendingModel : chat?.model)?.provider ??
@@ -2280,6 +2286,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
             onDevice: connAsync.asData?.value?.isThisDevice == true,
           )
         : null;
+    */
     final newFolder = sessionId == null
         ? ref.watch(drawerViewProvider).byId(ref.watch(pendingSessionFolderProvider))
         : null;
@@ -2310,7 +2317,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       ref.listen(chatProvider(sessionId).select((s) => s.controlReady && !s.resyncing), (_, ready) {
         if (!ready) _readAfter = null;
       });
-      // A finished turn spent money: re-read the balance (throttled).
       ref.listen(chatProvider(sessionId).select((s) => s.running), (previous, running) {
         if (running) {
           _spoken = null;
@@ -2326,7 +2332,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
           // long enough to have looked away from, else barely; a stop was the person's own, felt
           // and heard at the stop key (composer.dart).
           if (ModalRoute.isCurrentOf(context) ?? true) feelTurnEnd(end, last?.duration);
+          /* Pocket has no local wallet.
           if (wallet != null) ref.read(wallet.notifier).refresh();
+          */
         }
       });
       // Something waits on the person in the conversation they are looking at (a call's too):
@@ -2803,6 +2811,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                             ),
                     ),
                   ),
+                  /* Pocket has no local balance banner.
                   PetPerch(
                     kind: PerchKind.banner,
                     child: SmoothSize(
@@ -2812,6 +2821,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                       child: wallet == null ? const SizedBox(width: double.infinity) : _BalanceBannerSlot(wallet),
                     ),
                   ),
+                  */
                   // Safe mode / trial banner; draws nothing otherwise.
                   const PetPerch(
                     kind: PerchKind.banner,
@@ -3266,6 +3276,8 @@ class _ChatComposerHost implements NativeAttachmentComposerHost, NativeBackendCo
   BuildContext? get context => _state.mounted ? _state.context : null;
 }
 
+// Pocket does not subscribe to wallet alerts.
+/*
 /// 低余额横幅的位置:没有要说的时候是零高。
 class _BalanceBannerSlot extends ConsumerStatefulWidget {
   _BalanceBannerSlot(this.source) : super(key: ValueKey(source));
@@ -3295,6 +3307,7 @@ class _BalanceBannerSlotState extends ConsumerState<_BalanceBannerSlot> {
     );
   }
 }
+*/
 
 /// Strips outer padding and keyboard viewInsets for [PluginOverlayLayer] inside
 /// its own build scope so [ChatScreen.build] does not subscribe to [MediaQuery.of].

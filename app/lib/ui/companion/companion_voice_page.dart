@@ -19,7 +19,10 @@ import '../../companion/companion_voice_source.dart';
 import '../../l10n/l10n.dart';
 import '../../speech/deepseek_speech.dart';
 import '../../speech/speech_settings.dart';
+// Pocket does not use DeepSeek account credentials for speech.
+/*
 import '../../state/account_state.dart';
+*/
 import '../../state/android_features.dart' show operatingSystemProvider;
 import '../providers/provider_widgets.dart';
 import '../settings/settings_widgets.dart';
@@ -312,11 +315,17 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
       'request failed' || 'audio link request failed' => l10n.speechNetwork,
       'HTTP 429' || 'HTTP 429 for the audio link' => '$reason · ${l10n.companionVoiceLimitHint}',
       'not-set-up' => l10n.companionVoiceNotSetUp,
+      /*
       'no-deepseek' => ref.read(accountProvider).signedIn ? l10n.speechAccountUnusable : l10n.speechNoCredential,
+      */
+      'no-deepseek' => l10n.webCrossSpeechUnavailable,
       _ when reason.startsWith('deepseek ') => switch (reason.split(' ')[1]) {
+        /*
         'noCredential' => l10n.speechNoCredential,
         'accountUnusable' => l10n.speechAccountUnusable,
         'signIn' => l10n.speechSignIn,
+        */
+        'noCredential' || 'accountUnusable' || 'signIn' => l10n.webCrossSpeechUnavailable,
         'unauthorized' => l10n.speechUnauthorized,
         'insufficientBalance' => l10n.speechBalance,
         'rateLimited' => l10n.speechRateLimited,
@@ -426,8 +435,15 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                 onTap: () => unawaited(_set(s.copyWith(follow: true))),
               ),
             for (final (source, title, hint) in [
+              (
+                CompanionVoiceSource.system,
+                l10n.companionVoiceSystem,
+                widget.shared ? l10n.webCrossSystemVoiceHint : l10n.companionVoiceSystemHint,
+              ),
+              /*
               if (!room) (CompanionVoiceSource.deepseek, l10n.speechVoiceDeepseek, l10n.speechVoiceDeepseekHint),
-              (CompanionVoiceSource.system, l10n.companionVoiceSystem, l10n.companionVoiceSystemHint),
+              */
+              if (!room) (CompanionVoiceSource.deepseek, l10n.speechVoiceDeepseek, l10n.webCrossSpeechKeyHint),
               if (!ohos) ...[
                 (CompanionVoiceSource.preset, l10n.companionVoicePreset, l10n.companionVoicePresetHint),
                 (CompanionVoiceSource.openai, l10n.companionVoiceOpenai, l10n.companionVoiceOpenaiHint),

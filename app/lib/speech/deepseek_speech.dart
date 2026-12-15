@@ -17,7 +17,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../app_platform.dart';
+/* Pocket uses desktop account access.
 import '../state/account_state.dart';
+*/
 import '../state/connection_state.dart';
 import '../state/settings_state.dart';
 
@@ -477,6 +479,7 @@ final deepSeekSpeechProvider = Provider<DeepSeekSpeechResolver>((ref) {
   };
 });
 
+/*
 /// Why [deepSeekSpeechProvider] has nothing to offer: signed in, the account
 /// cannot pay for speech here; else there is no account and no key.
 final deepSeekSpeechGapProvider = Provider<DeepSeekSpeechFailure Function()>(
@@ -484,6 +487,10 @@ final deepSeekSpeechGapProvider = Provider<DeepSeekSpeechFailure Function()>(
       () => ref.read(accountProvider).signedIn
       ? DeepSeekSpeechFailure.accountUnusable
       : DeepSeekSpeechFailure.noCredential,
+);
+*/
+final deepSeekSpeechGapProvider = Provider<DeepSeekSpeechFailure Function()>(
+  (ref) => () => DeepSeekSpeechFailure.noCredential,
 );
 
 /// Adds a WAV header to DeepSeek's PCM, for players and tools that want a file.
