@@ -30,7 +30,7 @@
   "searchKwWebSearch": "搜索,上网,联网,API Key",
   "searchKwGeneral": "通用,网页版设置",
   "searchKwPluginInventory": "插件清单,已装插件",
-  "searchKwPlugins": "扩展,市场,安装插件,插件市场",
+  "searchKwPlugins": "扩展,已安装插件",
   "searchKwAllFeatures": "功能,目录,所有功能",
   "searchKwAccount": "账号,余额,充值,登录,退出登录,API Key,用量,DeepSeek",
   "searchKwRemote": "远程,SSH,电脑,服务器,DSH Remote,连接电脑",
@@ -131,6 +131,6 @@
   "searchKwUsageStats": "统计,使用统计,匿名,隐私,数据,改进,遥测,分析",
   "searchKwQuickPanel": "左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口",
   "searchNeedsSlimShown": "已在精简模式里收起",
-  "searchKwSlimMode": "精简,简洁,收起,隐藏,功能太多,臃肿,伙伴,小屋,酒馆,桌宠,宠物,鲸屿,社区,论坛",
+  "searchKwSlimMode": "精简,简洁,收起,隐藏,功能太多,臃肿,桌宠,宠物",
   "searchKwAgents": "Agent,Claude,Codex,Antigravity,agy,外部 Agent,登录 Agent,权限模式,跳过权限"
 }

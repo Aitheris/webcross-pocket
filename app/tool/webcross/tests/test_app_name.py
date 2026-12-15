@@ -116,7 +116,6 @@ class AppNameTest(unittest.TestCase):
             '"DSH Go is working" = "DSH Go 正在运行";\n"Ask DSH Go" = "问 DSH Go";\n"Ask DSH Go ${text}" = "问 DSH Go ${text}";\n',
         )
         self.write("app/ios/CompanionWidget/CompanionWidget.swift", 'Text("DSH Go")\n')
-        self.write("app/ios/CompanionWidget/LiveActivityWidget.swift", 'let s = state.staleLabel : "DSH Go"\n')
 
         _inject_ios_names(self.stage / "app/ios")
 
