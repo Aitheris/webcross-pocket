@@ -36899,6 +36899,9 @@ class L10nJa extends L10n {
   String get webCrossBrowserGreeting => 'What would you like your browser to do today?';
 
   @override
+  String get webCrossSystemVoiceHint => 'Use your phone’s text-to-speech service. No API key required.';
+
+  @override
   String get webCrossSuggestResearch => 'Research';
 
   @override
@@ -36940,6 +36943,19 @@ class L10nJa extends L10n {
 
   @override
   String get webCrossPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get webCrossVoiceAutoHint => 'Automatically selects an available speech recognition service.';
+
+  @override
+  String get webCrossSpeechKeyHint => 'Uses DeepSeek speech services billed to the API key owner.';
+
+  @override
+  String get webCrossSpeechUnavailable => 'DeepSeek speech is unavailable. Choose another service in Voice settings.';
+
+  @override
+  String get webCrossNoRecognizer =>
+      'Call audio could not be recognized. Choose an available service in Voice settings.';
 
   @override
   String get webCrossRelay => 'Server relay';

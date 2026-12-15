@@ -183,8 +183,13 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
                       key: ValueKey('voice-mode-${mode.name}'),
                       title: voiceModeLabel(l10n, mode),
                       subtitle: switch (mode) {
+                        // Pocket has no DeepSeek sign-in on this device.
+                        /*
                         VoiceMode.auto => harmonyLocal ? l10n.harmonyVoiceAutoHint : l10n.voiceModeAutoHint,
                         VoiceMode.deepseek => l10n.voiceModeDeepseekHint,
+                        */
+                        VoiceMode.auto => l10n.webCrossVoiceAutoHint,
+                        VoiceMode.deepseek => l10n.webCrossSpeechKeyHint,
                         VoiceMode.system =>
                           !ohos
                               ? l10n.voiceModeSystemHint

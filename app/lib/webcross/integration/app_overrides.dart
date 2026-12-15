@@ -4,6 +4,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../../companion/companion_voice_source.dart';
+import '../../speech/speech_settings.dart';
 import '../../links/link_router.dart';
 import '../../links/page_link_registry.dart';
 import '../../performance/performance_state.dart';
@@ -88,6 +90,7 @@ List<Override> webCrossAppOverrides() => [
     ),
   ),
   guideTargetResolverProvider.overrideWithValue(resolveWebCrossGuideTarget),
+  speechVoiceSettingsProvider.overrideWith(_PocketSpeechVoiceController.new),
   uiModeProvider.overrideWith(_NativeUiModeController.new),
   localRuntimeProvider.overrideWith(UnavailableLocalRuntime.new),
   usageStatsProvider.overrideWith(PocketUsageController.new),
@@ -118,6 +121,11 @@ List<Override> webCrossAppOverrides() => [
     return () => listWebCrossWorkflowMentions(ref.read(activeConnectionProvider).value?.client);
   }),
 ];
+
+class _PocketSpeechVoiceController extends SpeechVoiceSettingsController {
+  @override
+  CompanionVoiceSettings get defaults => const CompanionVoiceSettings(source: CompanionVoiceSource.system);
+}
 
 // Pocket 固定原生首页，忽略旧网页偏好。
 class _NativeUiModeController extends UiModeController {
