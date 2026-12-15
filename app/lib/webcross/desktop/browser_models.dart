@@ -74,6 +74,19 @@ class BrowserInstance {
   final bool pagesReady;
 
   bool get hasLivePages => pagesReady;
+
+  Json toTemplateChoice() => {
+    'fleetId': fleetId,
+    'name': name,
+    'state': state,
+    'pages': [
+      if (state == 'online' && hasLivePages)
+        for (final page in pages)
+          if (page.lifecycle == BrowserPageLifecycle.ready &&
+              (page.url.scheme == 'http' || page.url.scheme == 'https'))
+            {'title': page.title, 'host': page.url.host},
+    ],
+  };
 }
 
 enum BrowserPageLifecycle { loading, ready, failed, crashed }

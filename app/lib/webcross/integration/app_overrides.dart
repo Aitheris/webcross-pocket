@@ -23,9 +23,11 @@ import '../../state/plugins_state.dart'
 import '../../state/ui_mode_state.dart';
 import '../../state/market_stats.dart';
 import '../../state/workshop_dependencies.dart' show workshopOriginProvider;
+import '../../ui/features/schedules_page.dart' show scheduleTemplatesProvider;
 import '../../ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
 import '../config/app_config.dart';
 import '../ui/account/pairing_page.dart';
+import '../ui/automation_templates.dart';
 import '../ui/tasks/task_file_page.dart';
 import '../state/account_state.dart';
 import '../state/desktop_controller.dart';
@@ -104,6 +106,7 @@ List<Override> webCrossAppOverrides() => [
   ),
   workshopOriginProvider.overrideWithValue(null),
   conversationLinkMakerProvider.overrideWithValue(null),
+  scheduleTemplatesProvider.overrideWithValue(const AutomationTemplates()),
   hostNameProvider(HostRef.local).overrideWithValue(null),
   webRtcHostLinkFactoryProvider.overrideWithValue(webCrossHostLink),
   sessionAttachmentOpenerProvider.overrideWith((ref) {

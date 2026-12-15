@@ -80,7 +80,7 @@ flowchart TB
 | `app/ios/` | iOS Swift 宿主（SPM）、同进程 NodeMobile、PhoneRunner、WidgetKit | `app/ios/Runner/AppDelegate.swift`、`app/ios/Runner/DshPlugin.swift`、`app/ios/Runner/EngineChannel.swift` |
 | `app/ohos/` | 鸿蒙 ArkTS 宿主工程、C++ N-API 宿主与桌面卡片（Android 不读） | `app/ohos/entry/src/main/ets/entryability/EntryAbility.ets`、`app/ohos/entry/src/main/cpp/` |
 | `packages/dsh_client/` | 纯 Dart DSH Web API 客户端（连接/RPC/mux/事件/各域 API/Transcript） | `packages/dsh_client/lib/dsh_client.dart` |
-| `app/lib/webcross/desktop/` | WebCross 配对连接优先直连，会员可经独立数据通道中转。复用 DSH Remote 的 Noise IK 与已配对身份，按需只读获取附件，禁用实时操控。 | `desktop_link.dart`、`relay_channel.dart` |
+| `app/lib/webcross/desktop/` | WebCross 配对连接优先直连，会员可经独立数据通道中转。复用 DSH Remote 的 Noise IK 与已配对身份，中转支持只读获取附件、启停浏览器和新建或关闭标签页。实时预览与网页内操控使用直连。 | `desktop_link.dart`、`relay_channel.dart` |
 | `packages/dsh_remote/` | 远程传输栈（账号、Relay WS、WebRTC、Noise IK、`RemoteTunnelCarrier`、备份、远程 WebUI） | `packages/dsh_remote/lib/dsh_remote.dart` |
 | `packages/dsh_tavern/` | SillyTavern 兼容纯 Dart 酒馆引擎（角色卡/世界书/宏/正则；AGPL 上游见 `THIRD_PARTY_NOTICES.md`） | `packages/dsh_tavern/lib/dsh_tavern.dart` |
 | `packages/dartssh2/` | vendored SSH 客户端与压缩补丁 | `packages/dartssh2/VENDORED.md` |
