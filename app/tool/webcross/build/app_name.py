@@ -151,6 +151,11 @@ def _inject_flutter_names(app: Path) -> list[Path]:
                 if not isinstance(value, str):
                     continue
                 messages[key] = _replace_brand_text(value)
+            if path.name == f"usage_{locale}.arb":
+                pocket = load_arb(parts / f"webcross_{locale}.arb")
+                for key in ("usageStatsFooter", "usageStatsAndroidFooter", "usageNoticeBody", "usageV4Welcome"):
+                    messages[key] = pocket["webCrossUsageDisclosure"]
+                messages["usageStatsTitle"] = pocket["webCrossUsageTitle"]
             if messages != original:
                 _write_json(path, messages)
                 paths.append(path)
