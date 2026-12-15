@@ -69,6 +69,7 @@ class PocketPrivacyTest(unittest.TestCase):
         self.assertIn('"New chat"', localized)
         self.assertNotIn("UIBackgroundModes", info)
         self.assertNotIn("NSSupportsLiveActivities", info)
+        self.assertNotIn("NSSupportsLiveActivitiesFrequentUpdates", info)
         self.assertNotIn("BGTaskSchedulerPermittedIdentifiers", info)
         self.assertNotIn("WebCrossCompanionAccessGroup", info)
         self.assertNotIn("DSHCompanionAccessGroup", info)

@@ -101,7 +101,6 @@ def _inject_ios_names(ios: Path) -> list[Path]:
             '"Ask DSH Go ${text}" = "问 DSH Go ${text}"',
         ),
         "CompanionWidget/CompanionWidget.swift": ('Text("DSH Go")',),
-        "CompanionWidget/LiveActivityWidget.swift": ('state.staleLabel : "DSH Go"',),
     }
     for relative, anchors in native_names.items():
         path = ios / relative
