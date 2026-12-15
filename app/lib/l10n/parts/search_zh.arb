@@ -30,7 +30,7 @@
   "searchKwWebSearch": "搜索,上网,联网,API Key",
   "searchKwGeneral": "通用,网页版设置",
   "searchKwPluginInventory": "插件清单,已装插件",
-  "searchKwPlugins": "扩展,市场,安装插件,插件市场",
+  "searchKwPlugins": "扩展,已安装插件",
   "searchKwAllFeatures": "功能,目录,所有功能",
   "searchKwAccount": "账号,余额,充值,登录,退出登录,API Key,用量,DeepSeek",
   "searchKwRemote": "远程,SSH,电脑,服务器,DSH Remote,连接电脑",

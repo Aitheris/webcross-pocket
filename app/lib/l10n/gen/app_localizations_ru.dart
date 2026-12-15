@@ -42262,6 +42262,39 @@ class L10nRu extends L10n {
       'Open GitHub Trending and list today’s top 10 repositories in a table with names, descriptions, programming languages, stars gained today and links.';
 
   @override
+  String get webCrossTemplates => 'Official templates';
+
+  @override
+  String get webCrossTemplateSend => 'Send to agent';
+
+  @override
+  String get webCrossTemplateSteps => 'Steps';
+
+  @override
+  String get webCrossTemplatePrepare => 'Before you start';
+
+  @override
+  String get webCrossTemplateOutput => 'What you’ll get';
+
+  @override
+  String get webCrossTemplateFields => 'You’ll be asked for';
+
+  @override
+  String get webCrossTemplateError => 'Couldn’t load the template. Try again.';
+
+  @override
+  String get webCrossTemplateSendError => 'Couldn’t send. Check your workspace and model settings.';
+
+  @override
+  String get webCrossTemplatePrevious => 'Previous page';
+
+  @override
+  String get webCrossTemplateNext => 'Next page';
+
+  @override
+  String get webCrossTemplateEmpty => 'No templates available';
+
+  @override
   String get webCrossPrivacyPolicy => 'Privacy Policy';
 
   @override

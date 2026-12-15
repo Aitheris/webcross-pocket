@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../secrets/secure_storage.dart';
 import 'account_models.dart';
+import 'automation_templates.dart';
 import '../protocol/pocket_lan.dart';
 import '../protocol/wire.dart';
 
@@ -669,10 +670,27 @@ class WebCrossAccountRepository {
     }
   }
 
-  Future<Json> _request(String method, String path, {Json? data, String? authorization}) async {
-    final request = http.Request(method, origin.replace(path: path))
+  Future<TemplatePage> automationTemplates(int page, String locale) async {
+    final result = await _request('GET', '/api/v1/automation-templates', locale: locale, query: {'page': '$page'});
+    return TemplatePage.fromJson(result);
+  }
+
+  Future<AutomationTemplate> automationTemplate(String id, String locale) async {
+    final result = await _request('GET', '/api/v1/automation-templates/${Uri.encodeComponent(id)}', locale: locale);
+    return AutomationTemplate.fromJson(result);
+  }
+
+  Future<Json> _request(
+    String method,
+    String path, {
+    Json? data,
+    String? authorization,
+    String? locale,
+    Map<String, String>? query,
+  }) async {
+    final request = http.Request(method, origin.replace(path: path, queryParameters: query))
       ..followRedirects = false
-      ..headers['Accept-Language'] = language();
+      ..headers['Accept-Language'] = locale ?? language();
     if (authorization != null) request.headers['Authorization'] = authorization;
     if (data != null) {
       request.headers['Content-Type'] = 'application/json';

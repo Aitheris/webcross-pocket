@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../pets/overlay_channel.dart';
+import '../../pets/pet_prefs.dart' show petPrefsProvider;
 import '../common/expand_reveal.dart';
 import '../common/risk_notice.dart';
 import '../phone/restricted_settings_guide.dart';

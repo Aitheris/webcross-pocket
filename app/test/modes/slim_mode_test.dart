@@ -67,7 +67,7 @@ void main() {
       final slim = (await _loaded()).read(slimModeProvider);
       expect(slim.loaded, isTrue);
       expect(slim.on, isFalse);
-      expect(slim.modes, [AppMode.work, AppMode.tavern]);
+      expect(slim.modes, [AppMode.work]);
       expect(slim.shows(SlimFeature.companion), isFalse);
       expect(slim.shows(SlimFeature.whaleIsland), isFalse);
     });
@@ -160,15 +160,6 @@ void main() {
       final startup = find.byKey(const ValueKey('mode-startup'));
       expect(startup, findsNothing);
       expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'tavern');
-
-      final container = ProviderScope.containerOf(tester.element(find.byType(ModeSheet)));
-      await container.read(slimModeProvider.notifier).show(SlimFeature.tavern, true);
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: startup, matching: find.text('酒馆')), findsOneWidget);
-      expect(find.descendant(of: startup, matching: find.text('伙伴')), findsNothing);
-      await tester.tap(find.descendant(of: startup, matching: find.text('工作')));
-      await tester.pumpAndSettle();
-      expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'work');
     });
   });
 

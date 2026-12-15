@@ -37,6 +37,8 @@ import 'schedule_editor/schedule_editor_page.dart';
 import 'schedule_editor/schedule_pickers.dart' show zoneLabel;
 import '../common/brief_notice.dart';
 
+final scheduleTemplatesProvider = Provider<Widget?>((ref) => null);
+
 enum ScheduleFilter { all, active, ended }
 
 class SchedulesPage extends ConsumerStatefulWidget {
@@ -198,6 +200,7 @@ class _SchedulesPageState extends ConsumerState<SchedulesPage> {
             child: KeyedSubtree(key: ValueKey(_filter), child: body),
           ),
         ),
+        ?ref.watch(scheduleTemplatesProvider),
       ],
     );
   }
