@@ -25664,7 +25664,7 @@ class L10nZh extends L10n {
   String get searchKwPluginInventory => '插件清单,已装插件';
 
   @override
-  String get searchKwPlugins => '扩展,市场,安装插件,插件市场';
+  String get searchKwPlugins => '扩展,已安装插件';
 
   @override
   String get searchKwAllFeatures => '功能,目录,所有功能';
@@ -25951,7 +25951,7 @@ class L10nZh extends L10n {
   String get searchNeedsSlimShown => '已在精简模式里收起';
 
   @override
-  String get searchKwSlimMode => '精简,简洁,收起,隐藏,功能太多,臃肿,伙伴,小屋,酒馆,桌宠,宠物,鲸屿,社区,论坛';
+  String get searchKwSlimMode => '精简,简洁,收起,隐藏,功能太多,臃肿,桌宠,宠物';
 
   @override
   String get searchKwAgents => 'Agent,Claude,Codex,Antigravity,agy,外部 Agent,登录 Agent,权限模式,跳过权限';
@@ -36686,6 +36686,39 @@ class L10nZh extends L10n {
 
   @override
   String get webCrossSuggestCollectPrompt => '帮我打开 GitHub Trending，采集今日热门榜单前 10 个项目的名称、简介、编程语言、今日新增星标数和项目链接，整理成表格。';
+
+  @override
+  String get webCrossTemplates => '官方推荐模板';
+
+  @override
+  String get webCrossTemplateSend => '发送给智能体';
+
+  @override
+  String get webCrossTemplateSteps => '执行步骤';
+
+  @override
+  String get webCrossTemplatePrepare => '准备条件';
+
+  @override
+  String get webCrossTemplateOutput => '预期产出';
+
+  @override
+  String get webCrossTemplateFields => '需要填写';
+
+  @override
+  String get webCrossTemplateError => '模板加载失败，请重试。';
+
+  @override
+  String get webCrossTemplateSendError => '发送失败，请检查工作区和模型设置。';
+
+  @override
+  String get webCrossTemplatePrevious => '上一页';
+
+  @override
+  String get webCrossTemplateNext => '下一页';
+
+  @override
+  String get webCrossTemplateEmpty => '暂无推荐模板';
 
   @override
   String get webCrossPrivacyPolicy => '隐私政策';
