@@ -23,6 +23,43 @@ class DesktopRepository {
     await link.call('attention.respond', {'pageId': pageId, 'pauseId': pauseId});
   }
 
+  Future<String> openVideo(String fleetId, String pageId, String id, String profile, String offer) async {
+    final result = await link.call('preview.live.open', {
+      'fleetId': fleetId,
+      'pageId': pageId,
+      'subscriptionId': id,
+      'profile': profile,
+      'offer': offer,
+    });
+    return string(result, 'answer');
+  }
+
+  Future<String> acquireControl(String id, String? pauseId) async {
+    final result = await link.call('preview.live.acquire', {'subscriptionId': id, 'pauseId': ?pauseId});
+    return string(result, 'controlId');
+  }
+
+  Future<void> releaseControl(String id) async {
+    await link.call('preview.live.release', {'subscriptionId': id});
+  }
+
+  Future<bool> openFrames(String fleetId, String pageId, String id) async {
+    final result = await link.call('preview.frames.open', {'fleetId': fleetId, 'pageId': pageId, 'subscriptionId': id});
+    return field<bool>(result, 'accepted');
+  }
+
+  Future<void> closeVideo(String id) => _closePreview('preview.live.close', id);
+
+  Future<void> closeFrames(String id) => _closePreview('preview.frames.close', id);
+
+  Future<void> _closePreview(String method, String id) async {
+    try {
+      await link.call(method, {'subscriptionId': id});
+    } on Exception {
+      // The command channel also owns the subscription and closes it on disconnect.
+    }
+  }
+
   Future<PreviewFrame?> preview(String fleetId, String pageId) async {
     final result = await link.callBinary('preview.snapshot', {'fleetId': fleetId, 'pageId': pageId});
     if (result.value['state'] == 'unavailable') return null;
@@ -122,9 +159,14 @@ class DesktopRepository {
     return BrowserTabCloseOutcome.values.byName(string(result, 'status'));
   }
 
-  Future<BrowserTimeline> browserTimeline(String fleetId, String pageId, {String? cursor}) async {
+  Future<BrowserTimeline> browserTimeline(String fleetId, String pageId, {String? cursor, String? afterCursor}) async {
     return BrowserTimeline.fromJson(
-      await link.call('browser.timeline', {'fleetId': fleetId, 'pageId': pageId, 'cursor': ?cursor}),
+      await link.call('browser.timeline', {
+        'fleetId': fleetId,
+        'pageId': pageId,
+        'cursor': ?cursor,
+        'afterCursor': ?afterCursor,
+      }),
     );
   }
 }
