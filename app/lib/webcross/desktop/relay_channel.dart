@@ -5,13 +5,14 @@ import 'dart:typed_data';
 import 'package:dsh_remote/dsh_remote.dart'
     show NoiseIkSession, NoiseRole, NoiseSessionError, X25519KeyPair, createNoisePrologue;
 
+import '../config/client_headers.dart';
 import '../protocol/wire.dart';
 
-/// Each socket carries one ordered Noise session for a single approved binding.
+/// Each socket carries one ordered Noise session for one authorized connection.
 class RelayChannel {
   RelayChannel({
     required this.connectionId,
-    required this.bindingId,
+    required this.desktopId,
     required this.desktopKey,
     required this.phoneKey,
     required this.sign,
@@ -19,7 +20,7 @@ class RelayChannel {
   });
 
   final String connectionId;
-  final String bindingId;
+  final String desktopId;
   final String desktopKey;
   final String phoneKey;
   final Future<String> Function(List<String>) sign;
@@ -39,7 +40,7 @@ class RelayChannel {
     try {
       final socket = _socket = await WebSocket.connect(
         uri.toString(),
-        headers: {'Authorization': 'Bearer $ticket'},
+        headers: {...pocketClientHeaders, 'Authorization': 'Bearer $ticket'},
         compression: CompressionOptions.compressionOff,
         customClient: client,
       ).timeout(const Duration(seconds: 15));
@@ -62,14 +63,14 @@ class RelayChannel {
   Future<NoiseIkSession> _handshake(WebSocket socket, StreamIterator<dynamic> incoming) async {
     final local = X25519KeyPair.generate();
     try {
-      final signature = await sign(['pocket-relay-v1', bindingId, connectionId, 'phone', local.publicKeyBase64Url]);
+      final signature = await sign(['pocket-relay-v1', desktopId, connectionId, 'phone', local.publicKeyBase64Url]);
       socket.add(Uint8List.fromList([...local.publicKey, ...decodeKey(signature)]));
       if (!await incoming.moveNext()) throw const FormatException('Missing relay identity');
       final message = incoming.current;
       if (message is! Uint8List || message.length != 96) throw const FormatException('Invalid relay identity');
       final remoteKey = encodeKey(message.sublist(0, 32));
       final proof = encodeKey(message.sublist(32));
-      if (!await verify(desktopKey, proof, ['pocket-relay-v1', bindingId, connectionId, 'desktop', remoteKey])) {
+      if (!await verify(desktopKey, proof, ['pocket-relay-v1', desktopId, connectionId, 'desktop', remoteKey])) {
         throw const NoiseSessionError('PEER_IDENTITY_MISMATCH', 'Unexpected desktop identity');
       }
       final noise = NoiseIkSession(

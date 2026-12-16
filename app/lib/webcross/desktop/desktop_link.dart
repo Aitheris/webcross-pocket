@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dsh_remote/dsh_remote.dart' show NoiseSessionError, RemoteTransportMode, selectedPeerPath;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
+import '../config/client_headers.dart';
 import '../account/account_models.dart';
 import '../protocol/pocket_lan.dart';
 import '../protocol/rpc_frames.dart';
@@ -15,7 +16,7 @@ import 'desktop_item_change.dart';
 import 'relay_channel.dart';
 import 'task_models.dart';
 
-enum DesktopRoute { automatic, publicDirect, relay }
+enum DesktopRoute { automatic, relay }
 
 enum DesktopLinkFailure implements Exception {
   signaling,
@@ -80,28 +81,22 @@ class DesktopLink {
     required this.authorize,
     required this.sign,
     required this.verify,
-    this.phoneKey,
-    this.rememberLan,
+    required this.phoneKey,
+    this.takeover,
     this.route = DesktopRoute.automatic,
-    this.excludeFamily,
-    this.lanDeadline,
   });
 
   final Computer computer;
-  final String? phoneKey;
+  final String phoneKey;
   final DesktopRoute route;
   bool get relay => route == DesktopRoute.relay;
   RelayChannel? _relay;
-  final InternetAddressType? excludeFamily;
-  DateTime? lanDeadline;
-  final _search = PocketLanSearch();
+  final String? takeover;
+  late String _desktopKey;
   HttpClient? _opening;
-  InternetAddressType? get localFamily => _lan?.endpoint.address.type;
-  final Future<void> Function(LanEndpoint)? rememberLan;
   Timer? _iceGrace;
   Timer? _signalWatchdog;
   bool _verifiedPeer = false;
-  RemoteTransportMode? _path;
   bool _ready = false;
   final Uri origin;
   final Future<String> Function() authorize;
@@ -118,7 +113,6 @@ class DesktopLink {
   final _incoming = PocketRpcFrames(pocketDownloadFrameBytes);
   final _outgoing = PocketRpcFrames(pocketUploadFrameBytes);
   WebSocket? _socket;
-  PocketLanSignal? _lan;
   RTCPeerConnection? _peer;
   RTCDataChannel? _rpc;
   RTCDataChannel? _previewChannel;
@@ -131,7 +125,6 @@ class DesktopLink {
   Stream<Uint8List> get previewFrames => _previewFrames.stream;
   List<Json> get iceServers => _iceServers;
   bool get isOpen => _ready && !_closed;
-  String? get localAddress => _lan?.localAddress;
 
   Future<void> acknowledgePreview(String id, int sequence) async {
     final channel = _previewChannel;
@@ -145,8 +138,6 @@ class DesktopLink {
     await _connect();
     if (_closed) throw DesktopLinkFailure.signaling;
     _ready = true;
-    final endpoint = _lan?.endpoint;
-    if (endpoint != null && !endpoint.requiresScope) unawaited(rememberLan?.call(endpoint).catchError((Object _) {}));
     if (relay) {
       _events.add(const DesktopPathChanged(RemoteTransportMode.relay));
     } else {
@@ -155,19 +146,7 @@ class DesktopLink {
   }
 
   Future<void> _connect() async {
-    if (route == DesktopRoute.automatic) {
-      _search.exclude = excludeFamily;
-      try {
-        _lan = await _search.start(computer.endpoints, computer.key, verify);
-      } on RemoteError {
-        throw DesktopLinkFailure.verification;
-      }
-    }
-    if (_closed) {
-      _lan?.close();
-      throw DesktopLinkFailure.signaling;
-    }
-    if (_lan == null) await _openPublicSignal();
+    await _openPublicSignal();
     await _listenForSignal();
   }
 
@@ -183,7 +162,7 @@ class DesktopLink {
       if (_closed) throw DesktopLinkFailure.signaling;
       final upgrade = WebSocket.connect(
         uri.toString(),
-        headers: {'Authorization': authorization},
+        headers: {...pocketClientHeaders, 'Authorization': authorization},
         customClient: client,
       );
       _socket = await upgrade.timeout(
@@ -222,8 +201,7 @@ class DesktopLink {
 
   Future<void> _listenForSignal() async {
     final socket = _socket;
-    final lan = _lan;
-    final Stream<Object?> messages = lan != null ? lan.messages : socket!.cast<Object?>();
+    final messages = socket!.cast<Object?>();
     _watchSignal();
     var queued = Future<void>.value();
     void fail(Object error) {
@@ -242,7 +220,7 @@ class DesktopLink {
           _watchSignal();
           if (frame['type'] == 'heartbeat.ping') {
             final sequence = field<int>(frame, 'sequence');
-            socket?.add(jsonEncode({'type': 'heartbeat.pong', 'sequence': sequence}));
+            socket.add(jsonEncode({'type': 'heartbeat.pong', 'sequence': sequence}));
             return;
           }
           queued = queued.then((_) => _onSignal(frame)).catchError(fail);
@@ -252,10 +230,6 @@ class DesktopLink {
       },
       onError: fail,
       onDone: () {
-        if (lan != null && !_ready) {
-          _end(DesktopLinkFailure.direct);
-          return;
-        }
         final code = _socket?.closeCode;
         switch (code) {
           case 4004:
@@ -273,29 +247,16 @@ class DesktopLink {
         }
       },
     );
-    var budget = const Duration(seconds: 20);
-    if (lan != null) {
-      final now = DateTime.now();
-      lanDeadline ??= now.add(budget);
-      budget = excludeFamily == null ? const Duration(seconds: 10) : lanDeadline!.difference(now);
-    }
     await _connected.future.timeout(
-      budget,
+      const Duration(seconds: 20),
       onTimeout: () {
-        if (!relay && (lan != null || _connectionId != null)) throw DesktopLinkFailure.direct;
+        if (!relay && _connectionId != null) throw DesktopLinkFailure.direct;
         throw DesktopLinkFailure.signaling;
       },
     );
   }
 
   Future<void> _onSignal(Json frame) async {
-    if (frame['type'] == 'lan.challenge' && _lan != null && _connectionId == null) {
-      final challenge = string(frame, 'challenge');
-      _signal('connect', {
-        'proof': await sign(['pocket-lan-connect-v1', computer.id, computer.key, challenge]),
-      });
-      return;
-    }
     if (_closed) return;
     if (frame['type'] == 'ready') {
       _iceServers = [
@@ -306,24 +267,29 @@ class DesktopLink {
                 'urls': [url],
               },
       ];
-      _connectPublicBinding();
+      _requestConnection();
       return;
     }
 
-    if (frame['bindingId'] != computer.id) return;
+    if (frame['desktopId'] != computer.id) return;
+    if (frame['type'] == 'busy') {
+      _end(DesktopLinkFailure.replaced);
+      return;
+    }
+    if (frame['type'] == 'connect.accepted' || frame['type'] == 'relay') {
+      _desktopKey = string(frame, 'desktopKey');
+    }
     if (frame['type'] == 'relay.disabled' && relay) {
       _end(DesktopLinkFailure.relayDisabled);
       return;
     }
     if (frame['type'] == 'relay' && relay && _connectionId == null) {
-      final key = phoneKey;
-      if (key == null) throw DesktopLinkFailure.verification;
       final id = _connectionId = string(frame, 'connectionId');
       final channel = _relay = RelayChannel(
         connectionId: id,
-        bindingId: computer.id,
-        phoneKey: key,
-        desktopKey: computer.key,
+        desktopId: computer.id,
+        phoneKey: phoneKey,
+        desktopKey: _desktopKey,
         sign: sign,
         verify: verify,
       );
@@ -344,9 +310,7 @@ class DesktopLink {
       peer.onDataChannel = _setChannel;
       peer.onIceConnectionState = _onIceConnectionState;
       peer.onIceCandidate = (candidate) {
-        final raw = candidate.candidate;
-        final address = localAddress;
-        final outbound = address == null || raw == null ? raw : pocketLanCandidate(raw, address);
+        final outbound = candidate.candidate;
         if (outbound != null && outbound.isNotEmpty) {
           _signal('ice', {'candidate': outbound, 'sdpMid': candidate.sdpMid, 'sdpMLineIndex': candidate.sdpMLineIndex});
         }
@@ -354,40 +318,22 @@ class DesktopLink {
       return;
     }
 
-    if (frame['bindingId'] == computer.id && frame['type'] == 'lan.register.challenge') {
-      final key = phoneKey;
-      if (key == null || frame['phoneKey'] != key || frame['desktopKey'] != computer.key) {
-        throw DesktopLinkFailure.verification;
-      }
-      final nonce = string(frame, 'nonce');
-      _socket?.add(
-        jsonEncode({
-          'type': 'lan.register.proof',
-          'nonce': nonce,
-          'proof': await sign(['pocket-lan-register-v1', computer.id, nonce, 'phone', computer.key, key]),
-        }),
-      );
-      return;
-    }
-    if (frame['bindingId'] == computer.id && frame['type'] == 'lan.registered') {
-      _requestConnection();
-      return;
-    }
-    if (frame['bindingId'] == computer.id && frame['type'] == 'lan.register.denied') {
-      throw DesktopLinkFailure.verification;
-    }
     final connectionId = _connectionId;
     final frameId = frame['connectionId'];
     if (frameId != null && frameId != connectionId) return;
     if (frame['type'] == 'offline' || frame['type'] == 'revoked') {
       if (frame['type'] == 'revoked') {
         _end(DesktopLinkFailure.revoked);
-      } else if (!_establishedLan) {
+      } else {
         _end(DesktopLinkFailure.offline);
       }
       return;
     }
     if (connectionId == null || frameId != connectionId) return;
+    if (frame['type'] == 'taken' || frame['type'] == 'disconnected') {
+      _end(frame['type'] == 'taken' ? DesktopLinkFailure.replaced : DesktopLinkFailure.userDisconnected);
+      return;
+    }
     if (frame['type'] == 'close') {
       _end(!relay && !_ready ? DesktopLinkFailure.direct : DesktopLinkFailure.offline);
       return;
@@ -399,7 +345,7 @@ class DesktopLink {
     switch (frame['type']) {
       case 'offer':
         final sdp = string(frame, 'sdp');
-        if (!await verify(computer.key, string(frame, 'proof'), [
+        if (!await verify(_desktopKey, string(frame, 'proof'), [
           'pocket-sdp-v1',
           computer.id,
           connectionId,
@@ -417,9 +363,7 @@ class DesktopLink {
         _earlyCandidates.clear();
         final answer = await peer.createAnswer();
         await peer.setLocalDescription(answer);
-        final answerSdp = (await peer.getLocalDescription())!.sdp!;
-        final address = localAddress;
-        final local = address == null ? answerSdp : pocketLanDescription(answerSdp, address);
+        final local = (await peer.getLocalDescription())!.sdp!;
         _signal('answer', {
           'sdp': local,
           'proof': await sign(['pocket-sdp-v1', computer.id, connectionId, 'answer', local]),
@@ -439,7 +383,14 @@ class DesktopLink {
   }
 
   void _requestConnection() {
-    _socket!.add(jsonEncode({'type': relay ? 'relay' : 'connect', 'bindingId': computer.id}));
+    _socket!.add(
+      jsonEncode({
+        'type': relay ? 'relay' : 'connect',
+        'desktopId': computer.id,
+        'phoneKey': phoneKey,
+        if (takeover != null) 'takeover': takeover,
+      }),
+    );
   }
 
   Future<void> _runRelay(RelayChannel channel, String ticket) async {
@@ -462,26 +413,6 @@ class DesktopLink {
     }
   }
 
-  void _connectPublicBinding() {
-    final desktopId = computer.desktopId;
-    final desktopProof = computer.desktopProof;
-    final key = phoneKey;
-    if (desktopId != null && desktopProof != null && key != null) {
-      _socket?.add(
-        jsonEncode({
-          'type': 'lan.register',
-          'bindingId': computer.id,
-          'desktopId': desktopId,
-          'desktopKey': computer.key,
-          'phoneKey': key,
-          'desktopProof': desktopProof,
-        }),
-      );
-    } else {
-      _requestConnection();
-    }
-  }
-
   void _watchSignal() {
     if (_closed) return;
     _signalWatchdog?.cancel();
@@ -489,22 +420,7 @@ class DesktopLink {
     _signalWatchdog = Timer(const Duration(seconds: 45), _signalUnavailable);
   }
 
-  bool get _establishedLan =>
-      _ready &&
-      _verifiedPeer &&
-      _path == RemoteTransportMode.lan &&
-      _rpc?.state == RTCDataChannelState.RTCDataChannelOpen &&
-      _peer?.connectionState == RTCPeerConnectionState.RTCPeerConnectionStateConnected;
-
-  void _signalUnavailable() {
-    if (_closed) return;
-    if (!_establishedLan) {
-      _end(_lan != null && !_ready ? DesktopLinkFailure.direct : DesktopLinkFailure.signaling);
-      return;
-    }
-    _signalWatchdog?.cancel();
-    _lan?.close();
-  }
+  void _signalUnavailable() => _end(DesktopLinkFailure.signaling);
 
   Future<void> _readPath() async {
     final peer = _peer;
@@ -517,7 +433,7 @@ class DesktopLink {
         for (final report in reports) {...report.values.cast<String, Object?>(), 'id': report.id, 'type': report.type},
       ];
       path = selectedPeerPath(stats);
-      if (await isPocketLanPath(stats, signal: _lan)) {
+      if (await isPocketLanPath(stats)) {
         path = RemoteTransportMode.lan;
       } else if (path == RemoteTransportMode.lan) {
         path = RemoteTransportMode.p2p;
@@ -526,9 +442,7 @@ class DesktopLink {
       // Diagnostics can fail while the data channel is still usable.
     }
     if (isOpen && revision == _pathRevision) {
-      _path = path;
       _events.add(DesktopPathChanged(path));
-      if (_lan == null && _socket?.readyState != WebSocket.open && !_establishedLan) _signalUnavailable();
     }
   }
 
@@ -678,21 +592,8 @@ class DesktopLink {
 
   void _signal(String type, [Json body = const {}]) {
     final socket = _socket;
-    final lan = _lan;
-    if (_closed || (lan == null && socket?.readyState != WebSocket.open)) return;
-    final connectionId = _connectionId;
-    if (type != 'connect' && connectionId == null) return;
-    final message = <String, Object?>{
-      'type': type,
-      'bindingId': computer.id,
-      if (type != 'connect') 'connectionId': connectionId,
-      ...body,
-    };
-    if (lan != null) {
-      lan.send(message);
-    } else {
-      socket!.add(jsonEncode(message));
-    }
+    if (_closed || socket?.readyState != WebSocket.open || _connectionId == null) return;
+    socket!.add(jsonEncode({'type': type, 'desktopId': computer.id, 'connectionId': _connectionId, ...body}));
   }
 
   void _end(DesktopLinkFailure reason) {
@@ -711,7 +612,6 @@ class DesktopLink {
     } on Exception {
       // Signaling may already be gone.
     }
-    _search.cancel();
     _opening?.close(force: true);
     _closed = true;
     _iceGrace?.cancel();
@@ -722,7 +622,6 @@ class DesktopLink {
     }
     _requests.clear();
     _incoming.reset();
-    _lan?.close();
     Future<void> release(Future<dynamic>? Function() action) async {
       try {
         await action();

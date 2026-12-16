@@ -14,7 +14,6 @@ import '../../../ui/shell/page_frame.dart';
 import '../../../ui/theme/app_icons.dart';
 import '../account/account_error.dart';
 import '../account/account_page.dart';
-import '../account/pairing_page.dart';
 import '../browser/browser_list.dart';
 import '../browser/browser_page.dart';
 import '../common/widgets.dart';
@@ -51,16 +50,16 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   final _browserSearch = TextEditingController();
   // 页面按标签保存滚动位置，分段控件跨页面重建时保留滑块状态。
   final _destinationPillKey = GlobalKey();
-  bool _checkedBindings = false;
+  bool _checkedComputers = false;
 
   @override
   void initState() {
     super.initState();
     ref.listenManual(webCrossAccountProvider.select((state) => state.signedIn), (_, next) {
       if (next) {
-        unawaited(_refreshBindings());
-      } else if (_checkedBindings) {
-        setState(() => _checkedBindings = false);
+        unawaited(_refreshComputers());
+      } else if (_checkedComputers) {
+        setState(() => _checkedComputers = false);
       }
     }, fireImmediately: true);
   }
@@ -71,9 +70,9 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     super.dispose();
   }
 
-  Future<void> _refreshBindings() async {
+  Future<void> _refreshComputers() async {
     await ref.read(webCrossAccountProvider.notifier).refreshComputers();
-    if (mounted) setState(() => _checkedBindings = true);
+    if (mounted) setState(() => _checkedComputers = true);
   }
 
   @override
@@ -156,7 +155,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
             ),
           ),
         ),
-        if (!account.ready || (account.signedIn && computer == null && !_checkedBindings))
+        if (!account.ready || (account.signedIn && computer == null && !_checkedComputers))
           SliverFillRemaining(
             hasScrollBody: false,
             child: Center(
@@ -185,7 +184,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
           )
         else if (computer == null)
           SliverToBoxAdapter(
-            child: ComputerList(account: account, onRefresh: _refreshBindings),
+            child: ComputerList(account: account, onRefresh: _refreshComputers),
           )
         else if (desktop != null)
           if (desktop.status != LinkStatus.online)
@@ -196,7 +195,6 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
                   status: desktop.status,
                   failure: desktop.failure,
                   onConnect: () => ref.read(controller!.notifier).connect(),
-                  onPair: () => openWebCrossPairing(context),
                 ),
               ),
             )

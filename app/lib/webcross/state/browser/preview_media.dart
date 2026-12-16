@@ -6,7 +6,6 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../../desktop/desktop_repository.dart';
-import '../../protocol/pocket_lan.dart';
 import '../../protocol/wire.dart';
 import 'preview_diagnostics.dart';
 import 'preview_video_health.dart';
@@ -168,14 +167,7 @@ class PreviewMedia {
       if (_closed) return;
       final sdp = offer?.sdp;
       if (sdp == null) throw const FormatException('Missing media offer');
-      final address = repository.link.localAddress;
-      final answer = await repository.openVideo(
-        fleetId,
-        pageId,
-        id,
-        profile,
-        address == null ? sdp : pocketLanDescription(sdp, address),
-      );
+      final answer = await repository.openVideo(fleetId, pageId, id, profile, sdp);
       if (_closed) return;
       await peer.setRemoteDescription(RTCSessionDescription(answer, 'answer'));
     } catch (_) {
