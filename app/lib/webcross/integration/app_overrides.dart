@@ -25,6 +25,10 @@ import '../../state/market_stats.dart';
 import '../../state/workshop_dependencies.dart' show workshopOriginProvider;
 import '../../ui/features/schedules_page.dart' show scheduleTemplatesProvider;
 import '../../ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
+import '../../state/android_features.dart' show operatingSystemProvider;
+import '../../state/update_state.dart' show managedUpdatesProvider, updateSourcesProvider;
+import '../../update/update_config.dart' show UpdateSources;
+import '../update/update_client.dart';
 import '../config/app_config.dart';
 import '../ui/automation_templates.dart';
 import '../ui/tasks/task_file_page.dart';
@@ -67,6 +71,10 @@ void registerWebCrossPageLinks() {
 }
 
 List<Override> webCrossAppOverrides() => [
+  managedUpdatesProvider.overrideWith(
+    (ref) => PocketUpdateClient(ref.watch(webCrossAppConfigProvider), ref.watch(operatingSystemProvider)),
+  ),
+  updateSourcesProvider.overrideWithValue(const UpdateSources(useGithubApi: false, mirrors: [])),
   defaultThemePaletteProvider.overrideWithValue(webCrossDefaultPalette),
   distributionPolicyProvider.overrideWith((ref) {
     final distribution = ref.watch(webCrossAppConfigProvider)?.distribution ?? WebCrossDistribution.cn;
