@@ -48371,7 +48371,7 @@ abstract class L10n {
   /// No description provided for @searchKwModels.
   ///
   /// In zh, this message translates to:
-  /// **'模型渠道,渠道,供应商,换模型,OpenRouter,ChatGPT,Claude'**
+  /// **'模型渠道,渠道,供应商,换模型,DeepSeek,智谱,GLM,Kimi,MiniMax'**
   String get searchKwModels;
 
   /// No description provided for @searchKwEngineParams.
@@ -69489,6 +69489,36 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'收起顶部工具栏'**
   String get webCrossHideToolbar;
+
+  /// No description provided for @webCrossProvidersCnHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'支持 DeepSeek、智谱 GLM、Kimi、MiniMax'**
+  String get webCrossProvidersCnHint;
+
+  /// No description provided for @webCrossProviderPresetLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务商'**
+  String get webCrossProviderPresetLabel;
+
+  /// No description provided for @webCrossProviderEndpointLocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用官方国内接口地址'**
+  String get webCrossProviderEndpointLocked;
+
+  /// No description provided for @webCrossVoicePresetHintCn.
+  ///
+  /// In zh, this message translates to:
+  /// **'小米 MiMo、硅基流动、阿里云百炼：填个 Key 就能用'**
+  String get webCrossVoicePresetHintCn;
+
+  /// No description provided for @webCrossVoiceCloudHintCn.
+  ///
+  /// In zh, this message translates to:
+  /// **'兼容的云端语音转写接口，例如硅基流动'**
+  String get webCrossVoiceCloudHintCn;
 
   /// No description provided for @workshopTitle.
   ///

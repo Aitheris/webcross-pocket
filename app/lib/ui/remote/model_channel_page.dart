@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../webcross/state/distribution_policy.dart';
 import '../../state/agent_backend_state.dart';
 import '../../state/agent_channel_switch.dart';
 import '../../state/model_channels_state.dart';
@@ -54,7 +55,10 @@ class ModelChannelPage extends ConsumerStatefulWidget {
 
 class _ModelChannelPageState extends ConsumerState<ModelChannelPage> with FieldPaste<ModelChannelPage> {
   late ModelChannel? _channel = widget.existing;
-  late final _draft = ChannelDraft(widget.existing);
+  late final _draft = ChannelDraft(
+    widget.existing,
+    presets: channelPresetsFor(ref.read(distributionPolicyProvider)),
+  );
   late String _clean;
 
   /// A new channel: who gets it once it is saved.
@@ -272,6 +276,7 @@ class _ModelChannelPageState extends ConsumerState<ModelChannelPage> with FieldP
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final presets = channelPresetsFor(ref.watch(distributionPolicyProvider));
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = DshColors.of(context);
@@ -295,6 +300,7 @@ class _ModelChannelPageState extends ConsumerState<ModelChannelPage> with FieldP
           children: [
             ChannelBasicsSection(
               draft: _draft,
+              presets: presets,
               enabled: enabled,
               isNew: _new,
               keyLost: !_new && !channel!.hasKey,

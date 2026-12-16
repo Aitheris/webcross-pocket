@@ -33,6 +33,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../webcross/state/distribution_policy.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/agent_backend_state.dart';
@@ -68,6 +69,7 @@ const _common = [
   'moonshotai',
   'zai',
   'minimax',
+  'minimax-cn',
   'xai',
 ];
 
@@ -229,11 +231,19 @@ class _AgentProvidersPageState extends ConsumerState<AgentProvidersPage> {
 
   List<Widget> _body(BuildContext context, AgentBackendAuthView view) {
     final l10n = context.l10n;
+    final policy = ref.watch(distributionPolicyProvider);
+    final allowForeign = policy.allowForeignAgentPresets;
+    final providers = allowForeign
+        ? view.providers
+        : [
+            for (final provider in view.providers)
+              if (policy.allowsAgentProviderId(provider.id)) provider,
+          ];
     final scheme = Theme.of(context).colorScheme;
     final idle = _busy == null;
-    final connected = view.providers.where((p) => p.ready).toList();
-    final accounts = view.providers.where((p) => p.signIn != null).toList();
-    final byId = {for (final p in view.providers.where((p) => p.apiKey != null)) p.id: p};
+    final connected = providers.where((p) => p.ready).toList();
+    final accounts = allowForeign ? providers.where((p) => p.signIn != null).toList() : const <AgentAuthProvider>[];
+    final byId = {for (final p in providers.where((p) => p.apiKey != null)) p.id: p};
     final common = [for (final id in _common) ?byId[id]];
     final rest = byId.values.where((p) => !_common.contains(p.id)).toList();
     const gap = SizedBox(height: 24);
