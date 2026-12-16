@@ -40450,7 +40450,40 @@ class L10nEn extends L10n {
   String get webCrossAll => 'All';
 
   @override
+  String get webCrossAttention => 'Needs attention';
+
+  @override
+  String get webCrossRunning => 'In progress';
+
+  @override
+  String get webCrossDone => 'Finished';
+
+  @override
+  String get webCrossNoTasks => 'No tasks';
+
+  @override
+  String get webCrossTaskContents => 'Task contents';
+
+  @override
+  String get webCrossTaskTop => 'Back to top';
+
+  @override
+  String get webCrossTaskBottom => 'Go to bottom';
+
+  @override
+  String get webCrossTaskDetail => 'Task details';
+
+  @override
+  String get webCrossTaskStatusQueued => 'Queued';
+
+  @override
   String get webCrossTaskStatusRunning => 'Running';
+
+  @override
+  String get webCrossTaskStatusPaused => 'Paused';
+
+  @override
+  String get webCrossTaskStatusCancelling => 'Cancelling';
 
   @override
   String get webCrossTaskStatusSucceeded => 'Completed';
@@ -40462,10 +40495,40 @@ class L10nEn extends L10n {
   String get webCrossTaskStatusCancelled => 'Cancelled';
 
   @override
+  String get webCrossTaskStatusInterrupted => 'Interrupted';
+
+  @override
+  String get webCrossTaskStatusSuperseded => 'Superseded';
+
+  @override
+  String get webCrossTaskStatusUnknown => 'Unknown';
+
+  @override
+  String get webCrossTaskSteps => 'Execution history';
+
+  @override
   String get webCrossNoSteps => 'No activity yet';
 
   @override
+  String get webCrossTaskResult => 'Task report';
+
+  @override
+  String get webCrossTaskFiles => 'Files';
+
+  @override
+  String get webCrossFileMissing => 'This file is no longer available';
+
+  @override
+  String get webCrossFileTooLarge => 'This file is too large to preview on your phone';
+
+  @override
+  String get webCrossFileUnavailable => 'Could not preview this file';
+
+  @override
   String get webCrossMore => 'Load more';
+
+  @override
+  String get webCrossOpenPage => 'Open page';
 
   @override
   String get webCrossBrowserTab => 'Page';
@@ -40708,10 +40771,92 @@ class L10nEn extends L10n {
   String get webCrossStatusOpen => 'Open';
 
   @override
+  String get webCrossNoAttention => 'Nothing needs attention';
+
+  @override
   String get webCrossSearchBrowsers => 'Search browsers or tabs';
 
   @override
   String get webCrossNoMatchingBrowsers => 'No matching browsers';
+
+  @override
+  String webCrossTaskActionLabel(String action, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'system_get_capabilities': 'Check WebCross capabilities',
+      'system_register': 'Connect to WebCross',
+      'system_disconnect': 'Disconnect WebCross',
+      'fleet_create': 'Create a browser',
+      'fleet_list': 'List browsers',
+      'fleet_status': 'Check browser status',
+      'fleet_close': 'Close a browser',
+      'page_create': 'Open a web page',
+      'page_get_state': 'Read the page state',
+      'page_navigate': 'Navigate to a URL',
+      'page_reload': 'Reload the page',
+      'page_close': 'Close the page',
+      'page_list': 'List open pages',
+      'page_switch_to': 'Switch page tab',
+      'page_go': 'Navigate history',
+      'page_click': 'Click a page element',
+      'page_screenshot': 'Capture the page',
+      'page_handle_dialog': 'Handle a page dialog',
+      'input_click': 'Click a position',
+      'input_move': 'Move the mouse',
+      'input_type': 'Type text',
+      'input_press': 'Press a key',
+      'input_scroll': 'Scroll the page',
+      'input_select': 'Select an option',
+      'input_drag': 'Drag',
+      'dom_get_ax_tree': 'Analyze the page structure',
+      'dom_get_details': 'Inspect element details',
+      'dom_get_img': 'Export page images',
+      'dom_inspect_select': 'Inspect dropdown options',
+      'file_write': 'Save a file',
+      'file_handle_chooser': 'Choose files to upload',
+      'download_start': 'Download a file',
+      'download_control': 'Control download',
+      'download_list': 'List downloads',
+      'download_remove': 'Remove download record',
+      'network_set_cookies': 'Set site cookies',
+      'network_get_cookies': 'Read site cookies',
+      'network_clear_cache': 'Clear site cache',
+      'runtime_evaluate': 'Run page script',
+      'hitl_request_pause': 'Ask for human confirmation',
+      'hitl_resolve_pause': 'Submit human confirmation',
+      'workflow_execute': 'Run a saved workflow',
+      'bookmark_folder': 'Manage bookmark folders',
+      'bookmark_list': 'List bookmarks',
+      'bookmark_remove': 'Delete a bookmark',
+      'bookmark_rename': 'Rename a bookmark',
+      'bookmark_upsert': 'Save a bookmark',
+      'file_list_presets': 'List authorized file locations',
+      'fleet_set_fpp_policy': 'Set browser fingerprint protection policy',
+      'fleet_set_proxy': 'Set the browser proxy',
+      'history_list': 'View browsing history',
+      'history_remove': 'Delete browsing history entries',
+      'memory_delete': 'Delete memory',
+      'memory_get': 'Read memory',
+      'memory_list': 'List memories',
+      'memory_save': 'Save memory',
+      'network_read_api': 'View API requests',
+      'network_read_body': 'Read the request or response body',
+      'network_set_interception': 'Configure network interception',
+      'page_configure': 'Configure the page',
+      'system_describe_action': 'View action details',
+      'system_describe_event': 'View event details',
+      'system_list_events': 'List events',
+      'workflow_cancel': 'Cancel the workflow',
+      'workflow_get_guide': 'View the workflow guide',
+      'workflow_list': 'List workflows',
+      'workflow_pause': 'Pause the workflow',
+      'workflow_remove': 'Delete a workflow',
+      'workflow_resume': 'Resume the workflow',
+      'workflow_status': 'Check workflow status',
+      'workflow_upsert': 'Save a workflow',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get webCrossReplacePhone => 'Replace phone';
