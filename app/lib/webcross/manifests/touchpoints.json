@@ -161,35 +161,52 @@
       "scope": "l10n",
       "module": "localization",
       "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。",
-      "sources": ["app/lib/l10n/parts/webcross_en.arb"]
+      "sources": [
+        "app/lib/l10n/parts/webcross_en.arb",
+        "app/lib/l10n/parts/features_en.arb"
+      ]
     },
     {
       "path": "app/lib/l10n/app_zh.arb",
       "scope": "l10n",
       "module": "localization",
       "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。",
-      "sources": ["app/lib/l10n/parts/webcross_zh.arb"]
+      "sources": [
+        "app/lib/l10n/parts/webcross_zh.arb",
+        "app/lib/l10n/parts/features_zh.arb"
+      ]
     },
     {
       "path": "app/lib/l10n/gen/app_localizations.dart",
       "scope": "l10n",
       "module": "localization",
       "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。",
-      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb"]
+      "sources": [
+        "app/lib/l10n/parts/webcross_en.arb",
+        "app/lib/l10n/parts/webcross_zh.arb",
+        "app/lib/l10n/parts/features_en.arb",
+        "app/lib/l10n/parts/features_zh.arb"
+      ]
     },
     {
       "path": "app/lib/l10n/gen/app_localizations_en.dart",
       "scope": "l10n",
       "module": "localization",
       "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。",
-      "sources": ["app/lib/l10n/parts/webcross_en.arb"]
+      "sources": [
+        "app/lib/l10n/parts/webcross_en.arb",
+        "app/lib/l10n/parts/features_en.arb"
+      ]
     },
     {
       "path": "app/lib/l10n/gen/app_localizations_zh.dart",
       "scope": "l10n",
       "module": "localization",
       "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。",
-      "sources": ["app/lib/l10n/parts/webcross_zh.arb"]
+      "sources": [
+        "app/lib/l10n/parts/webcross_zh.arb",
+        "app/lib/l10n/parts/features_zh.arb"
+      ]
     },
     {
       "path": "app/lib/main.dart",
@@ -682,15 +699,24 @@
       "path": "app/lib/ui/features/agent_presets_page.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "按主机能力开放预设配置和默认预设设置，只有具备插件安装能力时才开放创建器入口。",
-      "sources": ["app/lib/webcross/session/dsh_carrier.dart", "app/lib/webcross/session/agent_preset_copy.dart"]
+      "reason": "按主机能力开放预设配置和默认预设设置，只有具备插件安装能力时才开放创建器入口。 复用新对话的预设图标，包括内置聊天模式。",
+      "sources": [
+        "app/lib/webcross/session/dsh_carrier.dart",
+        "app/lib/webcross/session/agent_preset_copy.dart",
+        "app/lib/l10n/parts/features_en.arb",
+        "app/lib/l10n/parts/features_zh.arb"
+      ]
     },
     {
       "path": "app/lib/ui/features/feature_format.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "统一使用 Pocket 的工作流审阅预设名称和说明。",
-      "sources": ["app/lib/webcross/session/agent_preset_copy.dart"]
+      "reason": "统一使用 Pocket 的工作流审阅预设名称和说明。 提供内置聊天模式的本地化名称与描述。",
+      "sources": [
+        "app/lib/webcross/session/agent_preset_copy.dart",
+        "app/lib/l10n/parts/features_en.arb",
+        "app/lib/l10n/parts/features_zh.arb"
+      ]
     },
     {
       "path": "packages/dsh_client/lib/src/engine_settings_api.dart",
@@ -716,7 +742,7 @@
       "path": "app/lib/ui/theme/app_icons.dart",
       "scope": "ui",
       "module": "browser",
-      "reason": "公开键盘图标，供全屏网页操控的软键盘按钮使用。",
+      "reason": "公开键盘图标，供全屏网页操控的软键盘按钮使用。 提供内置聊天预设图标。",
       "sources": [
         "app/lib/webcross/ui/browser/browser_fullscreen_controls.dart"
       ]
@@ -934,6 +960,24 @@
       "scope": "state",
       "module": "pets",
       "reason": "停用桌宠入口后跳过原生悬浮窗状态推送，保留状态栏实时活动同步。"
+    },
+    {
+      "path": "app/lib/ui/chat/new_chat_options.dart",
+      "scope": "ui",
+      "module": "agent-presets",
+      "reason": "为内置聊天预设提供图标。",
+      "sources": [
+        "app/lib/ui/features/feature_format.dart"
+      ]
+    },
+    {
+      "path": "packages/dsh_client/lib/src/editors_api.dart",
+      "scope": "client",
+      "module": "agent-presets",
+      "reason": "将聊天模式识别为不可删除的内置预设。",
+      "sources": [
+        "app/lib/ui/features/feature_format.dart"
+      ]
     },
     {
       "path": "README.md",
