@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/features_state.dart';
 import '../../state/preset_editor_state.dart';
+import '../chat/new_chat_options.dart' show presetIcon;
 import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
 import '../plugins/plugin_widgets.dart';
@@ -255,13 +256,7 @@ class AgentPresetsPage extends ConsumerWidget {
                 FadeSlideIn(
                   index: i,
                   child: ListPageRow(
-                    icon: switch (preset.id) {
-                      'standard' => AppIcons.presetStandard,
-                      'ptc' => AppIcons.presetPtc,
-                      'minimal' => AppIcons.presetMinimal,
-                      'cordis' => AppIcons.presetCordis,
-                      _ => AppIcons.configure,
-                    },
+                    icon: presetIcon(preset.id),
                     title: agentPresetName(preset),
                     badge: preset.broken != null
                         ? PluginBadge(l10n.featuresLoadFailed, tone: PluginBadgeTone.danger)

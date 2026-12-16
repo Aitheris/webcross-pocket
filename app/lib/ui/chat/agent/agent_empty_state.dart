@@ -29,7 +29,6 @@ import '../../../state/agent_settings_state.dart';
 import '../../../state/session_search.dart' show folderLabel;
 import '../../../state/settings_state.dart';
 import '../../../state/workspaces_state.dart' show selectedWorkspaceProvider, workspaceTitle;
-import '../../remote/agent_engine_bar.dart' show showAgentEngineSheet;
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../../workspace/workspace_switcher.dart' show showWorkspaceSheet;
@@ -138,6 +137,7 @@ class AgentEmptyState extends ConsumerWidget {
       spacing: isDesktop ? 6 : 2,
       runSpacing: isDesktop ? 4 : 0,
       children: [
+        /* Pocket uses the connected computer’s built-in assistant.
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 190),
           child: SetupItem(
@@ -148,6 +148,7 @@ class AgentEmptyState extends ConsumerWidget {
             onTap: () => showAgentEngineSheet(context),
           ),
         ),
+        */
         if (modes.isNotEmpty)
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 190),

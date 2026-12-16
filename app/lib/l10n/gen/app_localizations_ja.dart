@@ -12817,6 +12817,9 @@ class L10nJa extends L10n {
   String get featuresPresetStandard => '標準モード';
 
   @override
+  String get featuresPresetChat => 'Chat mode';
+
+  @override
   String get featuresPresetPtc => 'PTCモード';
 
   @override
@@ -12827,6 +12830,9 @@ class L10nJa extends L10n {
 
   @override
   String get featuresPresetStandardDescription => 'コード・ファイル・調査など、ほとんどのタスクに適しています';
+
+  @override
+  String get featuresPresetChatDescription => 'Everyday chat and web search, without file or command tools';
 
   @override
   String get featuresPresetPtcDescription => 'ツールを一括呼び出しし、絞り込み・集計・要約を行います';
