@@ -14219,6 +14219,9 @@ class L10nEs extends L10n {
   String get featuresPresetStandard => 'Modo estándar';
 
   @override
+  String get featuresPresetChat => 'Chat mode';
+
+  @override
   String get featuresPresetPtc => 'Modo PTC';
 
   @override
@@ -14229,6 +14232,9 @@ class L10nEs extends L10n {
 
   @override
   String get featuresPresetStandardDescription => 'Código, archivos e investigación para la mayoría de las tareas';
+
+  @override
+  String get featuresPresetChatDescription => 'Everyday chat and web search, without file or command tools';
 
   @override
   String get featuresPresetPtcDescription => 'Llama herramientas en lote y luego filtra, analiza y resume';

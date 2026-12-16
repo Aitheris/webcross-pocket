@@ -29,6 +29,7 @@ class _Host {
   _Host({bool companionDefault = false, bool defaultGone = false})
     : presets = [
         {'id': 'standard', 'isDefault': !companionDefault && !defaultGone},
+        {'id': 'chat'},
         {'id': 'minimal'},
         {'id': 'dsh-go-companion-full', 'name': 'Companion', 'isDefault': companionDefault},
       ];
@@ -107,6 +108,9 @@ void main() {
     await tester.tap(find.text('标准模式'));
     await pumpFrames(tester, 6);
     expect(find.text('这次对话的预设'), findsOneWidget);
+    expect(find.text('聊天模式'), findsOneWidget);
+    expect(find.text('日常问答与联网搜索，不读写文件或运行命令'), findsOneWidget);
+    expect(find.byIcon(AppIcons.presetChat), findsOneWidget);
     expect(find.text('极简模式'), findsOneWidget);
     expect(find.text('Companion'), findsNothing);
   });
