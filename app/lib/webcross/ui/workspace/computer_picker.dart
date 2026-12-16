@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,11 +11,19 @@ import '../../../ui/common/app_sheet.dart';
 import '../../../ui/common/list_page_row.dart';
 import '../../../ui/theme/app_icons.dart';
 import '../account/account_error.dart';
-import '../account/pairing_page.dart';
 import '../common/widgets.dart';
 
 Future<void> showWebCrossComputers(BuildContext context) =>
     showAppSheet<void>(context, isScrollControlled: true, builder: (_) => const _ComputerPicker());
+
+final _refreshVisibleList = Provider.autoDispose<void>((ref) {
+  final timer = Timer.periodic(const Duration(seconds: 10), (_) {
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      unawaited(ref.read(webCrossAccountProvider.notifier).refreshComputers());
+    }
+  });
+  ref.onDispose(timer.cancel);
+});
 
 class _ComputerPicker extends ConsumerWidget {
   const _ComputerPicker();
@@ -24,6 +34,7 @@ class _ComputerPicker extends ConsumerWidget {
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -47,28 +58,15 @@ class ComputerList extends ConsumerWidget {
   final Future<void> Function() onRefresh;
   final bool inSheet;
 
-  Future<void> _remove(BuildContext context, WidgetRef ref, Computer computer) async {
-    final copy = context.l10n;
-    final approved = await confirmWebCross(
-      context,
-      title: copy.webCrossUnbind,
-      message: copy.webCrossUnbindHint,
-      action: copy.webCrossUnbind,
-      destructive: true,
-    );
-    if (context.mounted && approved) await ref.read(webCrossAccountProvider.notifier).removeComputer(computer);
-  }
-
-  Future<void> _pair(BuildContext context) async {
-    final paired = await openWebCrossPairing(context);
-    if (context.mounted && inSheet && paired == true) Navigator.of(context).pop();
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = context.l10n;
+    ref.watch(_refreshVisibleList);
     final controller = ref.read(webCrossAccountProvider.notifier);
     return ListPageCard(
+      margin: inSheet
+          ? const EdgeInsets.symmetric(horizontal: kSheetGutter, vertical: 6)
+          : const EdgeInsets.fromLTRB(16, 0, 16, 0),
       children: [
         if (account.error != null)
           ListPageRow(
@@ -78,30 +76,65 @@ class ComputerList extends ConsumerWidget {
             onTap: account.busy ? null : onRefresh,
           )
         else if (account.computers.isEmpty)
-          ListPageRow(icon: AppIcons.computer, title: copy.webCrossNoComputers),
+          ListPageRow(
+            icon: AppIcons.computer,
+            title: copy.webCrossNoComputers,
+            subtitle: copy.webCrossPairHint,
+            onTap: onRefresh,
+          ),
         for (final computer in account.computers) ...[
           ListPageRow(
             icon: AppIcons.computer,
             title: computer.name,
+            subtitle: account.selected == computer
+                ? switch (ref.watch(desktopControllerProvider(computer).select((value) => value.status))) {
+                    LinkStatus.online => copy.webCrossConnected,
+                    LinkStatus.connecting || LinkStatus.retrying => copy.webCrossConnecting,
+                    LinkStatus.disconnected => copy.webCrossOffline,
+                  }
+                : computer.occupiedBy ?? (computer.online ? copy.webCrossAvailable : copy.webCrossOffline),
             trailing: account.selected == computer ? const Icon(AppIcons.selected) : null,
-            onTap: account.busy
+            onTap: account.busy || !computer.online || account.selected == computer
                 ? null
                 : () async {
-                    await controller.chooseComputer(computer);
+                    await controller.refreshComputers();
+                    if (!context.mounted) return;
+                    if (ref.read(webCrossAccountProvider).error != null) return;
+                    final current = ref
+                        .read(webCrossAccountProvider)
+                        .computers
+                        .where((item) => item == computer)
+                        .firstOrNull;
+                    if (current == null || !current.online) return;
+                    if (current.connectionId != null) {
+                      final accepted = await confirmWebCross(
+                        context,
+                        title: copy.webCrossTakeover,
+                        message: copy.webCrossTakeoverHint(current.occupiedBy!),
+                        action: copy.webCrossTakeover,
+                      );
+                      if (!accepted || !context.mounted) return;
+                    }
+                    await controller.chooseComputer(current, takeover: current.connectionId);
                     if (context.mounted && inSheet && ref.read(webCrossAccountProvider).selected == computer) {
                       Navigator.of(context).pop();
                     }
                   },
           ),
-          if (inSheet && account.selected == computer) _ConnectionChoice(computer),
-          if (account.selected == computer)
+          if (inSheet && account.selected == computer) ...[
+            _ConnectionChoice(computer),
             ListPageRow(
               icon: AppIcons.disconnected,
-              title: copy.webCrossUnbind,
-              onTap: account.busy ? null : () => _remove(context, ref, computer),
+              title: copy.webCrossDisconnectAction,
+              onTap: () async {
+                await controller.disconnected(computer, 'userDisconnected');
+                if (context.mounted) Navigator.of(context).pop();
+              },
             ),
+          ],
         ],
-        ListPageRow(icon: AppIcons.qrCode, title: copy.webCrossPair, onTap: account.busy ? null : () => _pair(context)),
+        if (account.computers.isNotEmpty)
+          ListPageRow(icon: AppIcons.reconnecting, title: copy.webCrossRefresh, onTap: onRefresh),
       ],
     );
   }

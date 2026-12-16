@@ -125,11 +125,13 @@ class DesktopController extends Notifier<DesktopState> {
   DesktopState build() {
     _foreground = ref.read(_foregroundProvider);
     ref.listen(_foregroundProvider, (_, next) => lifecycle(next));
-    ref.listen(webCrossAccountProvider.select((account) => account.signedIn && account.computers.contains(computer)), (
+    ref.listen(webCrossAccountProvider.select((account) => account.signedIn && account.selected == computer), (
       _,
       available,
     ) {
-      if (!available) {
+      if (available) {
+        unawaited(connect());
+      } else {
         state = const DesktopState(status: LinkStatus.disconnected, failure: DesktopLinkFailure.revoked);
         unawaited(_close());
       }
@@ -150,24 +152,22 @@ class DesktopController extends Notifier<DesktopState> {
 
   Future<void> connect() => _connect(DesktopRoute.automatic);
 
-  Future<void> _connect(DesktopRoute route, {InternetAddressType? excludeFamily, DateTime? lanDeadline}) async {
+  Future<void> _connect(DesktopRoute route) async {
     if (!_foreground || !ref.mounted || state.status == LinkStatus.online) return;
     await ref.read(webCrossAccountProvider.notifier).initialize();
     if (!_foreground || !ref.mounted || state.status == LinkStatus.online) return;
     if (_desktop != null && state.status == LinkStatus.connecting) return;
     final account = ref.read(webCrossAccountRepositoryProvider);
-    if (!account.signedIn || !ref.read(webCrossAccountProvider).computers.contains(computer)) return;
+    if (!account.signedIn || ref.read(webCrossAccountProvider).selected != computer) return;
     final link = DesktopLink(
       computer: computer,
       origin: account.signalOrigin,
-      authorize: account.authorizeDesktop,
+      authorize: account.authorization,
       sign: account.sign,
       verify: account.verify,
       phoneKey: account.phonePublicKey,
       route: route,
-      excludeFamily: excludeFamily,
-      lanDeadline: lanDeadline,
-      rememberLan: (endpoint) => account.rememberLan(computer, endpoint),
+      takeover: ref.read(webCrossAccountProvider.notifier).consumeTakeover(computer),
     );
     final desktop = DesktopRepository(link);
     final cleanup = _close();
@@ -382,17 +382,15 @@ class DesktopController extends Notifier<DesktopState> {
       browserOperations: const {},
     );
     unawaited(_close());
-    if (needsAccount) {
+    if (reason == DesktopLinkFailure.replaced || reason == DesktopLinkFailure.userDisconnected) {
+      unawaited(ref.read(webCrossAccountProvider.notifier).disconnected(computer, reason.name));
+    } else if (needsAccount) {
       final account = ref.read(webCrossAccountProvider.notifier);
-      unawaited(reason == DesktopLinkFailure.revoked ? account.revokeComputer(computer) : account.refreshComputers());
+      unawaited(account.refreshComputers());
     } else if (retry) {
       final link = desktop.link;
-      if (reason == DesktopLinkFailure.direct && link.localFamily != null && link.excludeFamily == null) {
-        unawaited(_connect(DesktopRoute.automatic, excludeFamily: link.localFamily, lanDeadline: link.lanDeadline));
-        return;
-      }
       if (reason == DesktopLinkFailure.direct && !link.relay) {
-        unawaited(_connect(link.localAddress == null ? DesktopRoute.relay : DesktopRoute.publicDirect));
+        unawaited(_connect(DesktopRoute.relay));
         return;
       }
       final delay = Duration(seconds: min(30, 1 << min(_failures++, 5)));

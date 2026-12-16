@@ -167,12 +167,11 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_remotepairing._tcp</string>
-		<string>_wc-pocket._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connects to DSH hosts you choose and, when enabled, this iPhone's local developer service for phone control.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Takes photos for chat attachments and scans computer pairing codes.</string>
+	<string>Takes photos for chat attachments.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Reads or changes reminders when you approve a request from the on-device engine.</string>
 	<key>NSRemindersUsageDescription</key>
@@ -190,7 +189,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Turns voice input into text. Where the phone can't do it by itself, the audio goes to Apple's speech service.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Picks chat attachments and images containing computer pairing codes.</string>
+	<string>Picks chat attachments.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves generated images to your photo library.</string>
 </dict>

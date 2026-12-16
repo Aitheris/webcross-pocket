@@ -65561,6 +65561,60 @@ abstract class L10n {
   /// **'没找到这个标签页，可能它的插件没开'**
   String get webTargetTabMissing;
 
+  /// No description provided for @webCrossTakeoverHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'“{name}”正在使用这台电脑。继续将断开它的连接，电脑上的任务会继续运行。'**
+  String webCrossTakeoverHint(String name);
+
+  /// No description provided for @webCrossDisconnectAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'断开连接'**
+  String get webCrossDisconnectAction;
+
+  /// No description provided for @webCrossTakeover.
+  ///
+  /// In zh, this message translates to:
+  /// **'接管连接'**
+  String get webCrossTakeover;
+
+  /// No description provided for @webCrossDisconnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接已断开。'**
+  String get webCrossDisconnected;
+
+  /// No description provided for @webCrossRefresh.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新电脑列表'**
+  String get webCrossRefresh;
+
+  /// No description provided for @webCrossTaken.
+  ///
+  /// In zh, this message translates to:
+  /// **'此电脑正在由其他移动设备使用。'**
+  String get webCrossTaken;
+
+  /// No description provided for @webCrossNoPhones.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有其他已登录的移动设备'**
+  String get webCrossNoPhones;
+
+  /// No description provided for @webCrossPhones.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他已登录的移动设备'**
+  String get webCrossPhones;
+
+  /// No description provided for @webCrossAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'可连接'**
+  String get webCrossAvailable;
+
   /// No description provided for @webCrossBrowserGreeting.
   ///
   /// In zh, this message translates to:
@@ -65780,7 +65834,7 @@ abstract class L10n {
   /// No description provided for @webCrossUsageDisclosure.
   ///
   /// In zh, this message translates to:
-  /// **'开启后按日发送应用与系统版本、随机统计标识及功能使用次数，用于改进配对、连接和浏览器体验。不发送账号、对话内容或网址。可随时关闭。'**
+  /// **'开启后按日发送应用与系统版本、随机统计标识及功能使用次数，用于改进连接和浏览器体验。不发送账号、对话内容或网址。可随时关闭。'**
   String get webCrossUsageDisclosure;
 
   /// No description provided for @webCrossTasks.
@@ -65930,7 +65984,7 @@ abstract class L10n {
   /// No description provided for @webCrossSignOutHint.
   ///
   /// In zh, this message translates to:
-  /// **'退出后可重新登录并连接已绑定的电脑。'**
+  /// **'退出后可重新登录并连接已授权的电脑。'**
   String get webCrossSignOutHint;
 
   /// No description provided for @webCrossDeleteAccount.
@@ -65942,14 +65996,14 @@ abstract class L10n {
   /// No description provided for @webCrossDeleteImpact.
   ///
   /// In zh, this message translates to:
-  /// **'注销后，原账号无法恢复，相关权益立即终止。系统会清除账号资料和云端配对，退出所有设备。离线设备联网验证后生效。电脑本地文件和浏览器数据会保留。'**
+  /// **'注销后，原账号无法恢复，相关权益立即终止。系统会清除账号资料和设备授权，退出所有设备。离线设备联网验证后生效。电脑本地文件和浏览器数据会保留。'**
   String get webCrossDeleteImpact;
 
   /// No description provided for @webCrossDeleteScope.
   ///
   /// In zh, this message translates to:
-  /// **'即将注销 {email}，涉及 {desktops} 台已登录电脑、{bindings} 个云端配对。诊断文件会另行清理，去标识化的开户统计和操作记录会保留。'**
-  String webCrossDeleteScope(String email, int desktops, int bindings);
+  /// **'即将注销 {email}，涉及 {desktops} 台已登录电脑、{phones} 台已登录移动设备。诊断文件会另行清理，去标识化的开户统计和操作记录会保留。'**
+  String webCrossDeleteScope(String email, int desktops, int phones);
 
   /// No description provided for @webCrossDeleteUnconfirmed.
   ///
@@ -65978,13 +66032,13 @@ abstract class L10n {
   /// No description provided for @webCrossRevokeImpact.
   ///
   /// In zh, this message translates to:
-  /// **'这台电脑将在下次联网验证时退出 WebCross。配对关系和电脑上的文件会保留。'**
+  /// **'此设备将退出登录并断开连接。本地文件会保留。'**
   String get webCrossRevokeImpact;
 
   /// No description provided for @webCrossDesktopRevoked.
   ///
   /// In zh, this message translates to:
-  /// **'已撤销这台电脑的登录权限'**
+  /// **'已撤销设备登录'**
   String get webCrossDesktopRevoked;
 
   /// No description provided for @webCrossDeleteContinue.
@@ -66032,7 +66086,7 @@ abstract class L10n {
   /// No description provided for @webCrossPhoneAlreadyRegistered.
   ///
   /// In zh, this message translates to:
-  /// **'此账号已登记其他手机，请重新登录并确认换机。'**
+  /// **'移动设备登录已达上限，请先退出其他设备。'**
   String get webCrossPhoneAlreadyRegistered;
 
   /// No description provided for @webCrossSessionExpired.
@@ -66068,122 +66122,20 @@ abstract class L10n {
   /// No description provided for @webCrossNoComputers.
   ///
   /// In zh, this message translates to:
-  /// **'还未绑定电脑'**
+  /// **'暂无可访问的电脑'**
   String get webCrossNoComputers;
-
-  /// No description provided for @webCrossPair.
-  ///
-  /// In zh, this message translates to:
-  /// **'扫码配对'**
-  String get webCrossPair;
 
   /// No description provided for @webCrossPairHint.
   ///
   /// In zh, this message translates to:
-  /// **'扫描 WebCross 桌面端显示的配对码'**
+  /// **'在电脑上登录相同的账号，然后在 WebCross Pocket 设置中开启访问。'**
   String get webCrossPairHint;
-
-  /// No description provided for @webCrossPairInvalid.
-  ///
-  /// In zh, this message translates to:
-  /// **'这不是有效的 WebCross 配对码'**
-  String get webCrossPairInvalid;
-
-  /// No description provided for @webCrossPairEnterLink.
-  ///
-  /// In zh, this message translates to:
-  /// **'输入配对链接'**
-  String get webCrossPairEnterLink;
-
-  /// No description provided for @webCrossPairLink.
-  ///
-  /// In zh, this message translates to:
-  /// **'配对链接'**
-  String get webCrossPairLink;
-
-  /// No description provided for @webCrossPairConfirmLink.
-  ///
-  /// In zh, this message translates to:
-  /// **'仅在你刚刚扫描了自己电脑上的配对码时继续。'**
-  String get webCrossPairConfirmLink;
-
-  /// No description provided for @webCrossPairSubmit.
-  ///
-  /// In zh, this message translates to:
-  /// **'开始配对'**
-  String get webCrossPairSubmit;
-
-  /// No description provided for @webCrossPairReadClipboard.
-  ///
-  /// In zh, this message translates to:
-  /// **'从剪贴板读取'**
-  String get webCrossPairReadClipboard;
-
-  /// No description provided for @webCrossPairClipboardFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法读取剪贴板，请重新复制后再试'**
-  String get webCrossPairClipboardFailed;
 
   /// No description provided for @webCrossPocketDisabled.
   ///
   /// In zh, this message translates to:
   /// **'当前账号暂不可使用 WebCross。'**
   String get webCrossPocketDisabled;
-
-  /// No description provided for @webCrossLanNotDiscovered.
-  ///
-  /// In zh, this message translates to:
-  /// **'未发现电脑，请在电脑上选择“地址直连”并重新扫码。'**
-  String get webCrossLanNotDiscovered;
-
-  /// No description provided for @webCrossLanIdentityRequired.
-  ///
-  /// In zh, this message translates to:
-  /// **'离线配对凭证不可用，请联网后重新扫码。'**
-  String get webCrossLanIdentityRequired;
-
-  /// No description provided for @webCrossLanUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法连接电脑，请检查同一局域网和本地网络权限，或在电脑上切换地址后重新扫码。'**
-  String get webCrossLanUnavailable;
-
-  /// No description provided for @webCrossPairUncertain.
-  ///
-  /// In zh, this message translates to:
-  /// **'未收到配对确认，请在电脑上核对配对结果。'**
-  String get webCrossPairUncertain;
-
-  /// No description provided for @webCrossPairUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'配对邀请不可用，请重新生成配对码'**
-  String get webCrossPairUnavailable;
-
-  /// No description provided for @webCrossPairWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'等待电脑确认'**
-  String get webCrossPairWaiting;
-
-  /// No description provided for @webCrossPairWaitingHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'在 WebCross 桌面端确认这台手机'**
-  String get webCrossPairWaitingHint;
-
-  /// No description provided for @webCrossUnbind.
-  ///
-  /// In zh, this message translates to:
-  /// **'解除配对'**
-  String get webCrossUnbind;
-
-  /// No description provided for @webCrossUnbindHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'解除后需要重新扫码才能连接这台电脑。'**
-  String get webCrossUnbindHint;
 
   /// No description provided for @webCrossConnected.
   ///
@@ -66236,7 +66188,7 @@ abstract class L10n {
   /// No description provided for @webCrossVerifyFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法验证电脑，请重新配对'**
+  /// **'无法验证电脑身份'**
   String get webCrossVerifyFailed;
 
   /// No description provided for @webCrossLinkUnavailable.
@@ -66284,7 +66236,7 @@ abstract class L10n {
   /// No description provided for @webCrossBrowserSearchGuide.
   ///
   /// In zh, this message translates to:
-  /// **'在 WebCross 对话中选择已配对的电脑，然后告诉助手要查什么。例如：「请用浏览器搜索这个产品的官方说明，并附上来源链接。」'**
+  /// **'在 WebCross 对话中选择已授权的电脑，然后告诉助手要查什么。例如：「请用浏览器搜索这个产品的官方说明，并附上来源链接。」'**
   String get webCrossBrowserSearchGuide;
 
   /// No description provided for @webCrossBrowserSearchOpenHint.
@@ -66962,13 +66914,13 @@ abstract class L10n {
   /// No description provided for @webCrossReplacePhone.
   ///
   /// In zh, this message translates to:
-  /// **'更换手机'**
+  /// **'移动设备登录已达上限，请选择要退出的设备'**
   String get webCrossReplacePhone;
 
   /// No description provided for @webCrossReplacePhoneHint.
   ///
   /// In zh, this message translates to:
-  /// **'此账号已登记“{name}”。继续后旧手机将退出登录，原有云端配对将被移除。新手机需要重新配对，电脑上的文件会保留。'**
+  /// **'继续将退出“{name}”的登录并断开它的电脑连接。'**
   String webCrossReplacePhoneHint(String name);
 
   /// No description provided for @webCrossShowToolbar.
