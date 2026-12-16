@@ -386,5 +386,7 @@
   "featuresPresetSetHostDefault": "Usar como predeterminado del host",
   "featuresPresetHostOnlyHint": "Para un modo específico. Los chats nuevos normales usan el primero de la lista.",
   "featuresPresetHostDefaultSet": "Se actualizó el ajuste predeterminado del host",
-  "featuresSchedulesRefresh": "Actualizar automatizaciones"
+  "featuresSchedulesRefresh": "Actualizar automatizaciones",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }

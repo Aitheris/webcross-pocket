@@ -11,10 +11,8 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../remote/agent_engine_bar.dart' show showAgentEngineSheet;
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_state.dart';
-import '../../state/agent_backend_state.dart' show agentBackendsConnectionProvider;
 import '../../state/connection_state.dart';
 import '../../state/features_state.dart';
 import '../../state/models_state.dart' show modelSelectionScopeProvider;
@@ -56,6 +54,7 @@ bool newChatPermissionMissing(PermissionState? state, String? picked) =>
 
 IconData presetIcon(String id) => switch (id) {
   'standard' => AppIcons.presetStandard,
+  'chat' => AppIcons.presetChat,
   'ptc' => AppIcons.presetPtc,
   'minimal' => AppIcons.presetMinimal,
   'cordis' => AppIcons.presetCordis,
@@ -132,6 +131,7 @@ class NewChatOptions extends ConsumerWidget {
     );
 
     final items = <Widget>[
+      /* Pocket uses the connected computer’s built-in assistant.
       // Which engine the chat runs on, where this Host can run agents. Asked
       // of the connection, not the Host: looking for agents starts them.
       if (ref.watch(agentBackendsConnectionProvider.select((c) => c?.client.canReachAgentBackends ?? false)))
@@ -142,6 +142,7 @@ class NewChatOptions extends ConsumerWidget {
           l10n.agentBackendGroup,
           () => unawaited(showAgentEngineSheet(context)),
         ),
+      */
       if (presets.length > 1 && shownPreset != null)
         item(
           const ValueKey('new-chat-preset'),

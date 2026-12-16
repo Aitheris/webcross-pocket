@@ -386,5 +386,7 @@
   "featuresPresetSetHostDefault": "ホストの既定にする",
   "featuresPresetHostOnlyHint": "専用モードのプリセットです。通常の新規チャットでは一覧の先頭が使われます。",
   "featuresPresetHostDefaultSet": "ホストの既定のプリセットを更新しました",
-  "featuresSchedulesRefresh": "自動化タスクを更新"
+  "featuresSchedulesRefresh": "自動化タスクを更新",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }

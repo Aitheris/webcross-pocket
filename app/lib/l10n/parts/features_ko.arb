@@ -386,5 +386,7 @@
   "featuresPresetSetHostDefault": "호스트 기본값으로 설정",
   "featuresPresetHostOnlyHint": "전용 모드 프리셋이에요. 일반 새 채팅은 목록의 첫 번째를 사용해요.",
   "featuresPresetHostDefaultSet": "호스트 기본 프리셋을 변경했습니다",
-  "featuresSchedulesRefresh": "자동화 작업 새로고침"
+  "featuresSchedulesRefresh": "자동화 작업 새로고침",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }

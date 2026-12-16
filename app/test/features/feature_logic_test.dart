@@ -259,6 +259,8 @@ void main() {
     test('preset names follow the official copy', () {
       expect(permissionName('workspace-write'), '工作区内修改');
       expect(permissionName('my-preset', '我的预设'), '我的预设');
+      expect(agentPresetName(const AgentPresetInfo(id: 'chat')), '聊天模式');
+      expect(agentPresetDescription(const AgentPresetInfo(id: 'chat')), '日常问答与联网搜索，不读写文件或运行命令');
       expect(agentPresetName(const AgentPresetInfo(id: 'cordis')), '创造模式');
       expect(agentPresetName(const AgentPresetInfo(id: 'mine', name: '我的')), '我的');
       expect(agentPresetName(const AgentPresetInfo(id: 'mine')), 'mine');

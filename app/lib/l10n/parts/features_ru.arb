@@ -386,5 +386,7 @@
   "featuresPresetSetHostDefault": "Использовать по умолчанию на хосте",
   "featuresPresetHostOnlyHint": "Для отдельного режима. Обычные новые чаты используют первый профиль списка.",
   "featuresPresetHostDefaultSet": "Профиль по умолчанию на хосте обновлён",
-  "featuresSchedulesRefresh": "Обновить список автоматизаций"
+  "featuresSchedulesRefresh": "Обновить список автоматизаций",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }

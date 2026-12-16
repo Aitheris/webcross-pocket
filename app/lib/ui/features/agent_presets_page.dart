@@ -4,6 +4,7 @@
 // creator mode with the exact bundle, preset_editor/) and 删除 (removes the
 // bundle that declares a custom preset).
 
+import '../chat/new_chat_options.dart' show presetIcon;
 import 'dart:async';
 
 import 'package:dsh_client/dsh_client.dart';
@@ -253,13 +254,7 @@ class AgentPresetsPage extends ConsumerWidget {
                 FadeSlideIn(
                   index: i,
                   child: ListPageRow(
-                    icon: switch (preset.id) {
-                      'standard' => AppIcons.presetStandard,
-                      'ptc' => AppIcons.presetPtc,
-                      'minimal' => AppIcons.presetMinimal,
-                      'cordis' => AppIcons.presetCordis,
-                      _ => AppIcons.configure,
-                    },
+                    icon: presetIcon(preset.id),
                     title: agentPresetName(preset),
                     badge: preset.broken != null
                         ? PluginBadge(l10n.featuresLoadFailed, tone: PluginBadgeTone.danger)

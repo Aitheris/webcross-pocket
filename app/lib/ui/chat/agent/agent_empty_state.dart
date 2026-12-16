@@ -144,6 +144,7 @@ class AgentEmptyState extends ConsumerWidget {
       spacing: isDesktop ? 6 : 2,
       runSpacing: isDesktop ? 4 : 0,
       children: [
+        /* Pocket uses the connected computer’s built-in assistant.
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 190),
           child: SetupItem(
@@ -154,6 +155,7 @@ class AgentEmptyState extends ConsumerWidget {
             onTap: () => showAgentEngineSheet(context),
           ),
         ),
+        */
         if (modes.isNotEmpty)
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 190),
