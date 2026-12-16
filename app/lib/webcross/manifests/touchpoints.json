@@ -459,8 +459,8 @@
       "path": "app/lib/ui/chat/chat_list.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "向正文图片传递已写入历史的消息序号。",
-      "sources": ["app/lib/ui/chat/render/markdown_image.dart"]
+      "reason": "向正文图片传递已写入历史的消息序号，按消息序号挂载 Lens 原生界面。",
+      "sources": ["app/lib/ui/chat/render/markdown_image.dart", "app/lib/webcross/ui/lens/lens_reply.dart"]
     },
     {
       "path": "app/lib/ui/chat/render/markdown_image.dart",
@@ -864,10 +864,31 @@
       ]
     },
     {
+      "path": "tooling/build_number.py",
+      "scope": "build",
+      "module": "android",
+      "reason": "兼容支持 HTTPS 的系统 Python 3.9，使 Pocket 安卓构建可生成分钟编码构建号。",
+      "sources": ["app/tool/webcross/build/build-pocket.sh"]
+    },
+    {
+      "path": "app/tool/make_replay_viewer.py",
+      "scope": "build",
+      "module": "share",
+      "reason": "兼容 Xcode 自带的 Python 3.9，在构建准备阶段为回放查看器产物写入固定的换行格式。",
+      "sources": ["app/tool/webcross/build/app_links.py"]
+    },
+    {
+      "path": "app/pubspec.lock",
+      "scope": "build",
+      "module": "session",
+      "reason": "锁定 Lens 原生渲染所需的依赖。",
+      "sources": ["app/pubspec.yaml"]
+    },
+    {
       "path": "app/pubspec.yaml",
       "scope": "assets",
       "module": "guide",
-      "reason": "声明 WebCross 专属使用说明资源目录。移除伙伴页面、适配技能、内置像素宠物和贴纸的资源声明。 声明关于页加载的 AGPL 许可证资源。",
+      "reason": "声明 WebCross 专属使用说明资源目录。移除伙伴页面、适配技能、内置像素宠物和贴纸的资源声明。 声明关于页加载的 AGPL 许可证资源。 引入 Lens 原生渲染和组件目录依赖。",
       "sources": [
         "app/assets/webcross/guide/zh-overview.md",
         "app/assets/webcross/guide/en-overview.md",
@@ -1124,20 +1145,6 @@
         "README.md",
         "app/tool/webcross/README.md"
       ]
-    },
-    {
-      "path": "tooling/build_number.py",
-      "scope": "build",
-      "module": "android",
-      "reason": "兼容支持 HTTPS 的系统 Python 3.9，使 Pocket 安卓构建可生成分钟编码构建号。",
-      "sources": ["app/tool/webcross/build/build-pocket.sh"]
-    },
-    {
-      "path": "app/tool/make_replay_viewer.py",
-      "scope": "build",
-      "module": "share",
-      "reason": "兼容 Xcode 自带的 Python 3.9，在构建准备阶段为回放查看器产物写入固定的换行格式。",
-      "sources": ["app/tool/webcross/build/app_links.py"]
     },
     {
       "path": "app/lib/l10n/app_es.arb",
