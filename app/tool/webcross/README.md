@@ -8,7 +8,7 @@
 
 ## 开发运行
 
-在 Android Studio 中打开 `app`，选择 **dev** 或 **Pocket iOS Debug** 运行。**dev** 需要先启动本地账号服务，**prod** 使用生产服务配置。需要调试断点时，使用 **Flutter Attach**。
+在 Android Studio 中打开 `app`，选择 **dev** 或 **Pocket iOS Debug** 运行。**prod** 使用生产服务配置。需要调试断点时，使用 **Flutter Attach**。
 
 在仓库根目录运行 `./app/tool/webcross/dev/run-pocket.sh dev`，用 `-d` 指定设备；`prod`（中国大陆版 `cn`）和 `prod-global`（海外版 `global`）分别使用 `config_prod.json` 与 `config_prod_global.json`。若本地服务使用指定网卡或端口，可设置 `WEBCROSS_DEV_LAN_IP` 或 `WEBCROSS_DEV_ACCOUNT_PORT`。
 

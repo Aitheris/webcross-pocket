@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../webcross/integration/entrypoints.dart'
+    show WebCrossAssistantTile, WebCrossHostSheetSection, watchWebCrossSignedIn;
 import '../../desktop/platform.dart';
 import '../../l10n/l10n.dart';
 import '../../remote/direct/direct_host.dart';
@@ -13,7 +15,6 @@ import '../../state/computers_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/direct_hosts_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/slim_mode_state.dart';
 import '../../state/unified_hosts.dart';
 import '../common/confirm_dialog.dart';
 import '../common/app_sheet.dart';
@@ -105,7 +106,7 @@ class HostSheet extends ConsumerWidget {
     final account = ref.watch(relayAccountProvider).value;
     final relayHosts = account?.signedIn == true ? account!.hosts : const <RelayHost>[];
     final unmergedRelays = unmergedRelayHosts(relayHosts, computers);
-    final noHosts = ssh.isEmpty && direct.isEmpty && unmergedRelays.isEmpty && computers.isEmpty;
+    final noHosts = ssh.isEmpty && direct.isEmpty && unmergedRelays.isEmpty && computers.isEmpty && !watchWebCrossSignedIn(ref);
     final canRemove = ref.watch(relayBackendProvider) is RelayHostRemovalBackend;
     /* Pocket hides the companion entry.
     final companion = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion)));
@@ -229,11 +230,14 @@ class HostSheet extends ConsumerWidget {
                     ),
                 ],
               ),
+              /* Pocket hides external agent switching.
               const AgentBackendSection(),
               */
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
+                  const WebCrossHostSheetSection(),
+                  if (active.kind == HostKind.webrtc) const WebCrossAssistantTile(),
                   // The hive is a tap from the drawer: all the agents of all Hosts, and their rooms.
                   if (!isDesktop) const HiveEntryTile(),
                   /* Pocket 停用伙伴功能。
@@ -255,8 +259,8 @@ class HostSheet extends ConsumerWidget {
                   SettingsTile(
                     icon: noHosts ? AppIcons.add : AppIcons.configure,
                     tinted: false,
-                    title: noHosts ? l10n.remoteConnectComputer : l10n.remoteManageHosts,
-                    subtitle: noHosts ? l10n.remoteConnectionMethods : null,
+                    title: noHosts ? l10n.webCrossConnectComputer : l10n.remoteManageHosts,
+                    subtitle: noHosts ? l10n.webCrossConnectMethod : null,
                     onTap: () {
                       Navigator.of(context).pop();
                       onManage();

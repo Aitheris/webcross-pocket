@@ -266,18 +266,11 @@ class WebCrossConnectingBadge extends StatelessWidget {
 /// Full-area connection state view for pages that do not show stale content
 /// while disconnected or reconnecting.
 class DesktopConnectionView extends StatelessWidget {
-  const DesktopConnectionView({
-    super.key,
-    required this.status,
-    required this.failure,
-    required this.onConnect,
-    this.onPair,
-  });
+  const DesktopConnectionView({super.key, required this.status, required this.failure, required this.onConnect});
 
   final LinkStatus status;
   final DesktopLinkFailure? failure;
   final VoidCallback onConnect;
-  final VoidCallback? onPair;
 
   @override
   Widget build(BuildContext context) {
@@ -290,27 +283,14 @@ class DesktopConnectionView extends StatelessWidget {
       );
     }
     final retrying = status == LinkStatus.retrying;
-    final verifyFailed = !retrying && failure == DesktopLinkFailure.verification && onPair != null;
     return EmptyView(
       compact: true,
       art: retrying ? const WebCrossConnectingBadge(compact: true) : null,
-      icon: verifyFailed
-          ? AppIcons.qrCode
-          : retrying
-          ? null
-          : AppIcons.disconnected,
+      icon: retrying ? null : AppIcons.disconnected,
       title: desktopFailureTitle(copy, failure),
-      message: verifyFailed
-          ? copy.webCrossPairHint
-          : retrying
-          ? copy.remoteReconnecting
-          : null,
-      actionLabel: verifyFailed
-          ? copy.webCrossPair
-          : retrying
-          ? copy.shellRetryNow
-          : copy.commonRetry,
-      onAction: verifyFailed ? onPair : onConnect,
+      message: retrying ? copy.remoteReconnecting : null,
+      actionLabel: retrying ? copy.shellRetryNow : copy.commonRetry,
+      onAction: onConnect,
     );
   }
 }

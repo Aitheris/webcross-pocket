@@ -673,7 +673,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
               VoicePhase.transcribing => l10n.chatTranscribingEllipsis,
               _ =>
                 !widget.connected
-                    ? l10n.chatConnectToSend
+                    ? l10n.webCrossConnectToSend
                     : !widget.sessionReady
                     ? widget.placeholder ?? themeHint ?? l10n.chatComposerHint
                     : widget.waitHint ??

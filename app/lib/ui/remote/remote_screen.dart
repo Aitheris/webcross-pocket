@@ -11,15 +11,19 @@ import '../../remote/ssh/ssh_link.dart';
 import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/account_api.dart' show AccountProfile;
+/* Pocket hides DSH Remote / SSH connection settings.
 import '../../state/android_features.dart';
+*/
 import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
 import '../../state/device_hub_state.dart';
 import '../../state/computers_state.dart';
 import '../../state/direct_hosts_state.dart';
 import '../../state/hosts_state.dart';
+/* Pocket hides DSH Remote / SSH connection settings.
 import '../../state/ssh_retention.dart';
 import '../../state/remote_transport.dart';
+*/
 import '../../state/unified_hosts.dart';
 import '../account/account_widgets.dart' show AccountAvatar;
 import '../common/app_dialog.dart';
@@ -41,7 +45,7 @@ import 'host_status.dart';
 import 'link_progress.dart';
 import 'managed_ssh_restart.dart';
 import 'network_details_sheet.dart';
-import 'pairing_page.dart';
+import '../../webcross/integration/entrypoints.dart' show WebCrossRemoteComputersSection, WebCrossSettingsEntry;
 import 'relay_credit.dart';
 import 'relay_login_sheet.dart';
 import 'ssh_host_form.dart';
@@ -93,6 +97,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   }
   */
 
+  /* Pocket hides DSH Remote host management.
   Future<void> _use(HostRef host) async {
     final navigator = Navigator.of(context);
     if (ref.read(activeHostProvider) == host) {
@@ -115,7 +120,6 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   /// An offline host may have come online since the list was read: look
   /// again, then connect, or say it is still offline — or that the look
   /// failed (the list then still holds the old entry).
-  // ignore: unused_element
   Future<void> _useOffline(RelayHost host) async {
     final owner = relayRemovalOwner(ref);
     if (owner == null) return;
@@ -168,14 +172,18 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     if (saved != null && mounted) await _use(HostRef.direct(saved.id));
   }
 
+  */
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    /* Pocket hides DSH Remote / SSH connection settings.
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
     final direct = ref.watch(directHostsProvider);
     final transport = ref.watch(webRtcAvailableProvider)
         ? ref.watch(remoteTransportProvider).value ?? automaticRemoteTransport
         : null;
+    */
     watchRelayPresence(context, ref);
     final active = ref.watch(activeHostProvider);
     /* Pocket hides the DSH Remote host list and refresh action.
@@ -201,7 +209,11 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
       children: [
         /* Pocket replaces the DSH Remote account section with WebCross sign-in.
         const _AccountCard(),
-        _ActiveCard(active: active),
+        */
+        const WebCrossSettingsEntry(),
+        if (active.kind != HostKind.relay) _ActiveCard(active: active),
+        const WebCrossRemoteComputersSection(),
+        /* Pocket only lists computers linked to the account.
         SettingsSection(
           children: [
             SettingsTile(
@@ -292,6 +304,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           ],
         ),
         */
+        /* Pocket connects through WebCross accounts and hides DSH Remote / SSH connection settings.
         SettingsSection(
           title: l10n.remoteConnectionSettings,
           children: [
@@ -343,6 +356,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             ),
           ],
         ),
+        */
         SettingsSection(
           title: l10n.commonMore,
           children: [
@@ -519,7 +533,7 @@ class _ActiveCard extends ConsumerWidget {
         defaultHost.isThisComputer || ref.watch(localRuntimeProvider.select((s) => !s.status.runtimeMissing));
     return OverviewCard(
       leading: OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind)),
-      title: Text(l10n.remoteActiveHost(name)),
+      title: Text(name),
       subtitle: InkWell(
         onTap: canInspect ? () => showRemoteNetworkDetails(context, active) : null,
         child: Row(
@@ -723,6 +737,7 @@ class _EdgeIconButton extends StatelessWidget {
 }
 
 /// Computers paired by their DSH Go code (unified with matching same-key DSH Remote hosts).
+// ignore: unused_element
 class _ComputersSection extends ConsumerWidget {
   const _ComputersSection({required this.onUse});
 
@@ -809,6 +824,7 @@ Future<void> _editComputer(BuildContext context, WidgetRef ref, PairedComputer c
   }
 }
 
+/* Pocket hides the SSH host list.
 class _SshRow extends ConsumerWidget {
   const _SshRow({required this.config, required this.active, required this.onTap, required this.onEdit});
 
@@ -852,6 +868,7 @@ class _SshRow extends ConsumerWidget {
 
 /// The signed-in account's hosts not already unified into [_ComputersSection]
 /// (the account itself is [_AccountCard]).
+// ignore: unused_element
 class _RelayHostsSection extends ConsumerWidget {
   const _RelayHostsSection({required this.onUse, required this.onOffline, required this.onRemove});
 

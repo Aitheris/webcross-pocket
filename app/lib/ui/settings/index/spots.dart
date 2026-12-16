@@ -1962,11 +1962,13 @@ final _rows = <SettingSpot>[
   Spots.addSshHost,
   Spots.addDirectHost,
   */
+  /* Pocket connects through WebCross accounts and hides DSH Remote / SSH connection settings.
   Spots.remoteAutoConnect,
   Spots.remoteTransport,
   Spots.remoteCellularRelay,
   Spots.remoteRetainSsh,
   Spots.remoteCompactHistory,
+  */
   Spots.remoteSessionBackup,
   Spots.subagentDepth,
   Spots.parallelCalls,
