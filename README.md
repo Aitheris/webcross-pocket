@@ -24,7 +24,7 @@
 </p>
 
 <p>
-  <sub>配对电脑前需先在桌面端登录 WebCross 账号 · <a href="#install">安装说明</a> · <a href="#faq">常见问题</a> · <a href="https://github.com/Aitheris/webcross-pocket/issues">问题反馈</a></sub>
+  <sub>连接电脑前需先在桌面端登录 WebCross 账号 · <a href="#install">安装说明</a> · <a href="#faq">常见问题</a> · <a href="https://github.com/Aitheris/webcross-pocket/issues">问题反馈</a></sub>
 </p>
 
 </div>
@@ -38,8 +38,8 @@ WebCross Pocket 基于开源项目 [DSH Go](https://github.com/ccch1mneyyy/dsh-g
 <table>
   <tr>
     <td width="50%" valign="top">
-      <b>扫码配对，多机切换</b><br>
-      登录 WebCross 账号后扫描桌面端二维码（或使用配对链接 / 地址直连）即可绑定，支持在多台电脑间随时切换，也可在手机端管理已登录设备或换绑手机。
+      <b>账号互联，多机切换</b><br>
+      在电脑上允许访问后，同一账号的移动设备即可连接。每台电脑同时仅允许一台移动设备连接。
     </td>
     <td width="50%" valign="top">
       <b>实时画面与网页接管</b><br>
@@ -80,11 +80,11 @@ WebCross Pocket 基于开源项目 [DSH Go](https://github.com/ccch1mneyyy/dsh-g
 | **iOS** | iOS 15.0+（iPhone / iPad） | 从 App Store 或 [GitHub Releases](https://github.com/Aitheris/webcross-pocket/releases/latest) 获取 |
 | **鸿蒙 / HarmonyOS** | HarmonyOS 7.0（API 26）+ | 从应用市场或 [GitHub Releases](https://github.com/Aitheris/webcross-pocket/releases/latest) 获取 |
 
-### 首次配对步骤
+### 首次连接步骤
 
-1. 在电脑端打开并登录 **WebCross**。
+1. 登录桌面端，在 **WebCross Pocket** 中开启 **允许访问**。
 2. 在手机端打开 **WebCross Pocket** 并登录同一 WebCross 账号。
-3. 点击 **扫码配对** 扫描桌面端二维码，并在电脑端确认，即可开始查看与操控。
+3. 选择电脑。如有其他设备正在使用，确认接管即可切换。
 
 <a id="faq"></a>
 
@@ -124,16 +124,16 @@ WebCross Pocket 是 WebCross 桌面端的手机伴侣客户端，用于在手机
 <br>
 
 - 确保电脑已开机、联网且 WebCross 桌面端处于运行和解锁状态；若提示「电脑已锁定」，在桌面端解锁后重试即可。
-- 局域网首次配对未发现电脑时，可在桌面端切换为**地址直连**后重新扫码，并确认手机已授予本地网络权限。
-- 仍无法连接时，可检查桌面端是否在线、重新生成配对码，或切换为中转模式（若账号已启用）。
+- 检查两端是否登录同一账号、电脑是否已允许访问，并确认本地网络权限。
+- 新连接需要联网授权。直连失败时可使用中转（需账号支持）。
 
 </details>
 
 <details>
-<summary><b>可以绑定多台电脑吗？换手机怎么办？</b></summary>
+<summary><b>可以连接多台电脑吗？换手机怎么办？</b></summary>
 <br>
 
-可以绑定多台电脑，并在手机端电脑列表中随时切换当前操作的目标电脑。一个账号一次登记一台主手机；如果更换手机，在「账号设置」或登录确认时选择**更换手机**即可退出旧设备并重新扫码配对，电脑上的本地文件与浏览器数据会保留。
+电脑和移动设备分别计算登录额度。一台移动设备每次连接一台电脑。接管会断开原有连接，保留对方登录及电脑上运行的任务。
 
 </details>
 
@@ -141,7 +141,7 @@ WebCross Pocket 是 WebCross 桌面端的手机伴侣客户端，用于在手机
 <summary><b>会收集哪些数据？怎么关闭使用统计？</b></summary>
 <br>
 
-**分享使用统计默认关闭**。开启后仅按日发送应用与系统版本、约 90 天轮换的随机统计标识及功能使用聚合次数，用于改进配对、连接和浏览器体验，绝不包含账号信息、对话内容或网页地址；在设置中随时关闭后，本地队列和统计标识会立即删除。详情见[隐私政策](https://webcrossai.cn/zh/privacy)。
+**分享使用统计默认关闭**。开启后仅按日发送应用与系统版本、约 90 天轮换的随机统计标识及功能使用聚合次数，用于改进连接和浏览器体验，绝不包含账号信息、对话内容或网页地址；在设置中随时关闭后，本地队列和统计标识会立即删除。详情见[隐私政策](https://webcrossai.cn/zh/privacy)。
 
 </details>
 
@@ -182,7 +182,7 @@ python3 app/tool/webcross/build/with-app-id.py -- bash -ec 'cd app && flutter te
 
 | 路径 | 内容 |
 | --- | --- |
-| `app/lib/webcross/` | WebCross Pocket 专属界面与逻辑（账号、扫码配对、桌面连接、任务、浏览器操控、模板与主题） |
+| `app/lib/webcross/` | WebCross Pocket 专属界面与逻辑（账号、账号互联、桌面连接、任务、浏览器操控、模板与主题） |
 | `app/lib/` | 共享 Flutter 对话外壳、设置、自适应布局与国际化资源（`app/lib/l10n/`） |
 | `app/android/`、`app/ios/`、`app/ohos/` | Android（Kotlin）、iOS（Swift）、HarmonyOS（ArkTS）三端原生宿主工程 |
 | `app/tool/webcross/` | Pocket 专属调试、多端打包、图标品牌资源与配置脚本 |
@@ -191,9 +191,9 @@ python3 app/tool/webcross/build/with-app-id.py -- bash -ec 'cd app && flutter te
 
 ## 隐私与风险提示
 
-- **远程操作具有真实影响**：通过手机启停桌面浏览器、关闭标签页、控制页面或向助手下达任务，都会在你的电脑上真实执行；请勿向他人泄露配对二维码、配对链接或账号凭据。
+- **远程操作具有真实影响**：通过手机启停桌面浏览器、关闭标签页、控制页面或向助手下达任务，都会在你的电脑上真实执行；请勿向他人泄露账号凭据。
 - **AI 并非万无一失**：助手的回复与网页操作可能出错，也可能受网页内容诱导；涉及资金、账号安全或重要数据时，请先查看预览再人工确认。
-- **账号与本地数据**：在手机端注销账号会清除云端配对并退出所有设备，但你电脑本地的文件与浏览器数据会保留。
+- **账号与本地数据**：在手机端注销账号会清除设备授权并退出所有设备，但你电脑本地的文件与浏览器数据会保留。
 - **无担保声明**：本软件按「现状」依据 [AGPL-3.0](LICENSE) 提供，不作任何明示或默示担保。
 
 ## 参与贡献
