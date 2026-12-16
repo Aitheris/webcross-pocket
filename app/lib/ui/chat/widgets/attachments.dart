@@ -243,6 +243,9 @@ class _Removable extends StatelessWidget {
   }
 }
 
+typedef SessionAttachmentOpener = void Function(BuildContext context, String sessionId, String id, String name);
+final sessionAttachmentOpenerProvider = Provider<SessionAttachmentOpener?>((ref) => null);
+
 /// A sent picture kept somewhere (a DSH session, an external agent's
 /// conversation): [watch] follows its bytes while shown, [read] fetches them
 /// for the viewer; [tag] is its hero tag.
@@ -257,7 +260,7 @@ typedef HeldPicture = ({
 
 /// Attachments of one user message, right-aligned above its bubble: local
 /// bytes while the message is in flight, then the session's stored copies.
-class SentAttachments extends StatelessWidget {
+class SentAttachments extends ConsumerWidget {
   const SentAttachments.pending(this.drafts, {super.key})
     : sessionId = null,
       images = const [],
@@ -283,8 +286,15 @@ class SentAttachments extends StatelessWidget {
   bool get isEmpty => drafts.isEmpty && images.isEmpty && files.isEmpty && held.isEmpty;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final open = sessionId == null ? null : ref.watch(sessionAttachmentOpenerProvider);
+    Widget fileCard(String? id, String name, int? size) {
+      final card = FileCard(name: name, bytes: size);
+      if (open == null || id == null || id.isEmpty) return card;
+      return InkWell(onTap: () => open(context, sessionId!, id, name), child: card);
+    }
+
     final draftImages = drafts.where((d) => d.isImage).toList();
     final gallery = _draftGallery(draftImages);
     // One image shows large at its own aspect; several become a grid of squares.
@@ -308,11 +318,19 @@ class SentAttachments extends StatelessWidget {
           image: MemoryImage(draftImages[i].bytes),
           onTap: () => openAttachmentGallery(context, gallery, initialPage: i),
         ),
-      for (var i = 0; i < sessionPictures.length; i++) _HeldImage(pictures: sessionPictures, index: i, single: single),
+      for (var i = 0; i < images.length; i++)
+        if (open != null)
+          fileCard(
+            images[i].attachmentId,
+            images[i].name ?? 'image.${images[i].mediaType.split('/').last}',
+            images[i].bytes,
+          )
+        else
+          _HeldImage(pictures: sessionPictures, index: i, single: single),
       for (var i = 0; i < held.length; i++) _HeldImage(pictures: held, index: i, single: single),
       for (final d in drafts)
         if (!d.isImage) FileCard(name: d.name, bytes: d.size),
-      for (final f in files) FileCard(name: f.name ?? l10n.chatFile, bytes: f.bytes),
+      for (final f in files) fileCard(f.attachmentId, f.name ?? l10n.chatFile, f.bytes),
     ];
     return Wrap(alignment: WrapAlignment.end, spacing: 4, runSpacing: 4, children: children);
   }

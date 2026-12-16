@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -80,17 +80,14 @@ abstract class L10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -66810,6 +66807,78 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'没找到这个标签页，可能它的插件没开'**
   String get webTargetTabMissing;
+
+  /// No description provided for @webCrossLocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'电脑已锁定'**
+  String get webCrossLocked;
+
+  /// No description provided for @webCrossOpenChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开对话'**
+  String get webCrossOpenChat;
+
+  /// No description provided for @webCrossAssistantUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'这台电脑的助手暂未就绪'**
+  String get webCrossAssistantUnavailable;
+
+  /// No description provided for @webCrossSettingsUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前连接暂不支持此功能'**
+  String get webCrossSettingsUnavailable;
+
+  /// No description provided for @webCrossProviderManaged.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在这台电脑的 WebCross 模型设置中修改'**
+  String get webCrossProviderManaged;
+
+  /// No description provided for @webCrossWorkflowReviewPreset.
+  ///
+  /// In zh, this message translates to:
+  /// **'工作流审阅'**
+  String get webCrossWorkflowReviewPreset;
+
+  /// No description provided for @webCrossWorkflowReviewDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。'**
+  String get webCrossWorkflowReviewDescription;
+
+  /// No description provided for @webCrossChatOnDesktop.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在桌面端处理这条对话'**
+  String get webCrossChatOnDesktop;
+
+  /// No description provided for @webCrossStartBrowserChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'用此浏览器发起会话'**
+  String get webCrossStartBrowserChat;
+
+  /// No description provided for @webCrossStartTabChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'用此标签页发起会话'**
+  String get webCrossStartTabChat;
+
+  /// No description provided for @webCrossBrowserChatPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在指定浏览器中执行接下来的任务，浏览器标识为 fleetId={fleetId}。'**
+  String webCrossBrowserChatPrompt(String fleetId);
+
+  /// No description provided for @webCrossTabChatPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'请使用指定标签页执行接下来的任务，浏览器标识为 fleetId={fleetId}，标签页标识为 pageId={pageId}。'**
+  String webCrossTabChatPrompt(String fleetId, String pageId);
 
   /// No description provided for @workshopTitle.
   ///

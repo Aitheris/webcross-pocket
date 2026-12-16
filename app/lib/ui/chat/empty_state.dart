@@ -17,7 +17,6 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'empty_actions.dart';
 import 'widgets/stream_row.dart' show StreamChevron;
-import 'widgets/whale_tail.dart';
 
 /// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条。
 class ChatSuggestion {
@@ -325,10 +324,12 @@ class ChatEmptyState extends StatelessWidget {
 
     // One slot under the subtitle: the primary pill or the workspace chip,
     // the same height, swapped in place.
+    final idleLabel = idle?.label;
+    final idleTap = idle?.onTap;
     final Widget? slot = retry != null
         ? EmptyPrimaryPill(key: const ValueKey('reconnect'), label: l10n.viewEmptyReconnect, onTap: retry)
-        : idle != null
-        ? EmptyPrimaryPill(key: ValueKey(idle.label), label: idle.label, onTap: idle.onTap)
+        : idleLabel != null && idleTap != null
+        ? EmptyPrimaryPill(key: ValueKey(idleLabel), label: idleLabel, onTap: idleTap)
         : workspace != null && connected
         ? ConstrainedBox(
             key: const ValueKey('workspace'),
@@ -507,14 +508,12 @@ class ChatEmptyState extends StatelessWidget {
     // Display type carries the pack's heading font, weight and tracking.
     TextStyle glyphStyle(double size, Color color) =>
         theme.textTheme.displaySmall!.copyWith(fontSize: size * scale, height: 1.1, color: color);
+    final webCrossHeroHeight = (compact ? 42 : 56) * scale;
     return switch (emptySpec.heroStyle) {
-      ThemeHeroStyle.whale => WhaleTail(
-        still: true,
-        height: (compact ? 30 : 40) * scale,
-        // Under a pack the tail takes the pack's colour; lifted on dark, where 0.4 sinks into the page.
-        color: themeStyle.pack == null
-            ? whaleColorFor(theme.brightness).withValues(alpha: 0.4)
-            : scheme.primary.withValues(alpha: theme.brightness == Brightness.dark ? 0.6 : 0.45),
+      ThemeHeroStyle.whale => Transform.translate(
+        // Offset slightly left so the face dome and eyes sit optically centred above the greeting.
+        offset: editorial ? Offset.zero : Offset(-webCrossHeroHeight * 0.12, 0),
+        child: WebCrossHeroMark(color: scheme.primary, height: webCrossHeroHeight),
       ),
       ThemeHeroStyle.glyph when glyph != null => Text(glyph, style: glyphStyle(compact ? 32 : 40, scheme.primary)),
       ThemeHeroStyle.seal when glyph != null => Transform.rotate(
@@ -588,8 +587,8 @@ class ChatIdleAction {
   const ChatIdleAction({required this.message, required this.label, required this.onTap});
 
   final String message;
-  final String label;
-  final VoidCallback onTap;
+  final String? label;
+  final VoidCallback? onTap;
 }
 
 class _CollapsibleSuggestions extends StatefulWidget {

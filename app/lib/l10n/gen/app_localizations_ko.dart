@@ -36952,6 +36952,47 @@ class L10nKo extends L10n {
   String get webTargetTabMissing => '이 탭을 찾지 못했어요. 관련 플러그인이 꺼져 있을 수 있어요';
 
   @override
+  String get webCrossLocked => 'Computer locked';
+
+  @override
+  String get webCrossOpenChat => 'Open chat';
+
+  @override
+  String get webCrossAssistantUnavailable => 'The assistant on this computer is unavailable';
+
+  @override
+  String get webCrossSettingsUnavailable => 'This feature is unavailable on the current connection';
+
+  @override
+  String get webCrossProviderManaged => 'Change this in the WebCross model settings on this computer';
+
+  @override
+  String get webCrossWorkflowReviewPreset => 'Workflow Review';
+
+  @override
+  String get webCrossWorkflowReviewDescription =>
+      'Review saved WebCross workflows in read-only mode to check their steps and spot potential issues.';
+
+  @override
+  String get webCrossChatOnDesktop => 'Open this chat on your computer';
+
+  @override
+  String get webCrossStartBrowserChat => 'Start a chat with this browser';
+
+  @override
+  String get webCrossStartTabChat => 'Start a chat with this tab';
+
+  @override
+  String webCrossBrowserChatPrompt(String fleetId) {
+    return 'Use the specified browser for the following task. Browser fleetId=$fleetId.';
+  }
+
+  @override
+  String webCrossTabChatPrompt(String fleetId, String pageId) {
+    return 'Use the specified tab for the following task. Browser fleetId=$fleetId, tab pageId=$pageId.';
+  }
+
+  @override
   String get workshopTitle => '워크숍';
 
   @override

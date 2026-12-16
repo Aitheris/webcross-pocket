@@ -26,7 +26,7 @@ class _Client extends DshClient {
   Stream<DshEvent> watch(String sessionId, {WatchOptions options = const WatchOptions()}) => events.stream;
 
   @override
-  Future<CommandResult> executeCommand(String sessionId, String line) {
+  Future<CommandResult> executeCommand(String sessionId, String line, {bool confirmed = false}) {
     final result = Completer<CommandResult>();
     calls.add(result);
     return result.future;
