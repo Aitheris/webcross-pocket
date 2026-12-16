@@ -76,8 +76,8 @@ void main() {
   for (final (entry, newerChoice) in [
     for (final shortcut in ['native shortcut', 'web shortcut'])
       for (final choice in [null, 'host', 'session']) (shortcut, choice),
-    ('host list', null),
-    ('retry from the host list', null),
+    ('host metadata reload', null),
+    ('retry after invalid host metadata', null),
   ]) {
     final behavior = newerChoice == null
         ? 're-reads saved hosts'
@@ -109,7 +109,7 @@ void main() {
       await container.read(hostsProvider.notifier).ready;
       expect(container.read(hostsProvider).loaded, isFalse);
       store.unavailable = false;
-      final retryInPlace = entry == 'retry from the host list';
+      final retryInPlace = entry == 'retry after invalid host metadata';
       if (retryInPlace) {
         // Keep only this preferences key unreadable while the rest of the page loads.
         await (await SharedPreferences.getInstance()).setInt(HostsController.prefsKey, 1);
@@ -123,11 +123,13 @@ void main() {
       if (retryInPlace) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(HostsController.prefsKey, jsonEncode([_host.toJson()]));
-        final retry = find.byKey(const ValueKey('retry-ssh-host-list'));
-        await tester.scrollUntilVisible(retry, 200, scrollable: find.byType(Scrollable).first);
-        await tester.tap(retry);
+      }
+      if (!entry.endsWith('shortcut')) {
+        expect(find.byKey(const ValueKey('retry-ssh-host-list')), findsNothing);
+        await container.read(hostsProvider.notifier).ready;
         await pumpFrames(tester);
-      } else if (entry.endsWith('shortcut')) {
+        expect(find.text(_host.name), findsNothing);
+      } else {
         Future<void> openChat(HostRef host, String id) async {
           await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
             'dsh/shortcuts',

@@ -47,6 +47,8 @@ class AppearanceEntryTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final accent = ref.watch(uiAccentProvider.select((accent) => accent.value));
+    final pack = ref.watch(appearanceThemePackProvider);
+    final accentLabel = pack?.displayName(Localizations.localeOf(context).languageCode) ?? accent.label;
     final seed = accent.seedFor(Theme.of(context).brightness);
     final mode = switch (ref.watch(uiThemeModeProvider.select((s) => s.value))) {
       ThemeMode.light => l10n.commonLight,
@@ -62,7 +64,7 @@ class AppearanceEntryTile extends ConsumerWidget {
         children: [
           AccentDot(color: seed, size: 10),
           const SizedBox(width: 6),
-          Text('${accent.label} · $mode'),
+          Text('$accentLabel · $mode'),
         ],
       ),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppearancePage())),
@@ -210,7 +212,7 @@ class ThemeModePicker extends ConsumerWidget {
       (ThemeMode.system, l10n.commonFollowSystem),
     ];
     final mode = ref.watch(uiThemeModeProvider);
-    final (light, dark) = _themesFor(ref.watch(accentProvider), ref.watch(activeThemePackProvider));
+    final (light, dark) = _themesFor(ref.watch(accentProvider), ref.watch(appearanceThemePackProvider));
     // The ring sits outside each preview, in [_ModeTile.room]: the padding
     // and gap leave room for it, so previews land 16 from the card and 12
     // apart, column for column with the tile styles below.
@@ -534,8 +536,12 @@ class PalettePicker extends ConsumerWidget {
     final brightness = Theme.of(context).brightness;
     final customAccent = AppAccent.derive(Color(appearance.customColor));
     bool chosen(AppAccent p) => appearance.source == AccentSource.preset && appearance.presetId == p.id;
+    final defaultPalette = ref.watch(defaultThemePaletteProvider);
     final items = [
-      for (final p in AppAccent.presets)
+      for (final p in [
+        if (defaultPalette != null) AppAccent.fromThemePack(defaultPalette),
+        ...AppAccent.presets,
+      ])
         _Swatch(
           label: p.label,
           selected: chosen(p),

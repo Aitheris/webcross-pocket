@@ -28,6 +28,7 @@ import 'ui/fx/waves/distortion_wave.dart';
 import 'ui/settings/font_licenses.dart';
 import 'ui/tavern/tavern_home_page.dart';
 import 'ui/theme/theme.dart';
+import 'webcross/integration/app_overrides.dart';
 
 Future<void> main([List<String> args = const []]) => runWithFrameProbe(() => _startApp(args));
 
@@ -45,6 +46,7 @@ Future<void> _startApp([List<String> args = const []]) async {
   registerFontLicenses();
   // dshgo://open/tavern: the page lives in ui/, which links/ does not import.
   registerPageLink(tavernPageLink, () => const TavernHomePage());
+  registerWebCrossPageLinks();
   // Edge-to-edge with transparent system bars; pages refine the icon brightness
   // through AnnotatedRegion(dshSystemOverlay(...)).
   if (isDesktop) {
@@ -60,7 +62,7 @@ Future<void> _startApp([List<String> args = const []]) async {
   } else {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
-    runApp(const ProviderScope(child: DshApp()));
+    runApp(ProviderScope(overrides: webCrossAppOverrides(), child: const DshApp()));
   }
   _scheduleDeferredWarmup();
 }

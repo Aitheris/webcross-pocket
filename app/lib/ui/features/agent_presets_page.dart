@@ -33,6 +33,12 @@ import '../common/brief_notice.dart';
 class AgentPresetsPage extends ConsumerWidget {
   const AgentPresetsPage({super.key});
 
+  bool _canUseCreator(DshClient? client, List<AgentPresetInfo>? presets) =>
+      client != null &&
+      client.canInstallPlugins &&
+      client.supportsEndpoint('agentPresets/read') &&
+      creatorAvailable(presets);
+
   Future<void> _setDefault(BuildContext context, WidgetRef ref, AgentPresetInfo preset) async {
     final l10n = context.l10n;
     final client = ref.read(activeConnectionProvider).value?.client;
@@ -85,7 +91,9 @@ class AgentPresetsPage extends ConsumerWidget {
 
   Future<void> _show(BuildContext context, WidgetRef ref, AgentPresetInfo preset) async {
     final client = ref.read(activeConnectionProvider).value?.client;
-    final creator = creatorAvailable(ref.read(agentPresetsProvider).value);
+    final canRead = client?.supportsEndpoint('agentPresets/read') == true;
+    final canSetDefault = client?.supportsEndpoint('settings/update') == true;
+    final creator = _canUseCreator(client, ref.read(agentPresetsProvider).value);
     final custom = !builtInAgentPresets.contains(preset.id);
     final hostOnly = hiddenNewChatPresets.contains(preset.id);
     final l10n = context.l10n;
@@ -121,6 +129,7 @@ class AgentPresetsPage extends ConsumerWidget {
                       ),
                     SheetGroup(
                       children: [
+                        if (canSetDefault || preset.isDefault)
                         ListPageRow(
                           icon: preset.isDefault ? AppIcons.isDefault : AppIcons.setDefault,
                           title: defaultAction,
@@ -131,6 +140,7 @@ class AgentPresetsPage extends ConsumerWidget {
                               ? null
                               : () => Navigator.pop(sheet, ('default', null)),
                         ),
+                        if (canRead)
                         ListPageRow(
                           icon: AppIcons.viewConfig,
                           title: context.l10n.featuresPresetViewConfig,
@@ -153,7 +163,7 @@ class AgentPresetsPage extends ConsumerWidget {
                             duration: AppMotion.of(context, AppMotion.standard),
                             curve: AppMotion.std,
                             alignment: Alignment.topCenter,
-                            child: bundle == null
+                            child: bundle == null || (!creator && !removable)
                                 ? const SizedBox(width: double.infinity)
                                 : SheetGroup(
                                     children: [
@@ -209,6 +219,7 @@ class AgentPresetsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final connected = ref.watch(activeConnectionProvider).value?.hasDsh == true;
+    final client = ref.watch(activeConnectionProvider).value?.client;
     final presets = ref.watch(agentPresetsProvider);
     final list = presets.value;
     final chatDefault = defaultPreset(newChatPresets(list));
@@ -219,7 +230,7 @@ class AgentPresetsPage extends ConsumerWidget {
         GlassIconButton(
           icon: AppIcons.add,
           tooltip: l10n.featuresNew,
-          onPressed: connected && creatorAvailable(list)
+          onPressed: _canUseCreator(client, list)
               ? () => unawaited(_edit(context, PresetEditMode.create))
               : null,
         ),

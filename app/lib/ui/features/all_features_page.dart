@@ -4,6 +4,7 @@
 // It holds what you go to do now; settings live in 设置, and the last group
 // is a few shortcuts there plus 全部设置 (settings search over the hub).
 
+import 'feature_widgets.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -33,7 +34,7 @@ import '../settings/search/settings_search.dart' show normalizeQuery;
 import '../settings/search/settings_search_page.dart';
 import '../settings/settings_screen.dart';
 import 'feature_catalog.dart';
-import 'feature_widgets.dart';
+import '../common/session_navigation.dart';
 
 /// Opens DSH Web on a target; tests swap it for a recorder.
 typedef DshWebOpener = void Function(BuildContext context, WidgetRef ref, DshWebTarget target);

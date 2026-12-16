@@ -514,7 +514,9 @@ class _RootGateState extends ConsumerState<RootGate> {
           onRuntimeDone: _afterRuntime,
           onKeyDone: _afterKey,
         );
-      } else if (remoteOnly && ref.watch(activeHostProvider.select((host) => host.isLocal))) {
+      } else if (remoteOnly && widget.home == null &&
+          ref.read(localRuntimeProvider).status is! UnavailableRuntimeStatus &&
+          ref.watch(activeHostProvider.select((host) => host.isLocal))) {
         // No selected host (also after sign-out or removal). Preserve the
         // full build's onboarding choices in case it is installed again.
         child = const RemoteScreen();

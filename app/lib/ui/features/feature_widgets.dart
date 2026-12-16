@@ -7,7 +7,6 @@ import '../../state/account_state.dart' show accountEngineStarterProvider;
 import '../../state/connection_state.dart';
 import '../../state/engine_error_text.dart' show engineErrorReason;
 import '../../state/hosts_state.dart';
-import '../../state/sessions_state.dart';
 import '../common/feature_tile.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -173,12 +172,6 @@ class FeatureNote extends StatelessWidget {
       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary),
     ),
   );
-}
-
-/// Opens [sessionId] in the chat: selects it and returns to the home page.
-void openSessionInChat(BuildContext context, WidgetRef ref, String? sessionId) {
-  ref.read(currentSessionProvider.notifier).select(sessionId);
-  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
 /// Full-width, start-aligned content inside a [SheetGroup] (whose column

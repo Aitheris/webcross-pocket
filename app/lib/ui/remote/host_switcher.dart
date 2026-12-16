@@ -159,6 +159,7 @@ class HostSheet extends ConsumerWidget {
                     ),
                 ],
               ),
+              if (localAvailable || onThisComputer || !noHosts && (ssh.isNotEmpty || direct.isNotEmpty || unmergedRelays.isNotEmpty || computers.isNotEmpty))
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [

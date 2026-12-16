@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../plugins/seams/seams.dart';
 import '../../../state/sessions_state.dart';
-import '../../features/feature_widgets.dart' show openSessionInChat;
+import '../../common/session_navigation.dart';
 import '../islands/island_view.dart';
 
 class SeatIslandView extends ConsumerWidget {

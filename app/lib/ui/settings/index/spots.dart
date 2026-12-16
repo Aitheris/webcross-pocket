@@ -288,14 +288,22 @@ abstract final class SettingsIndex {
   /// Rows that aren't page entries.
   static final List<SettingSpot> rows = List.unmodifiable(_rows);
 
-  /// Every spot: the rows and each page's entry.
+  static Iterable<SettingSpot> get _registeredSpots sync* {
+    for (final page in _pages) {
+      if (page.parent != null) yield page.entry;
+    }
+    yield* _rows;
+  }
+
+  /// 搜索目录。Pocket 隐藏手机本机引擎及其子项和本机账号。
   static final List<SettingSpot> spots = [
-    for (final p in _pages)
-      if (p.parent != null) p.entry,
-    ..._rows,
+    for (final spot in _registeredSpots)
+      if ((spot.opens ?? spot.page) != SettingsPageId.engine &&
+          (spot.opens ?? spot.page) != SettingsPageId.account)
+        spot,
   ];
 
-  static final Map<String, SettingSpot> _byId = {for (final s in spots) s.id: s};
+  static final Map<String, SettingSpot> _byId = {for (final s in _registeredSpots) s.id: s};
 
   static SettingsPageMeta page(SettingsPageId id) => pages[id]!;
 
@@ -304,7 +312,7 @@ abstract final class SettingsIndex {
   static SettingSpot entry(SettingsPageId id) => pages[id]!.entry;
 
   /// The spots on [page], entries to its child pages included.
-  static Iterable<SettingSpot> on(SettingsPageId page) => spots.where((s) => s.page == page);
+  static Iterable<SettingSpot> on(SettingsPageId page) => _registeredSpots.where((s) => s.page == page);
 
   /// The page a `dshgo://open/<id>` link names, by its page links.
   static SettingsPageMeta? pageForLink(String id) => _pages.where((p) => p.links.contains(id)).firstOrNull;
@@ -703,7 +711,7 @@ final _pages = <SettingsPageMeta>[
   ),
   SettingsPageMeta(
     SettingsPageId.about,
-    title: (l) => l.hubAbout,
+    title: (l) => l.webCrossAboutTitle,
     group: _help,
     keywords: (l) => l.searchKwAbout,
     links: const ['about'],
@@ -722,6 +730,20 @@ final _pages = <SettingsPageMeta>[
 
 /// Rows by name, for the pages that draw them.
 abstract final class Spots {
+  static final pocketRepository = SettingSpot(
+    'pocket-repository',
+    page: SettingsPageId.about,
+    title: (l) => l.webCrossAboutRepository,
+    keywords: (l) => l.searchKwStar,
+  );
+
+  static final aboutUpstream = SettingSpot(
+    'about-upstream',
+    page: SettingsPageId.about,
+    title: (l) => l.webCrossAboutUpstream,
+  );
+
+
   // 设置 (the hub).
   static final chatTextSize = SettingSpot(
     'chat-text-size',
@@ -1794,7 +1816,9 @@ final _rows = <SettingSpot>[
   Spots.phoneReturn,
   Spots.phoneBackgroundGuide,
   Spots.pluginsMarket,
+  /* WebCross browser search has no API key form.
   Spots.webSearchKey,
+  */
   Spots.darkMode,
   Spots.accent,
   Spots.tileStyle,
@@ -1818,7 +1842,9 @@ final _rows = <SettingSpot>[
   Spots.petMake,
   Spots.workshop,
   Spots.slimMode,
+  /* Pocket 不索引已隐藏的 DSH 网页模式。
   Spots.uiMode,
+  */
   Spots.startNewChat,
   Spots.foldAfterLines,
   Spots.showMessageTimes,
@@ -1846,6 +1872,7 @@ final _rows = <SettingSpot>[
   Spots.recentPluginCapsules,
   Spots.equalWidthCapsules,
   Spots.tableTint,
+  /* Pocket 不索引已隐藏的 DSH 网页入口和专用设置。
   Spots.webApp,
   Spots.openWeb,
   Spots.mobileWebEnterSends,
@@ -1855,6 +1882,7 @@ final _rows = <SettingSpot>[
   Spots.webCodingView,
   Spots.webCollapse,
   Spots.webBusySend,
+  */
   Spots.refreshRate,
   Spots.keepScreenOn,
   Spots.engineHeapCap,
@@ -1908,10 +1936,13 @@ final _rows = <SettingSpot>[
   Spots.parallelCalls,
   Spots.commandTimeout,
   Spots.version,
+  /* Pocket 的关于页不提供 DSH Go 发布源的更新功能。
   Spots.updateCheck,
   Spots.updateSource,
   Spots.updateAuto,
-  Spots.star,
+  */
+  Spots.pocketRepository,
+  Spots.aboutUpstream,
   Spots.licenses,
   Spots.contributors,
   Spots.projectLicense,

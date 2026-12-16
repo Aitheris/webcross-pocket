@@ -7,6 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../diagnostics/diagnostics_channel.dart';
 import 'runtime_bridge.dart';
 
+final class UnavailableRuntimeStatus extends RuntimeStatus {
+  const UnavailableRuntimeStatus() : super(phase: RuntimePhase.notInstalled, remoteOnly: true);
+}
+
 extension RuntimeMissing on RuntimeStatus {
   /// A remote-only build never offers a local install. A missing version
   /// alone can also mean we haven't received any report yet.

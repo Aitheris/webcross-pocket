@@ -22,6 +22,8 @@ import 'drawer/drawer_destination.dart';
 /// glyph its other ways in use.
 extension DrawerDestinationLook on DrawerDestination {
   IconData get icon => switch (this) {
+    DrawerDestination.webCrossTasks => AppIcons.todo,
+    DrawerDestination.webCrossBrowser => AppIcons.browser,
     DrawerDestination.web => AppIcons.webApp,
     DrawerDestination.remote => AppIcons.remoteHosts,
     DrawerDestination.plugins => AppIcons.plugin,
@@ -38,6 +40,8 @@ extension DrawerDestinationLook on DrawerDestination {
   };
 
   String label(L10n l10n) => switch (this) {
+    DrawerDestination.webCrossTasks => l10n.webCrossTasks,
+    DrawerDestination.webCrossBrowser => l10n.webCrossBrowser,
     DrawerDestination.web => l10n.commonWeb,
     DrawerDestination.remote => l10n.commonRemoteHost,
     DrawerDestination.plugins => l10n.hubPlugins,

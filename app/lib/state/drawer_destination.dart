@@ -2,6 +2,8 @@
 /// Pages the drawer opens; [settingsSearch] is ⚙ held down. 快捷入口 stores
 /// these by [Enum.name], so a rename here is a change to stored preferences.
 enum DrawerDestination {
+  webCrossTasks,
+  webCrossBrowser,
   web,
   remote,
   plugins,

@@ -267,7 +267,8 @@ void main() {
       ]) {
         expect(_ids(old), contains(SettingsIndex.entry(page).id), reason: old);
       }
-      expect(_ids('引擎'), contains(SettingsIndex.entry(SettingsPageId.engine).id));
+      expect(_ids('引擎'), isNot(contains(SettingsIndex.entry(SettingsPageId.engine).id)));
+      expect(_ids(_zh.engineAccountTitle), isNot(contains(SettingsIndex.entry(SettingsPageId.account).id)));
     });
 
     test('「别问我」 and 「自动执行命令」 both find 权限', () {
@@ -286,8 +287,9 @@ void main() {
 
     test('「api key」 finds the account and web search', () {
       final ids = _ids('api key');
-      expect(ids, contains(SettingsIndex.entry(SettingsPageId.account).id));
-      expect(ids, contains(Spots.webSearchKey.id));
+      expect(ids, isNot(contains(SettingsIndex.entry(SettingsPageId.account).id)));
+      expect(ids, isNot(contains(Spots.webSearchKey.id)));
+      expect(_ids('联网搜索'), contains(SettingsIndex.entry(SettingsPageId.webSearch).id));
     });
 
     test('「宠物」: the pets page first', () {

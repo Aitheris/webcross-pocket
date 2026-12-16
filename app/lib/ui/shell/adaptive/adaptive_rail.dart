@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/connection_state.dart' show hostNameProvider;
 import '../../../state/hosts_state.dart' show activeHostProvider;
+import '../../../webcross/integration/entrypoints.dart' show WebCrossRailLinks;
 import '../../chat/chat_header.dart';
 import '../../common/status_dot.dart';
 import '../../remote/host_status.dart';
@@ -60,7 +61,7 @@ class AdaptiveRail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final host = ref.watch(activeHostProvider);
-    final name = ref.watch(hostNameProvider(host)) ?? (host.isLocal ? l10n.commonThisPhone : l10n.commonRemoteHost);
+    final name = ref.watch(hostNameProvider(host)) ?? l10n.commonRemoteHost;
     final status = watchHostStatus(ref, host, showRelayPath: true);
     const gap = SizedBox(height: AdaptiveMetrics.gap);
     return Padding(
@@ -93,6 +94,7 @@ class AdaptiveRail extends ConsumerWidget {
                     tooltip: l10n.shellSearchChats,
                     onPressed: onSearch,
                   ),
+                  const WebCrossRailLinks(),
                 ],
               ),
             ),
@@ -109,6 +111,7 @@ class AdaptiveRail extends ConsumerWidget {
                     badge: StatusDot(tone: status.tone, size: 7),
                   ),
                   gap,
+                  /* Pocket 侧栏只保留电脑浏览器的网页控制入口。
                   GlassIconButton(
                     key: const ValueKey('rail-web'),
                     icon: AppIcons.webApp,
@@ -116,6 +119,7 @@ class AdaptiveRail extends ConsumerWidget {
                     onPressed: onWeb,
                   ),
                   gap,
+                  */
                   GlassIconButton(
                     key: const ValueKey('rail-settings'),
                     icon: AppIcons.settings,

@@ -46,7 +46,7 @@ import '../terminal/terminal_page.dart';
 import '../theme/app_icons.dart';
 import '../web/web_target.dart';
 import '../workspace/workspaces_page.dart';
-import 'feature_widgets.dart' show openSessionInChat;
+import '../common/session_navigation.dart';
 import 'jobs_page.dart';
 import 'permission_page.dart';
 import 'schedules_page.dart';
@@ -359,7 +359,9 @@ final featureSections = <FeatureSection>[
       icon: AppIcons.voice,
       action: _backToChat,
       // l10n:keep DSH Web plugin title aliases used for deep-link matching
+      /* Pocket 隐藏语音输入的 DSH 网页入口。
       web: const DshWebTarget(pluginItem: ['语音输入', 'Voice input']),
+      */
     ),
   ], id: 'plugins'),
   FeatureSection.localized((l10n) => l10n.catalogCommunitySharingSection, [
@@ -418,6 +420,7 @@ final featureSections = <FeatureSection>[
       requiresDsh: true,
       native: (_) => const WorkspacesPage(),
     ),
+    /* Pocket 隐藏单次打开 DSH 网页的功能卡片。
     FeatureItem.localized(
       id: 'web',
       title: (l10n) => l10n.commonWeb,

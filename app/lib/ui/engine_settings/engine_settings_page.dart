@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import '../../links/page_link_registry.dart';
 import '../../state/engine_settings/schema_sections.dart' show namespaceTitle;
 
 import '../features/feature_widgets.dart' show FeatureMessage;
@@ -61,7 +62,8 @@ Widget settingsPageFor(String ns, {String? title}) => switch (ns) {
   'subagent' || 'subagent-model-selection-settings' => const SubagentSettingsPage(),
   'agent-loop' || 'system-prompt' || 'action-cards' => const AgentLoopSettingsPage(),
   'bash-sandbox' || 'pwsh-sandbox' => const ShellSettingsPage(),
-  'web' || 'web-search-deepseek' || 'web-deepseek-api' => const WebSearchSettingsPage(),
+  'web' || 'web-search-deepseek' || 'web-deepseek-api' =>
+    buildRegisteredPage('web-search') ?? const WebSearchSettingsPage(),
   'ui-settings' || 'ui-chat' || 'ui-conversation' || 'session-log-deepseek' => const GeneralSettingsPage(),
   'dsh-media' || 'media' => const MediaSettingsPage(),
   _ => PluginConfigPage(ns: ns, title: title),

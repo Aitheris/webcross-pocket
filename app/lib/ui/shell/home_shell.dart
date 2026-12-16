@@ -26,6 +26,7 @@ import '../../state/workspaces_state.dart' show workspacesProvider;
 import '../../state/agent_backend_state.dart';
 import '../../state/agent_workspace.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
+import '../../webcross/ui/workspace/workspace.dart' show WebCrossDestination, openWebCrossWorkspace;
 import '../bots/bot_alerts.dart';
 import '../common/brief_notice.dart' show showBriefNotice;
 import '../common/fluid_bits.dart' show FluidFadeIn;
@@ -270,7 +271,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     }
     final page = switch (destination) {
       // The active host's DSH Web, as every other 网页版 entry opens it.
-      DrawerDestination.web => null,
+      DrawerDestination.web || DrawerDestination.webCrossTasks || DrawerDestination.webCrossBrowser => null,
       DrawerDestination.remote => const RemoteScreen(),
       DrawerDestination.plugins => const PluginsScreen(),
       DrawerDestination.pluginSettings => const PluginSettingsPage(),
@@ -287,6 +288,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     };
     if (page != null) {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    } else if (destination == DrawerDestination.webCrossTasks || destination == DrawerDestination.webCrossBrowser) {
+      final workspace = destination == DrawerDestination.webCrossTasks ? WebCrossDestination.tasks : WebCrossDestination.browser;
+      unawaited(openWebCrossWorkspace(context, workspace));
     } else if (destination == DrawerDestination.workspaces) {
       unawaited(
         showWorkspaceSheet(
