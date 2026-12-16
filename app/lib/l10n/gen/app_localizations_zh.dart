@@ -36646,6 +36646,46 @@ class L10nZh extends L10n {
   String get webTargetTabMissing => '没找到这个标签页，可能它的插件没开';
 
   @override
+  String get webCrossLocked => '电脑已锁定';
+
+  @override
+  String get webCrossOpenChat => '打开对话';
+
+  @override
+  String get webCrossAssistantUnavailable => '这台电脑的助手暂未就绪';
+
+  @override
+  String get webCrossSettingsUnavailable => '当前桌面版本未开放此功能';
+
+  @override
+  String get webCrossProviderManaged => '请在这台电脑的 WebCross 模型设置中修改';
+
+  @override
+  String get webCrossWorkflowReviewPreset => '工作流审阅';
+
+  @override
+  String get webCrossWorkflowReviewDescription => '以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。';
+
+  @override
+  String get webCrossChatOnDesktop => '请在桌面端处理这条对话';
+
+  @override
+  String get webCrossStartBrowserChat => '用此浏览器发起会话';
+
+  @override
+  String get webCrossStartTabChat => '用此标签页发起会话';
+
+  @override
+  String webCrossBrowserChatPrompt(String fleetId) {
+    return '请在指定浏览器中执行接下来的任务，浏览器标识为 fleetId=$fleetId。';
+  }
+
+  @override
+  String webCrossTabChatPrompt(String fleetId, String pageId) {
+    return '请使用指定标签页执行接下来的任务，浏览器标识为 fleetId=$fleetId，标签页标识为 pageId=$pageId。';
+  }
+
+  @override
   String get workshopTitle => '创意工坊';
 
   @override
