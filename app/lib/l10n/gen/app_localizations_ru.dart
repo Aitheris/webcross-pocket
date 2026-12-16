@@ -43035,6 +43035,21 @@ class L10nRu extends L10n {
   String get webCrossHideToolbar => 'Hide toolbar';
 
   @override
+  String get webCrossProvidersCnHint => 'Supports DeepSeek, Zhipu GLM, Kimi, and MiniMax';
+
+  @override
+  String get webCrossProviderPresetLabel => 'Provider';
+
+  @override
+  String get webCrossProviderEndpointLocked => 'Uses the official China Mainland endpoint';
+
+  @override
+  String get webCrossVoicePresetHintCn => 'Xiaomi MiMo, SiliconFlow, Alibaba Model Studio: just add a key';
+
+  @override
+  String get webCrossVoiceCloudHintCn => 'A compatible cloud transcription API, such as SiliconFlow';
+
+  @override
   String get workshopTitle => 'Мастерская';
 
   @override

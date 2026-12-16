@@ -31,6 +31,7 @@ class ChannelBasicsSection extends StatelessWidget {
     required this.draft,
     required this.enabled,
     required this.isNew,
+    this.presets = channelPresets,
     this.keyLost = false,
     this.keyTail,
     this.endpointError,
@@ -41,6 +42,7 @@ class ChannelBasicsSection extends StatelessWidget {
   });
 
   final ChannelDraft draft;
+  final List<ChannelPreset> presets;
   final bool enabled;
   final bool isNew;
 
@@ -76,7 +78,7 @@ class ChannelBasicsSection extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final preset in channelPresets)
+                      for (final preset in presets)
                         CapsuleChoiceChip(
                           key: ValueKey('channel-preset-${preset.id}'),
                           label: preset.name,
