@@ -47,6 +47,7 @@ class MentionChip extends StatelessWidget {
     MentionKind.folder => AppIcons.folder,
     MentionKind.session => AppIcons.chat,
     MentionKind.plugin => AppIcons.plugin,
+    MentionKind.workflow => AppIcons.workflow,
   };
 
   static String semanticKind(MentionKind kind) => switch (kind) {
@@ -54,6 +55,7 @@ class MentionChip extends StatelessWidget {
     MentionKind.folder => appL10n.chatFolder,
     MentionKind.session => appL10n.chatChat,
     MentionKind.plugin => appL10n.plugslotsChatEntry,
+    MentionKind.workflow => appL10n.botsGlyphWorkflow,
   };
 
   @override

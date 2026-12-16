@@ -90,12 +90,33 @@
   "webCrossWorkflowReviewDescription": "以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。",
   "webCrossChatOnDesktop": "请在桌面端处理这条对话",
   "webCrossAll": "全部",
+  "webCrossAttention": "待处理",
+  "webCrossRunning": "进行中",
+  "webCrossDone": "已结束",
+  "webCrossNoTasks": "暂无任务",
+  "webCrossTaskContents": "任务目录",
+  "webCrossTaskTop": "回到顶部",
+  "webCrossTaskBottom": "前往底部",
+  "webCrossTaskDetail": "任务详情",
+  "webCrossTaskStatusQueued": "等待中",
   "webCrossTaskStatusRunning": "执行中",
+  "webCrossTaskStatusPaused": "已暂停",
+  "webCrossTaskStatusCancelling": "取消中",
   "webCrossTaskStatusSucceeded": "已完成",
   "webCrossTaskStatusFailed": "失败",
   "webCrossTaskStatusCancelled": "已取消",
+  "webCrossTaskStatusInterrupted": "已中断",
+  "webCrossTaskStatusSuperseded": "已替换",
+  "webCrossTaskStatusUnknown": "状态未知",
+  "webCrossTaskSteps": "执行记录",
   "webCrossNoSteps": "暂无记录",
+  "webCrossTaskResult": "任务报告",
+  "webCrossTaskFiles": "产物",
+  "webCrossFileMissing": "文件已不存在",
+  "webCrossFileTooLarge": "文件过大，无法在手机预览",
+  "webCrossFileUnavailable": "文件无法预览",
   "webCrossMore": "加载更多",
+  "webCrossOpenPage": "打开网页",
   "webCrossBrowserTab": "网页",
   "webCrossNoBrowsers": "暂无浏览器",
   "webCrossNoTabs": "暂无标签页",
@@ -198,8 +219,20 @@
   "webCrossFinishPauseHint": "确认后，桌面端可继续执行。",
   "webCrossPauseHandled": "这项操作已处理",
   "webCrossStatusOpen": "已打开",
+  "webCrossNoAttention": "没有待处理事项",
   "webCrossSearchBrowsers": "搜索浏览器或标签页",
   "webCrossNoMatchingBrowsers": "没有匹配的浏览器",
+  "webCrossTaskActionLabel": "{action, select, system_get_capabilities{查询 WebCross 能力} system_register{连接 WebCross} system_disconnect{断开 WebCross 连接} fleet_create{创建浏览器} fleet_list{查看浏览器列表} fleet_status{查询浏览器状态} fleet_close{关闭浏览器} page_create{打开网页} page_get_state{读取页面状态} page_navigate{打开指定网址} page_reload{刷新网页} page_close{关闭网页} page_list{查看打开的网页} page_switch_to{切换网页标签} page_go{跳转历史记录} page_click{点击页面元素} page_screenshot{截取页面画面} page_handle_dialog{处理页面弹窗} input_click{点击指定位置} input_move{移动鼠标} input_type{输入文字} input_press{按下按键} input_scroll{滚动页面} input_select{选择下拉选项} input_drag{拖拽} dom_get_ax_tree{分析页面结构} dom_get_details{查看元素详情} dom_get_img{导出网页图片} dom_inspect_select{检查下拉选项} file_write{保存文件} file_handle_chooser{选择上传文件} download_start{下载文件} download_control{控制下载} download_list{查看下载列表} download_remove{移除下载记录} network_set_cookies{设置网站 Cookie} network_get_cookies{读取网站 Cookie} network_clear_cache{清除网站缓存} runtime_evaluate{执行页面脚本} hitl_request_pause{请求人工确认} hitl_resolve_pause{提交人工确认结果} workflow_execute{执行自动化流程} bookmark_folder{管理书签文件夹} bookmark_list{查看书签列表} bookmark_remove{删除书签} bookmark_rename{重命名书签} bookmark_upsert{保存书签} file_list_presets{查看已授权的文件位置} fleet_set_fpp_policy{设置浏览器指纹保护策略} fleet_set_proxy{设置浏览器代理} history_list{查看浏览历史} history_remove{删除浏览记录} memory_delete{删除记忆} memory_get{读取记忆} memory_list{查看记忆列表} memory_save{保存记忆} network_read_api{查看接口请求记录} network_read_body{读取网络请求或响应正文} network_set_interception{设置网络拦截规则} page_configure{配置网页} system_describe_action{查看动作说明} system_describe_event{查看事件说明} system_list_events{查看事件列表} workflow_cancel{取消自动化流程} workflow_get_guide{查看自动化流程指南} workflow_list{查看自动化流程列表} workflow_pause{暂停自动化流程} workflow_remove{删除自动化流程} workflow_resume{继续执行自动化流程} workflow_status{查看自动化流程状态} workflow_upsert{保存自动化流程} other{{fallback}}}",
+  "@webCrossTaskActionLabel": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "fallback": {
+        "type": "String"
+      }
+    }
+  },
   "webCrossReplacePhone": "更换手机",
   "webCrossReplacePhoneHint": "此账号已登记“{name}”。继续后旧手机将退出登录，原有云端配对将被移除。新手机需要重新配对，电脑上的文件会保留。",
   "@webCrossReplacePhoneHint": {
