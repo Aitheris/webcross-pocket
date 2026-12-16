@@ -15,6 +15,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../webcross/ui/lens/lens_reply.dart';
 import '../../pets/pet_signals.dart' show petHeadroomProvider;
 import '../../plugins/native/native_surface.dart' show nativeTurnNoteProvider;
 import '../../state/agents_state.dart' show hostSessionsProvider, selectConversation;
@@ -1268,8 +1269,10 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     final prompt = branchable && widget.onResend != null
         ? regenerablePrompt(ref.read(chatProvider(widget.sessionId)), item)
         : null;
+    final clean = lensReplyText(item.text);
+    if (clean != item.text) item = replyWithText(item, clean);
     final stamp = replyStampOf(item);
-    final message = AssistantMessage(
+    final original = AssistantMessage(
       item: item,
       showActions: showActions,
       onBranch: branchable ? () => _branch(item) : null,
@@ -1284,6 +1287,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       onTap: stamp == null ? null : () => _toggleStamp(item.key),
       stamp: stamp == null ? null : MessageStampLine(id: item.key, open: _stamp, label: stamp),
     );
+    final message = item.seq == null || item.interrupted
+        ? original
+        : LensReply(session: widget.sessionId, seq: item.seq!, child: original);
     // Always in a scope, so a reply that grows a visual block keeps its
     // State; only replies that carry one pay for working out whether it can
     // still be answered.
