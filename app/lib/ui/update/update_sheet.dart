@@ -146,7 +146,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     }
   }
 
-  static const _buttonSize = Size.fromHeight(48);
+  static const _buttonSize = Size.fromHeight(44);
 
   /// 「导出安装包」: says what signing by hand costs, then copies the verified
   /// download into `Download/DSH-Go` and shows where it landed.
@@ -180,6 +180,9 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
 
   Future<void> _openPage(BuildContext context, Uri? page) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
+    if (ref.read(managedUpdatesProvider) != null) {
+      if (page == null || !await ref.read(appUpdateProvider.notifier).confirmOffer() || !mounted) return;
+    }
     final uri = page ?? githubReleasesPage;
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
     if (!ok) messenger?.showSnackBar(SnackBar(content: Text(appL10n.updateBrowserOpenFailed(uri.host, uri.path))));
@@ -234,6 +237,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
       );
     }
     // The patch's size when one applies: what the download really is.
+    final managed = ref.watch(managedUpdatesProvider);
     final size = update.downloadSize;
     final facts = [
       l10n.updateCurrentVersion(update.current.name),
@@ -256,8 +260,8 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                 children: [
                   Row(
                     children: [
-                      const BrandMark(size: 52, tile: true),
-                      const SizedBox(width: 14),
+                      const ExcludeSemantics(child: BrandMark(size: 44)),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,7 +270,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    update.desktopInstaller ? 'DSH Go ${latest.version.name}' : 'DSH ${latest.version.name}',
+                                    '${managed?.productName ?? (update.desktopInstaller ? 'DSH Go' : 'DSH')} ${latest.version.name}',
                                     style: theme.textTheme.titleLarge,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -301,7 +305,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   if (_status(context, update) case final status?) ...[status, const SizedBox(height: 16)],
                   if (!update.desktopInstaller && !update.busy && (update.task == UpdateTaskPhase.ready ||
                       update.task == UpdateTaskPhase.needsPermission ||
@@ -310,8 +314,11 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                     const SizedBox(height: 16),
                   ],
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-                    child: Text(l10n.updateReleaseNotes, style: SettingsSection.titleStyle(context)),
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                    child: Text(
+                      managed == null ? l10n.updateReleaseNotes : latest.title!,
+                      style: SettingsSection.titleStyle(context),
+                    ),
                   ),
                   SheetGroup(
                     margin: EdgeInsets.zero,
@@ -323,9 +330,9 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                           width: double.infinity,
                           // In the app's language only (Chinese when the
                           // release has none in it).
-                          child: switch (releaseNotesFor(latest, Localizations.localeOf(context).languageCode)) {
+                          child: switch (managed != null ? latest.notes : releaseNotesFor(latest, Localizations.localeOf(context).languageCode)) {
                             '' => Text(l10n.updateNoReleaseNotes, style: theme.textTheme.bodyMedium),
-                            final notes => MarkdownBody(text: notes, selectable: false),
+                            final notes => MarkdownBody(text: notes, selectable: false, scale: 0.875),
                           },
                         ),
                       ),
@@ -344,7 +351,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 16, SheetTitleBar.inset, 8),
+            padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 12, SheetTitleBar.inset, 4),
             child: _actions(context, ref, update),
           ),
         ],
@@ -465,6 +472,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     final colors = DshColors.of(context);
     final scheme = theme.colorScheme;
     if (update.noticeOnly) {
+      if (ref.read(managedUpdatesProvider)?.storeOnly == true) return null;
       return _Notice(
         icon: AppIcons.info,
         background: colors.infoContainer,
@@ -570,15 +578,24 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
 
   Widget _actions(BuildContext context, WidgetRef ref, AppUpdateState update) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final controller = ref.read(appUpdateProvider.notifier);
     void close() => Navigator.of(context).pop();
     final page = update.latest?.pageUrl;
+    final buttonTextStyle = theme.textTheme.labelLarge?.copyWith(fontSize: 13.5);
+    final outlinedStyle = OutlinedButton.styleFrom(minimumSize: _buttonSize, textStyle: buttonTextStyle);
+    final filledStyle = FilledButton.styleFrom(minimumSize: _buttonSize, textStyle: buttonTextStyle);
+    final textButtonStyle = TextButton.styleFrom(
+      minimumSize: const Size(48, 34),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      textStyle: theme.textTheme.labelLarge?.copyWith(fontSize: 13),
+    );
 
     Widget pair(String secondary, VoidCallback? onSecondary, String primary, VoidCallback? onPrimary) => Row(
       children: [
         Expanded(
           child: OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: _buttonSize),
+            style: outlinedStyle,
             onPressed: onSecondary,
             child: Text(secondary),
           ),
@@ -586,7 +603,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
         const SizedBox(width: 12),
         Expanded(
           child: FilledButton(
-            style: FilledButton.styleFrom(minimumSize: _buttonSize),
+            style: filledStyle,
             onPressed: onPrimary,
             child: Text(primary),
           ),
@@ -600,8 +617,10 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         buttons,
+        const SizedBox(height: 4),
         TextButton(
           key: const ValueKey('update-system-installer'),
+          style: textButtonStyle,
           onPressed: () async {
             final messenger = ScaffoldMessenger.maybeOf(context);
             if (!await controller.installWithSystem()) {
@@ -630,7 +649,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
           );
 
     Widget busy(String label) => FilledButton(
-      style: FilledButton.styleFrom(minimumSize: _buttonSize),
+      style: filledStyle,
       onPressed: null,
       child: Text(label),
     );
@@ -644,20 +663,25 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
         children: [
           if (notice == null)
             FilledButton(
-              style: FilledButton.styleFrom(minimumSize: _buttonSize),
+              style: filledStyle,
               onPressed: close,
               child: Text(l10n.commonClose),
             )
           else
-            pair(l10n.commonLater, close, l10n.updateOpenReleasePage, () => unawaited(_openPage(context, notice))),
-          if (!update.isSkipped)
+            pair(l10n.commonLater, close,
+              ref.read(managedUpdatesProvider)?.storeOnly == true ? l10n.webCrossOpenAppStore : l10n.updateOpenReleasePage,
+              () => unawaited(_openPage(context, notice))),
+          if (!update.isSkipped) ...[
+            const SizedBox(height: 4),
             TextButton(
+              style: textButtonStyle,
               onPressed: () {
                 unawaited(controller.skipLatest());
                 close();
               },
               child: Text(l10n.updateSkipVersion),
             ),
+          ],
         ],
       );
     }
@@ -674,12 +698,15 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
       );
     }
     if (update.asset == null) {
+      if (ref.read(managedUpdatesProvider) != null) {
+        return FilledButton(style: filledStyle, onPressed: close, child: Text(l10n.commonClose));
+      }
       return pair(l10n.commonLater, close, l10n.updateOpenReleasePage, () => unawaited(_openPage(context, page)));
     }
     switch (update.task) {
       case UpdateTaskPhase.idle:
         // Public builds also ask for a star here, until the star prompt is answered.
-        final askStar = ref.watch(starPromptGateProvider) && !ref.watch(starPromptProvider).finished;
+        final askStar = ref.watch(managedUpdatesProvider) == null && ref.watch(starPromptGateProvider) && !ref.watch(starPromptProvider).finished;
         void star() => unawaited(
           openStarProject(ProviderScope.containerOf(context, listen: false), ScaffoldMessenger.maybeOf(context)),
         );
@@ -693,7 +720,11 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(minimumSize: _buttonSize, padding: tight),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: _buttonSize,
+                        padding: tight,
+                        textStyle: buttonTextStyle,
+                      ),
                       onPressed: close,
                       child: Text(l10n.commonLater),
                     ),
@@ -702,7 +733,11 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                   Expanded(
                     child: FilledButton.tonalIcon(
                       key: const ValueKey('update-star'),
-                      style: FilledButton.styleFrom(minimumSize: _buttonSize, padding: tight),
+                      style: FilledButton.styleFrom(
+                        minimumSize: _buttonSize,
+                        padding: tight,
+                        textStyle: buttonTextStyle,
+                      ),
                       onPressed: star,
                       icon: const Icon(AppIcons.starProject, size: 18),
                       label: Text(l10n.updateStarProject),
@@ -711,7 +746,11 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: _buttonSize, padding: tight),
+                      style: FilledButton.styleFrom(
+                        minimumSize: _buttonSize,
+                        padding: tight,
+                        textStyle: buttonTextStyle,
+                      ),
                       onPressed: () => unawaited(controller.startDownload()),
                       child: Text(l10n.updateUpdateNow),
                     ),
@@ -720,14 +759,17 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
               )
             else
               pair(l10n.commonLater, close, l10n.updateUpdateNow, () => unawaited(controller.startDownload())),
-            if (!update.isSkipped)
+            if (!update.isSkipped) ...[
+              const SizedBox(height: 4),
               TextButton(
+                style: textButtonStyle,
                 onPressed: () {
                   unawaited(controller.skipLatest());
                   close();
                 },
                 child: Text(l10n.updateSkipVersion),
               ),
+            ],
           ],
         );
       case UpdateTaskPhase.downloading:
@@ -747,7 +789,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
         );
         final buttons = route == UpdateInstallRoute.system && _installUnfinished.contains(update.problem)
             ? withSystemInstaller(install) : install;
-        return update.apkHere ? withExport(buttons) : buttons;
+        return update.apkHere && ref.read(managedUpdatesProvider) == null ? withExport(buttons) : buttons;
       case UpdateTaskPhase.needsPermission:
         if (_route(update) != UpdateInstallRoute.system) {
           return pair(l10n.commonLater, close, l10n.commonInstall,
@@ -761,7 +803,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
           () => unawaited(controller.requestInstallPermission()),
         );
       case UpdateTaskPhase.failed:
-        if (_browserOnly.contains(update.problem)) {
+        if (ref.read(managedUpdatesProvider) == null && _browserOnly.contains(update.problem)) {
           final buttons = pair(l10n.commonClose, close, l10n.updateOpenReleasePage, () => unawaited(_openPage(context, page)));
           return update.apkHere ? withExport(buttons) : buttons;
         }
@@ -769,7 +811,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
           update.loadingInstallStatus || !_validPort ? null : () => _submitInstall(retry: true));
         final buttons = _route(update) == UpdateInstallRoute.system && _systemInstallerHelps.contains(update.problem)
             ? withSystemInstaller(retry) : retry;
-        return update.apkHere ? withExport(buttons) : buttons;
+        return update.apkHere && ref.read(managedUpdatesProvider) == null ? withExport(buttons) : buttons;
     }
   }
 }

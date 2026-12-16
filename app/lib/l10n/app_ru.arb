@@ -11323,6 +11323,7 @@
   "webTargetPageFailed": "Не удалось открыть эту страницу. Открыта главная страница DSH Web.",
   "webConnectHostFirst": "Сначала подключитесь к «{name}», чтобы открыть DSH Web",
   "webTargetTabMissing": "Эта вкладка не найдена — возможно, её плагин выключен.",
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",

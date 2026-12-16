@@ -37630,6 +37630,9 @@ class L10nKo extends L10n {
   String get webTargetTabMissing => '이 탭을 찾지 못했어요. 관련 플러그인이 꺼져 있을 수 있어요';
 
   @override
+  String get webCrossOpenAppStore => 'Go to the App Store';
+
+  @override
   String webCrossTakeoverHint(String name) {
     return '“$name” is using this computer. Continuing disconnects it without stopping desktop tasks.';
   }
