@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../runtime/runtime_state.dart';
 import '../../state/ask_ai.dart';
 import '../../state/compose_inbox.dart';
 import '../../state/connection_state.dart';
@@ -24,24 +25,32 @@ export '../../state/ask_ai.dart' show AskAiTopic;
 /// with the person's say-so — with [topic]'s question in a new conversation's
 /// composer, focused and not sent.
 Future<void> askAi(BuildContext context, AskAiTopic topic) =>
-    askAiQuestion(context, topic.question, guidePage: topic.guidePage);
+    askAiQuestion(context, topic.question, guidePage: topic.guidePage, topic: topic);
 
 /// [askAi] with a question of the person's own (settings search with no
 /// result): [guidePage] rides along where the host takes files.
-Future<void> askAiQuestion(BuildContext context, String question, {String guidePage = freeQuestionGuidePage}) async {
+Future<void> askAiQuestion(
+  BuildContext context,
+  String question, {
+  String guidePage = freeQuestionGuidePage,
+  AskAiTopic? topic,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   if (!await DiscardGuard.confirmLeave(context) || !context.mounted) return;
   Feel.tick();
   final host = container.read(activeHostProvider);
+  final localAvailable = container.read(localRuntimeProvider).available;
   final route = guideRouteFor(
-    local: host.isLocal,
-    filesAllowed: canStageFiles(container.read(activeConnectionProvider).value, host),
+    local: host.isLocal && localAvailable,
+    filesAllowed: (!host.isLocal || localAvailable) && canStageFiles(container.read(activeConnectionProvider).value, host),
   );
   final request = await askAiQuestionRequest(
     question,
     guidePage,
     route: route,
     read: container.read(guidePageReaderProvider),
+    topic: topic,
+    resolveTarget: container.read(guideTargetResolverProvider),
   );
   if (!context.mounted) return;
   // The chat first, then the fill: the composer takes focus on the route

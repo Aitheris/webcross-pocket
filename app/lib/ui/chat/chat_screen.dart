@@ -65,6 +65,7 @@ import '../../state/usage_state.dart';
 import '../../state/voice_state.dart';
 import '../../state/workspaces_state.dart' show selectedWorkspaceProvider, workspaceTitle;
 import '../../usage/usage_stats.dart';
+import '../../webcross/integration/entrypoints.dart' show watchWebCrossEmptyPrompt;
 import '../common/brief_notice.dart';
 import '../common/expandable_toolbar.dart';
 import '../common/fluid_bits.dart';
@@ -115,6 +116,7 @@ import 'reply_feel.dart';
 import 'dock/chat_dock.dart';
 import 'dock/dock_stack.dart';
 import 'dock/timeline_bar.dart';
+import '../../webcross/ui/browser_suggestions.dart';
 import 'empty_state.dart';
 import 'new_chat_options.dart';
 import 'media/generate_mode.dart';
@@ -461,6 +463,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       }
     });
     ref.listenManual(activeConnectionProvider.select((c) => c.value?.client), (_, _) {
+      _mentions.dismiss();
       _dropPreparedPhoneSkill();
       _draftScope = Object();
       // A create failure (and its Host's raw error) belongs to the old client.
@@ -769,7 +772,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       if (owed.permission case final permission?) {
         final CommandResult result;
         try {
-          result = await client.setPermissionPreset(sessionId, permission);
+          result = await client.setPermissionPreset(sessionId, permission, confirmed: true);
         } finally {
           container.invalidate(permissionStateProvider(sessionId));
         }
@@ -1960,6 +1963,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     // one fix rather than a blank list.
     final idleBlank =
         idle != null && sessionId != null && ref.watch(chatProvider(sessionId).select((s) => s.items.isEmpty));
+    final webCrossPrompt = sessionId == null || idleBlank ? watchWebCrossEmptyPrompt(context, ref) : null;
 
     // 只盯顶栏 / 输入条需要的几个字段:流式增量不重建整页。
     final chat = sessionId == null
@@ -2237,6 +2241,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                 if (failureCard) const EngineFailureCard(padding: EdgeInsets.fromLTRB(16, 0, 16, 20)),
                                 ChatEmptyState(
                                   connected: connected,
+                                  subtitle: connected ? l10n.webCrossBrowserGreeting : null,
                                   suggestions: ref.watch(settingsProvider.select((s) => s.chatSuggestions))
                                       ? mergedEmptyStateSuggestions(
                                           context,
@@ -2250,8 +2255,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                   connecting: connAsync.isLoading,
                                   starting: starting,
                                   tidying: tidying,
-                                  idle: idle ?? (conn != null && !conn.hasDsh ? _noDshAction(host) : null),
-                                  onReconnect: connAsync.hasError && !connAsync.isLoading && !failureCard
+                                  idle: webCrossPrompt == null
+                                      ? idle ?? (conn != null && !conn.hasDsh ? _noDshAction(host) : null)
+                                      : ChatIdleAction(
+                                          message: webCrossPrompt.message ?? webCrossPrompt.title,
+                                          label: webCrossPrompt.label,
+                                          onTap: webCrossPrompt.onTap,
+                                        ),
+                                  onReconnect:
+                                      webCrossPrompt == null && connAsync.hasError && !connAsync.isLoading && !failureCard
                                       ? _reconnect
                                       : null,
                                   onSuggestion: _onSuggestion,

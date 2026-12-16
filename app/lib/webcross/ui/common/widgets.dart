@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
+import '../../../performance/refresh_rate.dart';
 import '../../../ui/common/app_sheet.dart';
 import '../../../ui/common/brief_notice.dart';
 import '../../../ui/common/empty_view.dart';
@@ -183,6 +186,83 @@ String desktopFailureTitle(L10n copy, DesktopLinkFailure? failure) => switch (fa
   _ => copy.webCrossLinkUnavailable,
 };
 
+/// Smoothly rotating reconnect icon for active link attempts. Stops at rest
+/// under reduced motion or when the enclosing route/drawer ticker is paused.
+class WebCrossConnectingIcon extends StatefulWidget {
+  const WebCrossConnectingIcon({super.key, this.size = 22, this.color});
+
+  final double size;
+  final Color? color;
+
+  @override
+  State<WebCrossConnectingIcon> createState() => _WebCrossConnectingIconState();
+}
+
+class _WebCrossConnectingIconState extends State<WebCrossConnectingIcon> with SingleTickerProviderStateMixin {
+  static const _turn = Duration(milliseconds: 1400);
+
+  late final AnimationController _spin = AnimationController(vsync: this, duration: _turn);
+  final _passive = PassiveMotionHandle();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  void _sync() {
+    final active = TickerMode.valuesOf(context).enabled && !AppMotion.reduced(context);
+    if (active) {
+      if (!_spin.isAnimating) unawaited(_spin.repeat());
+      _passive.setActive(true);
+    } else {
+      _spin
+        ..stop()
+        ..value = 0;
+      _passive.setActive(false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _passive.dispose();
+    _spin.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(
+      AppIcons.reconnecting,
+      size: widget.size,
+      color: widget.color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    return RepaintBoundary(
+      child: RotationTransition(turns: _spin, child: icon),
+    );
+  }
+}
+
+/// Circular glass badge matching [EmptyView]'s icon slot while animating.
+class WebCrossConnectingBadge extends StatelessWidget {
+  const WebCrossConnectingBadge({super.key, this.compact = false});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = compact ? 48.0 : 64.0;
+    return SizedBox.square(
+      dimension: badge,
+      child: GlassSurface(
+        tier: GlassTier.card,
+        circle: true,
+        child: Center(child: WebCrossConnectingIcon(size: compact ? 22 : 28)),
+      ),
+    );
+  }
+}
+
 /// Full-area connection state view for pages that do not show stale content
 /// while disconnected or reconnecting.
 class DesktopConnectionView extends StatelessWidget {
@@ -205,7 +285,7 @@ class DesktopConnectionView extends StatelessWidget {
     if (status == LinkStatus.connecting) {
       return EmptyView(
         compact: true,
-        art: const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+        art: const WebCrossConnectingBadge(compact: true),
         title: copy.webCrossConnecting,
       );
     }
@@ -213,10 +293,11 @@ class DesktopConnectionView extends StatelessWidget {
     final verifyFailed = !retrying && failure == DesktopLinkFailure.verification && onPair != null;
     return EmptyView(
       compact: true,
+      art: retrying ? const WebCrossConnectingBadge(compact: true) : null,
       icon: verifyFailed
           ? AppIcons.qrCode
           : retrying
-          ? AppIcons.reconnecting
+          ? null
           : AppIcons.disconnected,
       title: desktopFailureTitle(copy, failure),
       message: verifyFailed
@@ -258,11 +339,12 @@ class DesktopConnectionBanner extends StatelessWidget {
       margin: margin,
       children: [
         ListPageRow(
-          icon: connecting || retrying ? AppIcons.reconnecting : AppIcons.disconnected,
+          icon: connecting || retrying ? null : AppIcons.disconnected,
+          leading: connecting || retrying ? const WebCrossConnectingIcon(size: 20) : null,
           title: connecting ? copy.webCrossConnecting : desktopFailureTitle(copy, failure),
           subtitle: retrying ? copy.remoteReconnecting : null,
           trailing: connecting
-              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              ? null
               : TextButton(
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, 36),

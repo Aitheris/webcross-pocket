@@ -37566,10 +37566,56 @@ class L10nJa extends L10n {
   String get webTargetTabMissing => 'このタブが見つかりませんでした。対応プラグインが無効になっている可能性があります';
 
   @override
+  String get webCrossBrowserGreeting => 'What would you like your browser to do today?';
+
+  @override
+  String get webCrossSuggestResearch => 'Research';
+
+  @override
+  String get webCrossSuggestResearchHint => 'Find key facts';
+
+  @override
+  String get webCrossSuggestResearchPrompt =>
+      'Use the browser to find five important AI news stories from the past week. Include a summary, publication date and source link for each.';
+
+  @override
+  String get webCrossSuggestCompare => 'Compare prices';
+
+  @override
+  String get webCrossSuggestCompareHint => 'Check stores';
+
+  @override
+  String get webCrossSuggestComparePrompt =>
+      'Search JD.com and Taobao for AirPods Pro 3. Compare identical models in a table with prices, sellers, discounts and product links.';
+
+  @override
+  String get webCrossSuggestSummary => 'Summarize';
+
+  @override
+  String get webCrossSuggestSummaryHint => 'Read this page';
+
+  @override
+  String get webCrossSuggestSummaryPrompt =>
+      'Read the current browser tab and summarize the main points and key figures in plain English.';
+
+  @override
+  String get webCrossSuggestCollect => 'Collect data';
+
+  @override
+  String get webCrossSuggestCollectHint => 'Build a table';
+
+  @override
+  String get webCrossSuggestCollectPrompt =>
+      'Open GitHub Trending and list today’s top 10 repositories in a table with names, descriptions, programming languages, stars gained today and links.';
+
+  @override
   String get webCrossPrivacyPolicy => 'Privacy Policy';
 
   @override
   String get webCrossRelay => 'Server relay';
+
+  @override
+  String get webCrossUseRelay => 'Connect via relay';
 
   @override
   String get webCrossRetryDirect => 'Try direct connection';
@@ -37582,7 +37628,43 @@ class L10nJa extends L10n {
   String get webCrossRelayDisabled => 'Server relay is not enabled for this account. Try a direct connection.';
 
   @override
+  String get webCrossTasks => 'Tasks';
+
+  @override
   String get webCrossBrowser => 'Browser control';
+
+  @override
+  String get webCrossPaletteOrange => 'Orange';
+
+  @override
+  String get webCrossAboutTitle => 'About WebCross';
+
+  @override
+  String get webCrossAboutDescription => 'View and control desktop tasks, browsers, and sessions.';
+
+  @override
+  String get webCrossAboutProjects => 'Open-source credits';
+
+  @override
+  String get webCrossAboutRepository => 'Source repository';
+
+  @override
+  String get webCrossAboutUpstream => 'DSH Go source code';
+
+  @override
+  String get webCrossAboutUpstreamHint => 'Upstream open-source project';
+
+  @override
+  String get webCrossAboutAuthor => 'Original author';
+
+  @override
+  String get webCrossAboutWebsite => 'Official website';
+
+  @override
+  String get webCrossAboutDisclaimer => 'Built on open-source DSH Go (AGPL-3.0)';
+
+  @override
+  String get webCrossAboutFooter => 'WebCross open-source software (AGPL-3.0)';
 
   @override
   String get webCrossSignIn => 'Sign in to WebCross';
@@ -37690,6 +37772,12 @@ class L10nJa extends L10n {
   String get webCrossRateLimited => 'Too many attempts. Try again later';
 
   @override
+  String get webCrossComputers => 'Choose a computer';
+
+  @override
+  String get webCrossNoComputers => 'No computers paired';
+
+  @override
   String get webCrossPair => 'Scan to pair';
 
   @override
@@ -37744,6 +37832,21 @@ class L10nJa extends L10n {
   String get webCrossPairWaitingHint => 'Approve this phone in WebCross on your computer';
 
   @override
+  String get webCrossUnbind => 'Unpair';
+
+  @override
+  String get webCrossUnbindHint => 'Scan a new pairing code to reconnect this computer.';
+
+  @override
+  String get webCrossConnected => 'Connected';
+
+  @override
+  String get webCrossLanDirect => 'LAN';
+
+  @override
+  String get webCrossDirect => 'Direct connection';
+
+  @override
   String get webCrossConnecting => 'Connecting';
 
   @override
@@ -37782,6 +37885,13 @@ class L10nJa extends L10n {
   @override
   String get webCrossWorkflowReviewDescription =>
       'Review saved WebCross workflows in read-only mode to check their steps and spot potential issues.';
+
+  @override
+  String get webCrossBrowserSearchGuide =>
+      'Select your paired computer in a WebCross conversation, then tell the assistant what to look up. For example: “Use the browser to find this product’s official documentation and include links to your sources.”';
+
+  @override
+  String get webCrossBrowserSearchOpenHint => 'View the browser and follow the search on your computer';
 
   @override
   String get webCrossChatOnDesktop => 'Open this chat on your computer';
