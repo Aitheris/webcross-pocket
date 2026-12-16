@@ -69742,11 +69742,35 @@ abstract class L10n {
   /// **'隐私政策'**
   String get webCrossPrivacyPolicy;
 
+  /// No description provided for @webCrossRelay.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器中转'**
+  String get webCrossRelay;
+
+  /// No description provided for @webCrossRetryDirect.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新尝试直连'**
+  String get webCrossRetryDirect;
+
+  /// No description provided for @webCrossRelayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'中转支持会话、只读文件传输和浏览器及标签页管理。实时预览和网页内操控需要直连。'**
+  String get webCrossRelayHint;
+
   /// No description provided for @webCrossRelayDisabled.
   ///
   /// In zh, this message translates to:
   /// **'当前账号未开启服务器中转，请尝试直连。'**
   String get webCrossRelayDisabled;
+
+  /// No description provided for @webCrossBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'网页操控'**
+  String get webCrossBrowser;
 
   /// No description provided for @webCrossSignIn.
   ///
@@ -70066,6 +70090,18 @@ abstract class L10n {
   /// **'电脑已锁定'**
   String get webCrossLocked;
 
+  /// No description provided for @webCrossUnlockAndRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'请解锁桌面后重试'**
+  String get webCrossUnlockAndRetry;
+
+  /// No description provided for @webCrossDesktopBusy.
+  ///
+  /// In zh, this message translates to:
+  /// **'桌面端正忙，请重试。'**
+  String get webCrossDesktopBusy;
+
   /// No description provided for @webCrossVerifyFailed.
   ///
   /// In zh, this message translates to:
@@ -70120,11 +70156,239 @@ abstract class L10n {
   /// **'请在桌面端处理这条对话'**
   String get webCrossChatOnDesktop;
 
+  /// No description provided for @webCrossAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get webCrossAll;
+
+  /// No description provided for @webCrossTaskStatusRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'执行中'**
+  String get webCrossTaskStatusRunning;
+
+  /// No description provided for @webCrossTaskStatusSucceeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成'**
+  String get webCrossTaskStatusSucceeded;
+
+  /// No description provided for @webCrossTaskStatusFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'失败'**
+  String get webCrossTaskStatusFailed;
+
+  /// No description provided for @webCrossTaskStatusCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消'**
+  String get webCrossTaskStatusCancelled;
+
+  /// No description provided for @webCrossNoSteps.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无记录'**
+  String get webCrossNoSteps;
+
   /// No description provided for @webCrossMore.
   ///
   /// In zh, this message translates to:
   /// **'加载更多'**
   String get webCrossMore;
+
+  /// No description provided for @webCrossBrowserTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'网页'**
+  String get webCrossBrowserTab;
+
+  /// No description provided for @webCrossNoBrowsers.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无浏览器'**
+  String get webCrossNoBrowsers;
+
+  /// No description provided for @webCrossNoTabs.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无标签页'**
+  String get webCrossNoTabs;
+
+  /// No description provided for @webCrossExpandTabs.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开查看标签页'**
+  String get webCrossExpandTabs;
+
+  /// No description provided for @webCrossCollapseTabs.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起标签页'**
+  String get webCrossCollapseTabs;
+
+  /// No description provided for @webCrossStartBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开浏览器'**
+  String get webCrossStartBrowser;
+
+  /// No description provided for @webCrossCloseBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭浏览器'**
+  String get webCrossCloseBrowser;
+
+  /// No description provided for @webCrossCloseBrowserHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭会中断这个浏览器内的操作。'**
+  String get webCrossCloseBrowserHint;
+
+  /// No description provided for @webCrossBrowserStarting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在启动'**
+  String get webCrossBrowserStarting;
+
+  /// No description provided for @webCrossBrowserClosing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在关闭'**
+  String get webCrossBrowserClosing;
+
+  /// No description provided for @webCrossBrowserStopped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭'**
+  String get webCrossBrowserStopped;
+
+  /// No description provided for @webCrossBrowserChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在核对状态'**
+  String get webCrossBrowserChecking;
+
+  /// No description provided for @webCrossBrowserLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'已达到浏览器运行上限'**
+  String get webCrossBrowserLimit;
+
+  /// No description provided for @webCrossBrowserOpenFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开浏览器失败'**
+  String get webCrossBrowserOpenFailed;
+
+  /// No description provided for @webCrossBrowserCloseFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭浏览器失败'**
+  String get webCrossBrowserCloseFailed;
+
+  /// No description provided for @webCrossBrowserOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'浏览器暂不可用'**
+  String get webCrossBrowserOffline;
+
+  /// No description provided for @webCrossBrowserHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作记录'**
+  String get webCrossBrowserHistory;
+
+  /// No description provided for @webCrossNewerActions.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看较新的操作'**
+  String get webCrossNewerActions;
+
+  /// No description provided for @webCrossLatestActions.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回最新记录'**
+  String get webCrossLatestActions;
+
+  /// No description provided for @webCrossPreviewLive.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时画面'**
+  String get webCrossPreviewLive;
+
+  /// No description provided for @webCrossPreviewFrames.
+  ///
+  /// In zh, this message translates to:
+  /// **'定时截图'**
+  String get webCrossPreviewFrames;
+
+  /// No description provided for @webCrossRefreshBrowsers.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步浏览器信息'**
+  String get webCrossRefreshBrowsers;
+
+  /// No description provided for @webCrossPreviewRealtimeMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时'**
+  String get webCrossPreviewRealtimeMode;
+
+  /// No description provided for @webCrossPreviewReceivedRate.
+  ///
+  /// In zh, this message translates to:
+  /// **'{rate} 帧/秒'**
+  String webCrossPreviewReceivedRate(String rate);
+
+  /// No description provided for @webCrossShowFrameRate.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示帧率'**
+  String get webCrossShowFrameRate;
+
+  /// No description provided for @webCrossHideFrameRate.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏帧率'**
+  String get webCrossHideFrameRate;
+
+  /// No description provided for @webCrossPreviewLowFrequencyMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图'**
+  String get webCrossPreviewLowFrequencyMode;
+
+  /// No description provided for @webCrossPreviewChoppy.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时画面卡顿'**
+  String get webCrossPreviewChoppy;
+
+  /// No description provided for @webCrossPreviewLiveUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时画面暂不可用'**
+  String get webCrossPreviewLiveUnavailable;
+
+  /// No description provided for @webCrossPreviewSwitchToFrames.
+  ///
+  /// In zh, this message translates to:
+  /// **'切到截图'**
+  String get webCrossPreviewSwitchToFrames;
+
+  /// No description provided for @webCrossPreviewRetryLive.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试实时'**
+  String get webCrossPreviewRetryLive;
+
+  /// No description provided for @webCrossPreviewEndControlHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'切到截图模式会结束远程操控'**
+  String get webCrossPreviewEndControlHint;
 
   /// No description provided for @webCrossStartBrowserChat.
   ///
@@ -70150,6 +70414,270 @@ abstract class L10n {
   /// **'请使用指定标签页执行接下来的任务，浏览器标识为 fleetId={fleetId}，标签页标识为 pageId={pageId}。'**
   String webCrossTabChatPrompt(String fleetId, String pageId);
 
+  /// No description provided for @webCrossNewTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建标签页'**
+  String get webCrossNewTab;
+
+  /// No description provided for @webCrossCurrentTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前标签页'**
+  String get webCrossCurrentTab;
+
+  /// No description provided for @webCrossTabUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'网址'**
+  String get webCrossTabUrl;
+
+  /// No description provided for @webCrossInvalidTabUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入有效的网页地址'**
+  String get webCrossInvalidTabUrl;
+
+  /// No description provided for @webCrossCreateTabFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法新建标签页，请重试'**
+  String get webCrossCreateTabFailed;
+
+  /// No description provided for @webCrossCloseTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭标签页'**
+  String get webCrossCloseTab;
+
+  /// No description provided for @webCrossCloseTabConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭此标签页？'**
+  String get webCrossCloseTabConfirm;
+
+  /// No description provided for @webCrossCloseTabFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法关闭标签页，请重试'**
+  String get webCrossCloseTabFailed;
+
+  /// No description provided for @webCrossCloseTabCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签页仍然打开，请检查电脑上的页面'**
+  String get webCrossCloseTabCancelled;
+
+  /// No description provided for @webCrossTabBusy.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签页正在使用中，请稍后再试'**
+  String get webCrossTabBusy;
+
+  /// No description provided for @webCrossPreviewStill.
+  ///
+  /// In zh, this message translates to:
+  /// **'快照'**
+  String get webCrossPreviewStill;
+
+  /// No description provided for @webCrossPreviewWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在连接画面'**
+  String get webCrossPreviewWaiting;
+
+  /// No description provided for @webCrossPreviewUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'画面暂不可用'**
+  String get webCrossPreviewUnavailable;
+
+  /// No description provided for @webCrossFullscreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'全屏操控'**
+  String get webCrossFullscreen;
+
+  /// No description provided for @webCrossPreviousTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一个标签页'**
+  String get webCrossPreviousTab;
+
+  /// No description provided for @webCrossNextTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一个标签页'**
+  String get webCrossNextTab;
+
+  /// No description provided for @webCrossStartControl.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始操控'**
+  String get webCrossStartControl;
+
+  /// No description provided for @webCrossEndControl.
+  ///
+  /// In zh, this message translates to:
+  /// **'结束操控'**
+  String get webCrossEndControl;
+
+  /// No description provided for @webCrossControlUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前无法接管网页'**
+  String get webCrossControlUnavailable;
+
+  /// No description provided for @webCrossKeyboard.
+  ///
+  /// In zh, this message translates to:
+  /// **'常用键'**
+  String get webCrossKeyboard;
+
+  /// No description provided for @webCrossMoveKeyboard.
+  ///
+  /// In zh, this message translates to:
+  /// **'拖动键盘'**
+  String get webCrossMoveKeyboard;
+
+  /// No description provided for @webCrossKeyLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'左方向键'**
+  String get webCrossKeyLeft;
+
+  /// No description provided for @webCrossKeyUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'上方向键'**
+  String get webCrossKeyUp;
+
+  /// No description provided for @webCrossKeyDown.
+  ///
+  /// In zh, this message translates to:
+  /// **'下方向键'**
+  String get webCrossKeyDown;
+
+  /// No description provided for @webCrossKeyRight.
+  ///
+  /// In zh, this message translates to:
+  /// **'右方向键'**
+  String get webCrossKeyRight;
+
+  /// No description provided for @webCrossKeyBackspace.
+  ///
+  /// In zh, this message translates to:
+  /// **'退格'**
+  String get webCrossKeyBackspace;
+
+  /// No description provided for @webCrossKeyDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get webCrossKeyDelete;
+
+  /// No description provided for @webCrossKeyEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'回车'**
+  String get webCrossKeyEnter;
+
+  /// No description provided for @webCrossKeyTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tab'**
+  String get webCrossKeyTab;
+
+  /// No description provided for @webCrossEnterText.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入文字'**
+  String get webCrossEnterText;
+
+  /// No description provided for @webCrossKeyUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法发送按键'**
+  String get webCrossKeyUnavailable;
+
+  /// No description provided for @webCrossSelectText.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择文字'**
+  String get webCrossSelectText;
+
+  /// No description provided for @webCrossPasteText.
+  ///
+  /// In zh, this message translates to:
+  /// **'粘贴文字'**
+  String get webCrossPasteText;
+
+  /// No description provided for @webCrossCopyUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法复制选中文字'**
+  String get webCrossCopyUnavailable;
+
+  /// No description provided for @webCrossPasteUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法发送剪贴板文字'**
+  String get webCrossPasteUnavailable;
+
+  /// No description provided for @webCrossNoSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'未选中文字'**
+  String get webCrossNoSelection;
+
+  /// No description provided for @webCrossCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制'**
+  String get webCrossCopied;
+
+  /// No description provided for @webCrossPagePaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'网页等待人工处理'**
+  String get webCrossPagePaused;
+
+  /// No description provided for @webCrossFinishPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认已处理'**
+  String get webCrossFinishPause;
+
+  /// No description provided for @webCrossFinishPauseHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认后，桌面端可继续执行。'**
+  String get webCrossFinishPauseHint;
+
+  /// No description provided for @webCrossPauseHandled.
+  ///
+  /// In zh, this message translates to:
+  /// **'这项操作已处理'**
+  String get webCrossPauseHandled;
+
+  /// No description provided for @webCrossStatusOpen.
+  ///
+  /// In zh, this message translates to:
+  /// **'已打开'**
+  String get webCrossStatusOpen;
+
+  /// No description provided for @webCrossSearchBrowsers.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索浏览器或标签页'**
+  String get webCrossSearchBrowsers;
+
+  /// No description provided for @webCrossNoMatchingBrowsers.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的浏览器'**
+  String get webCrossNoMatchingBrowsers;
+
   /// No description provided for @webCrossReplacePhone.
   ///
   /// In zh, this message translates to:
@@ -70161,6 +70689,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'此账号已登记“{name}”。继续后旧手机将退出登录，原有云端配对将被移除。新手机需要重新配对，电脑上的文件会保留。'**
   String webCrossReplacePhoneHint(String name);
+
+  /// No description provided for @webCrossShowToolbar.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开顶部工具栏'**
+  String get webCrossShowToolbar;
+
+  /// No description provided for @webCrossHideToolbar.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起顶部工具栏'**
+  String get webCrossHideToolbar;
 
   /// No description provided for @workshopTitle.
   ///
