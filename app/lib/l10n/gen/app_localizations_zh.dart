@@ -25110,7 +25110,7 @@ class L10nZh extends L10n {
   String get searchKwDiagnostics => '日志,排障,诊断包,问题反馈,报错';
 
   @override
-  String get searchKwModels => '模型渠道,渠道,供应商,换模型,OpenRouter,ChatGPT,Claude';
+  String get searchKwModels => '模型渠道,渠道,供应商,换模型,DeepSeek,智谱,GLM,Kimi,MiniMax';
 
   @override
   String get searchKwEngineParams => '引擎设置,高级,参数,子代理,命令执行';
@@ -36910,6 +36910,21 @@ class L10nZh extends L10n {
 
   @override
   String get webCrossHideToolbar => '收起顶部工具栏';
+
+  @override
+  String get webCrossProvidersCnHint => '支持 DeepSeek、智谱 GLM、Kimi、MiniMax';
+
+  @override
+  String get webCrossProviderPresetLabel => '服务商';
+
+  @override
+  String get webCrossProviderEndpointLocked => '使用官方国内接口地址';
+
+  @override
+  String get webCrossVoicePresetHintCn => '小米 MiMo、硅基流动、阿里云百炼：填个 Key 就能用';
+
+  @override
+  String get webCrossVoiceCloudHintCn => '兼容的云端语音转写接口，例如硅基流动';
 
   @override
   String get workshopTitle => '创意工坊';

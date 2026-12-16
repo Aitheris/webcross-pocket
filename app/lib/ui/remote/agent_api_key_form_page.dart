@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
+import '../../webcross/state/distribution_policy.dart';
 import '../../state/providers_state.dart' show normalizeProviderKey;
 import '../common/capsule_chip.dart';
 import '../common/discard_guard.dart';
@@ -35,6 +36,7 @@ const _claudeVendors = <_Preset>[
   (name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/anthropic', model: 'deepseek-flash[1m]'),
   (name: 'Kimi', baseUrl: 'https://api.moonshot.cn/anthropic', model: 'kimi-k3[1m]'),
   (name: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/anthropic', model: 'glm-5.4[1m]'),
+  (name: 'MiniMax', baseUrl: 'https://api.minimaxi.com/anthropic', model: 'MiniMax-M2.7'),
 ];
 // Codex only speaks the Responses API, which few relays serve.
 const _codexOfficial = (name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: '');
@@ -102,15 +104,20 @@ class _AgentApiKeyFormPageState extends ConsumerState<AgentApiKeyFormPage> with 
   void initState() {
     super.initState();
     final existing = widget.existing;
+    final allowForeign = ref.read(distributionPolicyProvider).allowForeignAgentPresets;
     if (_endpoint) {
       _fill(null);
       _label.text = existing?.name ?? '';
       _url.text = existing?.baseUrl ?? '';
       _model.text = existing?.model ?? '';
     } else if (existing == null) {
-      _fill(_official);
+      _fill(allowForeign ? _official : (_vendors.isNotEmpty ? _vendors.first : null));
     } else {
-      _fill(_keyOnly ? _official : [_official, ..._vendors].where((p) => p.baseUrl == existing.baseUrl).firstOrNull);
+      _fill(
+        _keyOnly
+            ? _official
+            : [if (allowForeign) _official, ..._vendors].where((p) => p.baseUrl == existing.baseUrl).firstOrNull,
+      );
       _url.text = existing.baseUrl ?? '';
       _model.text = existing.model ?? '';
     }
@@ -206,6 +213,7 @@ class _AgentApiKeyFormPageState extends ConsumerState<AgentApiKeyFormPage> with 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final allowForeign = ref.watch(distributionPolicyProvider).allowForeignAgentPresets;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = DshColors.of(context);
@@ -261,11 +269,12 @@ class _AgentApiKeyFormPageState extends ConsumerState<AgentApiKeyFormPage> with 
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          CapsuleChoiceChip(
-                            label: _keyOnly ? _gemini.name : l10n.agentApiKeyOfficial,
-                            selected: _preset == _official,
-                            onSelected: () => _pick(_official),
-                          ),
+                          if (allowForeign)
+                            CapsuleChoiceChip(
+                              label: _keyOnly ? _gemini.name : l10n.agentApiKeyOfficial,
+                              selected: _preset == _official,
+                              onSelected: () => _pick(_official),
+                            ),
                           for (final vendor in _vendors)
                             CapsuleChoiceChip(
                               label: vendor.name,

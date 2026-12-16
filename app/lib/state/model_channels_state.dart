@@ -9,6 +9,7 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'connection_state.dart';
+import '../webcross/state/distribution_policy.dart';
 import 'providers_state.dart';
 
 /// The active Host's channels and the agents they can go to; null without a
@@ -76,12 +77,24 @@ const channelPresets = <ChannelPreset>[
     piProvider: 'zai-coding-cn',
   ),
   (
+    id: 'minimax',
+    name: 'MiniMax',
+    endpoints: {'anthropic': 'https://api.minimaxi.com/anthropic', 'openai': 'https://api.minimaxi.com/v1'},
+    models: ['MiniMax-M2.7'],
+    piProvider: 'minimax-cn',
+  ),
+  (
     id: 'openrouter',
     name: 'OpenRouter',
     endpoints: {'openai': 'https://openrouter.ai/api/v1'},
     models: [],
     piProvider: 'openrouter',
   ),
+];
+
+List<ChannelPreset> channelPresetsFor(DistributionPolicy policy) => [
+  for (final preset in channelPresets)
+    if (policy.allowsAgentChannelPreset(preset.id)) preset,
 ];
 
 /// The protocols a channel can answer on, in the order the form lists them.
