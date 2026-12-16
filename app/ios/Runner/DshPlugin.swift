@@ -112,8 +112,21 @@ final class DshPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
     options connectionOptions: UIScene.ConnectionOptions?
   ) -> Bool {
     connectionOptions?.urlContexts.forEach { open($0.url) }
+    connectionOptions?.userActivities.forEach { _ = openPairingLink($0) }
     if let item = connectionOptions?.shortcutItem { _ = shortcuts.perform(item) }
     return false
+  }
+
+  @objc(scene:continueUserActivity:)
+  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) -> Bool {
+    return openPairingLink(userActivity)
+  }
+
+  private func openPairingLink(_ activity: NSUserActivity) -> Bool {
+    guard activity.activityType == NSUserActivityTypeBrowsingWeb,
+          let url = activity.webpageURL, url.path == "/pocket/pair" else { return false }
+    links.open(url)
+    return true
   }
 
   @objc(scene:openURLContexts:)
