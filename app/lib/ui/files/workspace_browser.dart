@@ -62,6 +62,7 @@ String workspaceErrorText(Object error) {
     'workspace-file/outside-workspace' => appL10n.botsOutsideWorkspace,
     'workspace-file/not-directory' => appL10n.botsNotFolder,
     'offline' => appL10n.commonEngineUnreachable,
+    'desktop-locked' => appL10n.webCrossLocked,
     'gateway/lookup-not-found' => appL10n.botsChatNotFound,
     _ when code.startsWith('gateway/') || code == 'METHOD_NOT_ALLOWED' => appL10n.botsBrowseUnsupported,
     _ => appL10n.botsFolderReadFailed,

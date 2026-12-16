@@ -80,16 +80,20 @@ class AppearanceController extends Notifier<AppearanceSettings> {
   @override
   AppearanceSettings build() {
     _loaded = _load();
-    return const AppearanceSettings();
+    return AppearanceSettings(presetId: ref.read(defaultThemePaletteProvider)?.id ?? const AppearanceSettings().presetId);
   }
 
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final source = AccentSource.values.asNameMap()[prefs.getString(_sourceKey)] ?? AccentSource.preset;
+      final defaultPalette = ref.read(defaultThemePaletteProvider);
+      final savedPreset = prefs.getString(_presetKey);
       state = AppearanceSettings(
         source: source,
-        presetId: AppAccent.preset(prefs.getString(_presetKey)).id,
+        presetId: defaultPalette != null && (savedPreset == null || savedPreset == defaultPalette.id)
+            ? defaultPalette.id
+            : AppAccent.preset(savedPreset).id,
         customColor: prefs.getInt(_customKey) ?? AppearanceSettings.defaultCustom,
         themePackId: prefs.getString(_themePackKey),
         loaded: true,
@@ -267,12 +271,31 @@ final activeThemeFontsProvider = Provider<Map<String, String>>((ref) {
   return ref.watch(themeLoadedFontsProvider(id)).value ?? const {};
 });
 
+/// 产品提供的默认配色预设。
+final defaultThemePaletteProvider = Provider<ThemePack?>((_) => null);
+
+/// 应用和外观预览使用的主题包。用户启用的主题包优先。
+final effectiveThemePackProvider = Provider<ThemePack?>((ref) {
+  final pack = ref.watch(activeThemePackProvider);
+  if (pack != null) return pack;
+
+  final palette = ref.watch(defaultThemePaletteProvider);
+  if (palette == null) return null;
+  final settings = ref.watch(appearanceProvider);
+  if (settings.source != AccentSource.preset ||
+      settings.presetId != palette.id ||
+      (settings.themePackId?.isNotEmpty ?? false)) {
+    return null;
+  }
+  return palette;
+});
+
 /// 当前生效的配色。壁纸色还没读到(或读不到)时先用上一次的预设。
 /// 临时预览期间严禁把临时主色写入 SharedPreferences（`appearance.notify_color`）。
 final accentProvider = Provider<AppAccent>((ref) {
   final previewing = ref.watch(themePreviewOverrideProvider) != null;
   final s = ref.watch(appearanceProvider);
-  final themePack = ref.watch(activeThemePackProvider);
+  final themePack = ref.watch(effectiveThemePackProvider);
   if (themePack != null) {
     final packAccent = AppAccent.fromThemePack(themePack);
     if (s.loaded && !previewing) unawaited(_publishNotifyColor(packAccent));

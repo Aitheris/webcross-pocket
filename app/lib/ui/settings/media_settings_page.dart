@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../runtime/local_footprint.dart' show UnavailableRuntimeStatus;
+import '../../runtime/runtime_state.dart';
 import '../../state/engine_settings_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/media_generation.dart';
@@ -113,19 +115,20 @@ class MediaInstallPrompt extends ConsumerWidget {
     final entry = ref.watch(mediaMarketEntryProvider);
     final job = entry == null ? null : ref.watch(pluginInstallsProvider.select((jobs) => jobs[entry.name]));
     // Installed and off still has the plugin pages to go to; otherwise this engine has no way to get it.
-    final refused =
-        (ref.watch(pluginHostProvider)?.installRefused ?? false) &&
-        !(ref
-                .watch(installedPluginsProvider)
-                .value
-                ?.any((b) => isMediaPluginName(b.name) && (b.installed || b.availability == 'profile')) ??
-            false);
+    final listed =
+        ref
+            .watch(installedPluginsProvider)
+            .value
+            ?.any((b) => isMediaPluginName(b.name) && (b.installed || b.availability == 'profile')) ??
+        false;
+    final refused = (ref.watch(pluginHostProvider)?.installRefused ?? false) && !listed;
+    final noMarket = entry == null && !listed && ref.watch(localRuntimeProvider).status is UnavailableRuntimeStatus;
     return EmptyView(
       icon: AppIcons.generateMedia,
       compact: compact,
       title: l10n.mediaInstallTitle,
       message: refused ? l10n.marketInstallRefused : l10n.mediaInstallBody,
-      action: refused
+      action: refused || noMarket
           ? null
           : job != null && job.isActive
           ? ConstrainedBox(

@@ -6,87 +6,272 @@
   },
   "touchpoints": [
     {
+      "path": "app/lib/ui/chat/chat_screen.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "新对话展示浏览器自动化场景及引导语。",
+      "sources": [
+        "app/lib/webcross/ui/browser_suggestions.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/settings/voice_settings_page.dart",
+      "scope": "ui",
+      "module": "account",
+      "reason": "在 iOS 隐藏后台语音开关。",
+      "sources": [
+        "app/tool/webcross/config/ios_permissions.json"
+      ]
+    },
+    {
+      "path": "app/lib/ui/settings/media_settings_page.dart",
+      "scope": "ui",
+      "module": "media",
+      "reason": "在无本地运行时且没有媒体市场条目时隐藏安装操作，保留已安装插件的管理入口。",
+      "sources": [
+        "app/lib/webcross/integration/unavailable_local_runtime.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/pets/pet_settings_page.dart",
+      "scope": "ui",
+      "module": "pets",
+      "reason": "调整宠物悬浮入口的平台范围，避免显示需要 iOS 音频后台模式的悬浮功能。",
+      "sources": [
+        "app/tool/webcross/config/ios_permissions.json"
+      ]
+    },
+{
+      "path": "app/lib/app.dart",
+      "scope": "ui",
+      "module": "theme",
+      "reason": "应用根节点将当前有效主题包传入原有构建器。",
+      "sources": [
+        "app/lib/webcross/theme/palette.dart"
+      ]
+    },
+{
+      "path": "app/lib/performance/performance_policy.dart",
+      "scope": "state",
+      "module": "pets",
+      "reason": "允许 Pocket 将宠物默认设为不显示，复用原有性能档位和动效规则。",
+      "sources": ["app/lib/webcross/integration/app_overrides.dart"]
+    },
+{
+      "path": "app/lib/pets/pet_prefs.dart",
+      "scope": "state",
+      "module": "pets",
+      "reason": "宠物偏好在读取本地存储前采用应用提供的默认值，已保存的选择优先。",
+      "sources": ["app/lib/webcross/integration/app_overrides.dart"]
+    },
+{
+      "path": "app/lib/state/appearance_state.dart",
+      "scope": "state",
+      "module": "theme",
+      "reason": "统一选择用户已启用的主题包或 WebCross 默认配色，供应用、预览和强调色使用。",
+      "sources": [
+        "app/lib/webcross/theme/palette.dart"
+      ]
+    },
+{
+      "path": "app/lib/ui/settings/appearance/appearance_page.dart",
+      "scope": "ui",
+      "module": "theme",
+      "reason": "外观预览复用应用的有效主题包，配色列表保留 WebCross 预设入口。",
+      "sources": [
+        "app/lib/webcross/theme/palette.dart"
+      ]
+    },
+{
+      "path": "app/lib/ui/shell/home_shell.dart",
+      "scope": "ui",
+      "module": "workspace",
+      "reason": "在统一侧栏导航中打开任务和网页操控，沿用普通页面跳转后的延迟收起。",
+      "sources": [
+        "app/lib/webcross/integration/entrypoints.dart"
+      ]
+    },
+{
+      "path": "app/lib/ui/shell/sessions_drawer.dart",
+      "scope": "ui",
+      "module": "workspace",
+      "reason": "在抽屉搜索框下挂载任务和网页操控入口，复用原有侧栏导航回调。空会话列表在适用时展示 WebCross 登录或配对提示。隐藏本机引擎和网页模式切换入口，保留远程主机切换和网络详情。",
+      "sources": [
+        "app/lib/webcross/integration/entrypoints.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
+      ]
+    },
+{
+      "path": "app/lib/state/drawer_destination.dart",
+      "scope": "state",
+      "module": "workspace",
+      "reason": "为任务和网页操控增加侧栏导航目标，快捷面板继续使用原有固定入口列表。",
+      "sources": ["app/lib/webcross/integration/entrypoints.dart"]
+    },
+{
+      "path": "app/lib/ui/shell/quick_panel.dart",
+      "scope": "ui",
+      "module": "workspace",
+      "reason": "为共享侧栏导航目标补齐名称和图标，保持快捷面板可选项范围。",
+      "sources": ["app/lib/state/drawer_destination.dart"]
+    },
+{
+      "path": "app/lib/ui/shell/adaptive/adaptive_rail.dart",
+      "scope": "ui",
+      "module": "workspace",
+      "reason": "在自适应侧栏折叠时挂载 WebCrossRailLinks，并复用抽屉的远程主机入口名称。注释隐藏单次打开 DSH 网页的按钮。",
+      "sources": [
+        "app/lib/webcross/integration/entrypoints.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
+      ]
+    },
+{
+      "path": "app/lib/ui/settings/settings_screen.dart",
+      "scope": "ui",
+      "module": "account",
+      "reason": "接入 WebCross 登录，隐藏本机账号和引擎入口，概览只显示远程主机。关于入口仅显示当前版本，联网搜索统一打开 WebCross 浏览器搜索说明。",
+      "sources": [
+        "app/lib/webcross/integration/entrypoints.dart",
+        "app/lib/webcross/integration/app_overrides.dart",
+        "app/lib/webcross/ui/about/about_page.dart",
+        "app/lib/webcross/ui/browser/browser_search_page.dart"
+      ]
+    },
+    {
+      "path": "app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt",
+      "scope": "android",
+      "module": "account",
+      "reason": "Exposes the Android device model and the selected LAN interface prefix.",
+      "sources": ["app/lib/webcross/state/account_state.dart", "app/lib/webcross/protocol/pocket_lan.dart"]
+    },
+    {
       "path": "app/ios/Runner/DshPlugin.swift",
       "scope": "ios",
       "module": "account",
       "reason": "Retains disabled companion widget channels and adds scoped Pocket Bonjour discovery, cancellation, interface-prefix lookup, and cold and warm pairing link delivery.",
-      "sources": [
-        "app/lib/webcross/protocol/pocket_lan.dart",
-        "app/lib/webcross/ui/account/pairing_page.dart"
-      ]
+      "sources": ["app/lib/webcross/protocol/pocket_lan.dart", "app/lib/webcross/ui/account/pairing_page.dart"]
     },
     {
       "path": "app/ios/Runner/Info.plist",
       "scope": "ios",
       "module": "pairing",
       "reason": "声明 Pocket 配对发现使用的 Bonjour 服务，并说明相机及相册的配对用途。",
-      "sources": [
-        "app/lib/webcross/ui/account/pairing_page.dart",
-        "app/lib/webcross/protocol/pocket_lan.dart"
-      ]
+      "sources": ["app/lib/webcross/ui/account/pairing_page.dart", "app/lib/webcross/protocol/pocket_lan.dart"]
     },
     {
       "path": "app/lib/l10n/app_en.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
-      "sources": [
-        "app/lib/l10n/parts/webcross_en.arb"
-      ]
+      "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景及引导语。",
+      "sources": ["app/lib/l10n/parts/webcross_en.arb"]
     },
     {
       "path": "app/lib/l10n/app_zh.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
-      "sources": [
-        "app/lib/l10n/parts/webcross_zh.arb"
-      ]
+      "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景及引导语。",
+      "sources": ["app/lib/l10n/parts/webcross_zh.arb"]
     },
     {
       "path": "app/lib/l10n/gen/app_localizations.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
-      "sources": [
-        "app/lib/l10n/parts/webcross_en.arb",
-        "app/lib/l10n/parts/webcross_zh.arb"
-      ]
+      "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景及引导语。",
+      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb"]
     },
     {
       "path": "app/lib/l10n/gen/app_localizations_en.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
-      "sources": [
-        "app/lib/l10n/parts/webcross_en.arb"
-      ]
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景及引导语。",
+      "sources": ["app/lib/l10n/parts/webcross_en.arb"]
     },
     {
       "path": "app/lib/l10n/gen/app_localizations_zh.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
-      "sources": [
-        "app/lib/l10n/parts/webcross_zh.arb"
-      ]
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景及引导语。",
+      "sources": ["app/lib/l10n/parts/webcross_zh.arb"]
     },
     {
       "path": "app/lib/ui/chat/widgets/attachments.dart",
       "scope": "ui",
       "module": "attachments",
       "reason": "允许注入已发送附件的按需打开入口，中转会话通过桌面核对引用并分块读取，避免自动下载整张图片。",
-      "sources": [
-        "app/lib/webcross/ui/tasks/task_file_page.dart"
-      ]
+      "sources": ["app/lib/webcross/integration/app_overrides.dart", "app/lib/webcross/ui/tasks/task_file_page.dart"]
     },
     {
       "path": "app/lib/ui/common/session_navigation.dart",
       "scope": "ui",
       "module": "session",
       "reason": "集中处理选中会话和返回聊天首页，避免依赖功能组件。",
+      "sources": ["app/lib/webcross/ui/session/session_handoff.dart"]
+    },
+    {
+      "path": "app/lib/ui/features/all_features_page.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。",
+      "sources": ["app/lib/ui/common/session_navigation.dart"]
+    },
+    {
+      "path": "app/lib/ui/features/feature_catalog.dart",
+      "scope": "ui",
+      "module": "dsh-web",
+      "reason": "注释隐藏 DSH 网页卡片和语音输入的网页入口，功能目录只接入可从原生界面打开的插件。直接使用共享会话导航入口。",
+      "sources": ["app/lib/ui/common/session_navigation.dart", "app/lib/webcross/integration/app_overrides.dart"]
+    },
+    {
+      "path": "app/lib/ui/features/feature_widgets.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "将会话跳转移至共享导航入口，移除会话状态依赖。",
+      "sources": ["app/lib/ui/common/session_navigation.dart"]
+    },
+    {
+      "path": "app/lib/ui/features/preset_editor/preset_editor_page.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。",
+      "sources": ["app/lib/ui/common/session_navigation.dart"]
+    },
+    {
+      "path": "app/lib/ui/features/schedule_editor/schedule_editor_page.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。",
+      "sources": ["app/lib/ui/common/session_navigation.dart"]
+    },
+    {
+      "path": "app/lib/ui/features/schedules_page.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。",
+      "sources": ["app/lib/ui/common/session_navigation.dart"]
+    },
+    {
+      "path": "app/lib/ui/plugins/seats/seat_island.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。",
+      "sources": ["app/lib/ui/common/session_navigation.dart"]
+    },
+    {
+      "path": "app/tool/import_graph.dart",
+      "scope": "ui",
+      "module": "architecture",
+      "reason": "导入方向检查同时识别 Pocket 界面、共享界面与页面注册入口，限制状态层反向导入。",
+      "sources": ["app/lib/webcross/integration/app_overrides.dart", "app/lib/webcross/integration/entrypoints.dart"]
+    },
+    {
+      "path": "app/pubspec.yaml",
+      "scope": "assets",
+      "module": "guide",
+      "reason": "声明 WebCross 专属使用说明资源目录。 声明关于页加载的 AGPL 许可证资源。",
       "sources": [
-        "app/lib/webcross/ui/session/session_handoff.dart"
+        "app/assets/webcross/guide/zh-overview.md",
+        "app/assets/webcross/guide/en-overview.md",
+        "app/assets/webcross/LICENSE"
       ]
     }
   ]

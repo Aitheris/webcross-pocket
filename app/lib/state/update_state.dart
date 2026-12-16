@@ -376,22 +376,28 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       await _loadNotice(prefs);
       return;
     }
+    final ios = ref.read(operatingSystemProvider) == 'ios';
     InstalledApp? app;
-    var installable = true;
-    try {
-      app = await _installer.installedApp();
-    } on MissingPluginException {
-      // No APK installer on this build (HarmonyOS, desktop): no updates here.
-      installable = false;
-    } catch (_) {
-      // Native side failed: fall back to the compiled-in version.
+    AppVersion? deviceVersion;
+    var installable = !ios;
+    if (ios) {
+      deviceVersion = await _readDeviceVersion(state.current);
+    } else {
+      try {
+        app = await _installer.installedApp();
+      } on MissingPluginException {
+        // No APK installer on this build.
+        installable = false;
+      } catch (_) {
+        // Native side failed: fall back to the compiled-in version.
+      }
     }
     if (!ref.mounted) return;
     _prefs = prefs;
     if (app?.versionName case final name?) {
       _userAgent = updaterUserAgent(version: name, build: app?.versionCode, abi: app?.androidAbi);
     }
-    final current = AppVersion.tryParse(app?.versionName)?.withBuild(app?.versionCode) ?? state.current;
+    final current = deviceVersion ?? AppVersion.tryParse(app?.versionName)?.withBuild(app?.versionCode) ?? state.current;
     final flavor = ApkFlavor.fromName(ref.read(updateFlavorNameProvider)) ?? ApkFlavor.fromAbi(app?.abi);
     ReleaseInfo? cached;
     try {
@@ -540,22 +546,22 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     );
   }
 
-  Future<void> _loadNotice(SharedPreferences prefs) async {
-    var current = state.current;
+  Future<AppVersion> _readDeviceVersion(AppVersion fallback) async {
     try {
       // Device facts only: this does not start the usage statistics controller.
       final device = await const UsageDeviceChannel().read();
       final version = AppVersion.tryParse(device.app);
-      if (version != null) {
-        // The existing channel uses zero when the native versionCode is absent.
-        // Keep the compiled build on that fallback instead of inventing build 0.
-        current = device.build > 0
-            ? version.withBuild(device.build)
-            : version.name == current.name ? current : version;
-      }
+      if (version == null) return fallback;
+      if (device.build > 0) return version.withBuild(device.build);
+      // 零表示原生未返回构建号，同版本时保留编译时的构建号。
+      return version.name == fallback.name ? fallback : version;
     } catch (_) {
-      // A device-facts failure does not disable checking the configured feed.
+      return fallback;
     }
+  }
+
+  Future<void> _loadNotice(SharedPreferences prefs) async {
+    final current = await _readDeviceVersion(state.current);
     if (!ref.mounted) return;
     _prefs = prefs;
     ReleaseInfo? cached;
