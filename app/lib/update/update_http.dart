@@ -66,6 +66,11 @@ String updaterUserAgent({String? version, int? build, String? abi}) {
 
 /// The real thing, on `dart:io`.
 class IoUpdateHttp implements UpdateHttp {
+  const IoUpdateHttp({this.userAgent = updaterAgent, this.followRedirects = true});
+
+  final String userAgent;
+  final bool followRedirects;
+
   @override
   Future<UpdateHttpResponse> get(
     Uri url, {
@@ -76,9 +81,10 @@ class IoUpdateHttp implements UpdateHttp {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10)
       ..idleTimeout = const Duration(seconds: 5)
-      ..userAgent = updaterAgent;
+      ..userAgent = userAgent;
     try {
       final request = await client.getUrl(url).timeout(timeout);
+      request.followRedirects = followRedirects;
       headers.forEach(request.headers.set);
       final response = await request.close().timeout(
         timeout,
