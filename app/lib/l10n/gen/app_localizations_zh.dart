@@ -36110,7 +36110,19 @@ class L10nZh extends L10n {
   String get webCrossPrivacyPolicy => '隐私政策';
 
   @override
+  String get webCrossRelay => '服务器中转';
+
+  @override
+  String get webCrossRetryDirect => '重新尝试直连';
+
+  @override
+  String get webCrossRelayHint => '中转支持会话、只读文件传输和浏览器及标签页管理。实时预览和网页内操控需要直连。';
+
+  @override
   String get webCrossRelayDisabled => '当前账号未开启服务器中转，请尝试直连。';
+
+  @override
+  String get webCrossBrowser => '网页操控';
 
   @override
   String get webCrossSignIn => '登录 WebCross 账号';
@@ -36276,6 +36288,12 @@ class L10nZh extends L10n {
   String get webCrossLocked => '电脑已锁定';
 
   @override
+  String get webCrossUnlockAndRetry => '请解锁桌面后重试';
+
+  @override
+  String get webCrossDesktopBusy => '桌面端正忙，请重试。';
+
+  @override
   String get webCrossVerifyFailed => '无法验证电脑，请重新配对';
 
   @override
@@ -36303,7 +36321,123 @@ class L10nZh extends L10n {
   String get webCrossChatOnDesktop => '请在桌面端处理这条对话';
 
   @override
+  String get webCrossAll => '全部';
+
+  @override
+  String get webCrossTaskStatusRunning => '执行中';
+
+  @override
+  String get webCrossTaskStatusSucceeded => '已完成';
+
+  @override
+  String get webCrossTaskStatusFailed => '失败';
+
+  @override
+  String get webCrossTaskStatusCancelled => '已取消';
+
+  @override
+  String get webCrossNoSteps => '暂无记录';
+
+  @override
   String get webCrossMore => '加载更多';
+
+  @override
+  String get webCrossBrowserTab => '网页';
+
+  @override
+  String get webCrossNoBrowsers => '暂无浏览器';
+
+  @override
+  String get webCrossNoTabs => '暂无标签页';
+
+  @override
+  String get webCrossExpandTabs => '展开查看标签页';
+
+  @override
+  String get webCrossCollapseTabs => '收起标签页';
+
+  @override
+  String get webCrossStartBrowser => '打开浏览器';
+
+  @override
+  String get webCrossCloseBrowser => '关闭浏览器';
+
+  @override
+  String get webCrossCloseBrowserHint => '关闭会中断这个浏览器内的操作。';
+
+  @override
+  String get webCrossBrowserStarting => '正在启动';
+
+  @override
+  String get webCrossBrowserClosing => '正在关闭';
+
+  @override
+  String get webCrossBrowserStopped => '已关闭';
+
+  @override
+  String get webCrossBrowserChecking => '正在核对状态';
+
+  @override
+  String get webCrossBrowserLimit => '已达到浏览器运行上限';
+
+  @override
+  String get webCrossBrowserOpenFailed => '打开浏览器失败';
+
+  @override
+  String get webCrossBrowserCloseFailed => '关闭浏览器失败';
+
+  @override
+  String get webCrossBrowserOffline => '浏览器暂不可用';
+
+  @override
+  String get webCrossBrowserHistory => '操作记录';
+
+  @override
+  String get webCrossNewerActions => '查看较新的操作';
+
+  @override
+  String get webCrossLatestActions => '返回最新记录';
+
+  @override
+  String get webCrossPreviewLive => '实时画面';
+
+  @override
+  String get webCrossPreviewFrames => '定时截图';
+
+  @override
+  String get webCrossRefreshBrowsers => '同步浏览器信息';
+
+  @override
+  String get webCrossPreviewRealtimeMode => '实时';
+
+  @override
+  String webCrossPreviewReceivedRate(String rate) {
+    return '$rate 帧/秒';
+  }
+
+  @override
+  String get webCrossShowFrameRate => '显示帧率';
+
+  @override
+  String get webCrossHideFrameRate => '隐藏帧率';
+
+  @override
+  String get webCrossPreviewLowFrequencyMode => '截图';
+
+  @override
+  String get webCrossPreviewChoppy => '实时画面卡顿';
+
+  @override
+  String get webCrossPreviewLiveUnavailable => '实时画面暂不可用';
+
+  @override
+  String get webCrossPreviewSwitchToFrames => '切到截图';
+
+  @override
+  String get webCrossPreviewRetryLive => '重试实时';
+
+  @override
+  String get webCrossPreviewEndControlHint => '切到截图模式会结束远程操控';
 
   @override
   String get webCrossStartBrowserChat => '用此浏览器发起会话';
@@ -36322,12 +36456,150 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get webCrossNewTab => '新建标签页';
+
+  @override
+  String get webCrossCurrentTab => '当前标签页';
+
+  @override
+  String get webCrossTabUrl => '网址';
+
+  @override
+  String get webCrossInvalidTabUrl => '请输入有效的网页地址';
+
+  @override
+  String get webCrossCreateTabFailed => '无法新建标签页，请重试';
+
+  @override
+  String get webCrossCloseTab => '关闭标签页';
+
+  @override
+  String get webCrossCloseTabConfirm => '关闭此标签页？';
+
+  @override
+  String get webCrossCloseTabFailed => '无法关闭标签页，请重试';
+
+  @override
+  String get webCrossCloseTabCancelled => '标签页仍然打开，请检查电脑上的页面';
+
+  @override
+  String get webCrossTabBusy => '标签页正在使用中，请稍后再试';
+
+  @override
+  String get webCrossPreviewStill => '快照';
+
+  @override
+  String get webCrossPreviewWaiting => '正在连接画面';
+
+  @override
+  String get webCrossPreviewUnavailable => '画面暂不可用';
+
+  @override
+  String get webCrossFullscreen => '全屏操控';
+
+  @override
+  String get webCrossPreviousTab => '上一个标签页';
+
+  @override
+  String get webCrossNextTab => '下一个标签页';
+
+  @override
+  String get webCrossStartControl => '开始操控';
+
+  @override
+  String get webCrossEndControl => '结束操控';
+
+  @override
+  String get webCrossControlUnavailable => '当前无法接管网页';
+
+  @override
+  String get webCrossKeyboard => '常用键';
+
+  @override
+  String get webCrossMoveKeyboard => '拖动键盘';
+
+  @override
+  String get webCrossKeyLeft => '左方向键';
+
+  @override
+  String get webCrossKeyUp => '上方向键';
+
+  @override
+  String get webCrossKeyDown => '下方向键';
+
+  @override
+  String get webCrossKeyRight => '右方向键';
+
+  @override
+  String get webCrossKeyBackspace => '退格';
+
+  @override
+  String get webCrossKeyDelete => '删除';
+
+  @override
+  String get webCrossKeyEnter => '回车';
+
+  @override
+  String get webCrossKeyTab => 'Tab';
+
+  @override
+  String get webCrossEnterText => '输入文字';
+
+  @override
+  String get webCrossKeyUnavailable => '无法发送按键';
+
+  @override
+  String get webCrossSelectText => '选择文字';
+
+  @override
+  String get webCrossPasteText => '粘贴文字';
+
+  @override
+  String get webCrossCopyUnavailable => '无法复制选中文字';
+
+  @override
+  String get webCrossPasteUnavailable => '无法发送剪贴板文字';
+
+  @override
+  String get webCrossNoSelection => '未选中文字';
+
+  @override
+  String get webCrossCopied => '已复制';
+
+  @override
+  String get webCrossPagePaused => '网页等待人工处理';
+
+  @override
+  String get webCrossFinishPause => '确认已处理';
+
+  @override
+  String get webCrossFinishPauseHint => '确认后，桌面端可继续执行。';
+
+  @override
+  String get webCrossPauseHandled => '这项操作已处理';
+
+  @override
+  String get webCrossStatusOpen => '已打开';
+
+  @override
+  String get webCrossSearchBrowsers => '搜索浏览器或标签页';
+
+  @override
+  String get webCrossNoMatchingBrowsers => '没有匹配的浏览器';
+
+  @override
   String get webCrossReplacePhone => '更换手机';
 
   @override
   String webCrossReplacePhoneHint(String name) {
     return '此账号已登记“$name”。继续后旧手机将退出登录，原有云端配对将被移除。新手机需要重新配对，电脑上的文件会保留。';
   }
+
+  @override
+  String get webCrossShowToolbar => '展开顶部工具栏';
+
+  @override
+  String get webCrossHideToolbar => '收起顶部工具栏';
 
   @override
   String get workshopTitle => '创意工坊';
