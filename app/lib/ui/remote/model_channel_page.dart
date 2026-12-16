@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/agent_backend_state.dart';
+import '../../webcross/state/distribution_policy.dart';
 import '../../state/model_channels_state.dart';
 import '../../state/providers_state.dart' show normalizeProviderKey;
 import '../bots/bot_sheets.dart' show confirmDelete;
@@ -105,7 +106,8 @@ class _ModelChannelPageState extends ConsumerState<ModelChannelPage> with FieldP
     super.initState();
     final channel = _channel;
     if (channel == null) {
-      _fill(channelPresets.first);
+      final presets = channelPresetsFor(ref.read(distributionPolicyProvider));
+      _fill(presets.first);
       final first = widget.forBackend;
       if (first != null) _staged.add(first);
     } else {
@@ -412,6 +414,7 @@ class _ModelChannelPageState extends ConsumerState<ModelChannelPage> with FieldP
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final presets = channelPresetsFor(ref.watch(distributionPolicyProvider));
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = DshColors.of(context);
@@ -438,7 +441,7 @@ class _ModelChannelPageState extends ConsumerState<ModelChannelPage> with FieldP
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            for (final preset in channelPresets)
+                            for (final preset in presets)
                               CapsuleChoiceChip(
                                 label: preset.name,
                                 selected: _preset == preset,

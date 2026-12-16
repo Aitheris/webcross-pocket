@@ -13,12 +13,14 @@ final webCrossAppConfigProvider = Provider<WebCrossAppConfig?>((ref) {
 
 enum WebCrossEnvironment { dev, prod }
 
+enum WebCrossDistribution { cn, global }
+
 final class WebCrossConfigException extends FormatException {
   const WebCrossConfigException(super.message);
 }
 
 final class WebCrossAppConfig {
-  const WebCrossAppConfig._(this.environment, this.accountOrigin, this.signalOrigin);
+  const WebCrossAppConfig._(this.environment, this.distribution, this.accountOrigin, this.signalOrigin);
 
   static const repositoryUrl = 'https://github.com/Aitheris/webcross-pocket';
   static const privacyPolicyUrl = 'https://webcrossai.cn/zh/privacy';
@@ -28,6 +30,7 @@ final class WebCrossAppConfig {
 
   factory WebCrossAppConfig.fromEnvironment() => WebCrossAppConfig.parse(
     environment: const String.fromEnvironment('environment', defaultValue: 'prod'),
+    distribution: const String.fromEnvironment('WEBCROSS_DISTRIBUTION', defaultValue: 'cn'),
     accountUrl: const String.fromEnvironment('WEBCROSS_ACCOUNT_URL'),
     directUrl: const String.fromEnvironment('WEBCROSS_ACCOUNT_DIRECT_URL'),
     debug: !const bool.fromEnvironment('dart.vm.product') && !const bool.fromEnvironment('dart.vm.profile'),
@@ -35,6 +38,7 @@ final class WebCrossAppConfig {
 
   factory WebCrossAppConfig.parse({
     required String environment,
+    String distribution = 'cn',
     String? accountUrl,
     String? directUrl,
     required bool debug,
@@ -44,16 +48,22 @@ final class WebCrossAppConfig {
       'prod' => WebCrossEnvironment.prod,
       _ => throw const WebCrossConfigException('environment must be dev or prod'),
     };
+    final parsedDistribution = switch (distribution) {
+      'cn' => WebCrossDistribution.cn,
+      'global' => WebCrossDistribution.global,
+      _ => throw const WebCrossConfigException('WEBCROSS_DISTRIBUTION must be cn or global'),
+    };
     final allowLocalHttp = debug && parsedEnvironment == WebCrossEnvironment.dev;
     final accountOrigin = _parseOrigin(accountUrl ?? '', 'WEBCROSS_ACCOUNT_URL', allowLocalHttp);
     final direct = directUrl?.trim();
     final signalOrigin = direct == null || direct.isEmpty
         ? accountOrigin
         : _parseOrigin(direct, 'WEBCROSS_ACCOUNT_DIRECT_URL', allowLocalHttp);
-    return WebCrossAppConfig._(parsedEnvironment, accountOrigin, signalOrigin);
+    return WebCrossAppConfig._(parsedEnvironment, parsedDistribution, accountOrigin, signalOrigin);
   }
 
   final WebCrossEnvironment environment;
+  final WebCrossDistribution distribution;
   final Uri accountOrigin;
   final Uri signalOrigin;
 

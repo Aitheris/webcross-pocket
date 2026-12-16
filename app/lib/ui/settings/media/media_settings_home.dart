@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
+import '../../../webcross/state/distribution_policy.dart';
 import '../../../state/engine_settings_state.dart';
 import '../../../state/media_catalog.dart';
 import '../../../state/media_generation.dart' show GenerateKind, mediaCatalogProvider;
@@ -53,9 +54,14 @@ class MediaSettingsHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final policy = ref.watch(distributionPolicyProvider);
     final view = settings[ns]!;
     final catalog = ref.watch(mediaCatalogProvider);
-    final presets = mediaPresetsOf(view);
+    final allPresets = mediaPresetsOf(view);
+    final presets = [
+      for (final preset in allPresets)
+        if (policy.allowsMediaProvider(preset.provider)) preset,
+    ];
     final servicesField = FieldRef(ns, const ['services']);
     final defaultsField = FieldRef(ns, const ['defaults']);
     final services = mediaServicesOf(settings.valueOf(servicesField));
@@ -197,7 +203,7 @@ class MediaSettingsHome extends ConsumerWidget {
       final keySet = settings.credentials[service.keyRef]?.configured == true;
       final summary = mediaServiceModelsSummary(service, catalog);
       return EngineFieldRow(
-        title: mediaServiceTitle(service, presets, english: AppLocale.isEnglish),
+        title: mediaServiceTitle(service, allPresets, english: AppLocale.isEnglish),
         subtitle: keySet ? summary : '$summary · ${l10n.mediaSettingsKeyMissing}',
         trailing: Switch.adaptive(
           value: service.enabled,

@@ -22,7 +22,7 @@
   "searchKwBackground": "keep alive,background activity,battery optimization,autostart,killed",
   "searchKwSystemAccess": "permissions,grant,overlay,display over other apps,accessibility,background pop-ups,microphone,file access,notification permission,restricted settings",
   "searchKwDiagnostics": "logs,troubleshoot,report,bug,errors",
-  "searchKwModels": "model providers,providers,provider,switch model,OpenRouter,ChatGPT,Claude",
+  "searchKwModels": "model providers,providers,provider,switch model,DeepSeek,Zhipu,GLM,Kimi,MiniMax",
   "searchKwEngineParams": "engine settings,advanced,parameters,subagent,commands",
   "searchKwSubagent": "subagent settings,depth,concurrency,subtasks",
   "searchKwAgentLoop": "loop,parallel,tool calls",

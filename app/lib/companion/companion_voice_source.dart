@@ -180,6 +180,13 @@ final companionVoicePresets = <CompanionVoicePreset>[
 CompanionVoicePreset companionVoicePreset(String id) =>
     companionVoicePresets.firstWhere((p) => p.id == id, orElse: () => companionVoicePresets.first);
 
+List<CompanionVoicePreset> visibleCompanionVoicePresets({required bool allowForeign}) => allowForeign
+    ? companionVoicePresets
+    : [
+        for (final preset in companionVoicePresets)
+          if (preset.id != 'openai') preset,
+      ];
+
 @immutable
 class CompanionVoiceSettings {
   const CompanionVoiceSettings({
