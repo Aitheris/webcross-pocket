@@ -157,7 +157,7 @@ void main() {
         for (final row in tester.widgetList<ListPageRow>(find.byType(ListPageRow)))
           row.title ?? row.spot?.title(appL10n),
       ];
-      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT', 'Claude', 'My Gateway', '添加渠道']);
+      expect(titles, [appL10n.viewModelSelect, 'ChatGPT', 'Claude', 'My Gateway', '添加渠道']);
       // Plain letters, no brand marks: 「G」 and 「C」.
       expect(find.text('G'), findsOneWidget);
       expect(find.text('C'), findsOneWidget);
@@ -191,7 +191,7 @@ void main() {
   });
 
   group('official OpenAI', () {
-    testWidgets('local Android shows OpenAI under DeepSeek and starts SIWC in the shared sheet', (tester) async {
+    testWidgets('local Android shows OpenAI and starts SIWC in the shared sheet', (tester) async {
       final bridge = FakeSubscriptionBackend(
         statuses: [..._signedInChatGpt, _signedOutOfficial],
         steps: const [LoginStep(phase: LoginPhase.open, url: _url)],
@@ -205,7 +205,7 @@ void main() {
       ]);
       final officialCard = find.widgetWithText(ListPageCard, appL10n.engineProvidersOfficial);
       final rows = find.descendant(of: officialCard, matching: find.byType(ListPageRow));
-      expect(tester.widgetList<ListPageRow>(rows).map((row) => row.title), ['DeepSeek', 'OpenAI']);
+      expect(tester.widgetList<ListPageRow>(rows).map((row) => row.title), ['OpenAI']);
       expect(find.text('OpenAI'), findsOneWidget, reason: 'not repeated as a custom channel');
       expect(find.text('ChatGPT 官方订阅'), findsOneWidget);
       final legacyCard = find.widgetWithText(ListPageCard, appL10n.engineProvidersSubscription);
@@ -335,7 +335,7 @@ void main() {
           return _officialProfile;
         }),
       ]);
-      expect(find.text('2 个渠道 · 2 个可用'), findsOneWidget);
+      expect(find.text('1 个渠道 · 1 个可用'), findsOneWidget);
       await tester.tap(find.text('OpenAI'));
       await settle(tester);
       expect(tester.widget<SubscriptionPage>(find.byType(SubscriptionPage)).subscription, _official);
@@ -354,7 +354,7 @@ void main() {
         operatingSystemProvider.overrideWithValue('android'),
         modelCatalogProvider.overrideWith((ref) async => _officialCatalog),
       ]);
-      expect(find.text('2 个渠道 · 1 个可用'), findsOneWidget);
+      expect(find.text('1 个渠道 · 0 个可用'), findsOneWidget);
       await tester.tap(find.text('OpenAI'));
       await settle(tester);
       expect(find.widgetWithText(ListPageRow, '已登录'), findsOneWidget);
