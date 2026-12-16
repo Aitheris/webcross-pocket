@@ -195,6 +195,9 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
 
   Future<void> _openPage(BuildContext context, Uri? page) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
+    if (ref.read(managedUpdatesProvider) != null) {
+      if (page == null || !await ref.read(appUpdateProvider.notifier).confirmOffer() || !mounted) return;
+    }
     final uri = page ?? githubReleasesPage;
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
     if (!ok) messenger?.showSnackBar(SnackBar(content: Text(appL10n.updateBrowserOpenFailed(uri.host, uri.path))));
@@ -254,6 +257,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
       );
     }
     // The patch's size when one applies: what the download really is.
+    final managed = ref.watch(managedUpdatesProvider);
     final size = update.downloadSize;
     // Allow verification before granting install permission, as well as after a system warning.
     final apkReference = switch (update.task) {
@@ -298,8 +302,8 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                 children: [
                   Row(
                     children: [
-                      const BrandMark(size: 52, tile: true),
-                      const SizedBox(width: 14),
+                      const ExcludeSemantics(child: BrandMark(size: 44)),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,7 +312,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    update.desktopInstaller ? 'DSH Go ${latest.version.name}' : 'DSH ${latest.version.name}',
+                                    '${managed?.productName ?? (update.desktopInstaller ? 'DSH Go' : 'DSH')} ${latest.version.name}',
                                     style: theme.textTheme.titleLarge,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -376,8 +380,11 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-                    child: Text(l10n.updateReleaseNotes, style: SettingsSection.titleStyle(context)),
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                    child: Text(
+                      managed == null ? l10n.updateReleaseNotes : latest.title!,
+                      style: SettingsSection.titleStyle(context),
+                    ),
                   ),
                   SheetGroup(
                     margin: EdgeInsets.zero,
@@ -389,9 +396,9 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                           width: double.infinity,
                           // In the app's language only (Chinese when the
                           // release has none in it).
-                          child: switch (releaseNotesFor(latest, Localizations.localeOf(context).languageCode)) {
+                          child: switch (managed != null ? latest.notes : releaseNotesFor(latest, Localizations.localeOf(context).languageCode)) {
                             '' => Text(l10n.updateNoReleaseNotes, style: theme.textTheme.bodyMedium),
-                            final notes => MarkdownBody(text: notes, selectable: false),
+                            final notes => MarkdownBody(text: notes, selectable: false, scale: 0.875),
                           },
                         ),
                       ),
@@ -412,7 +419,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 16, SheetTitleBar.inset, 8),
+            padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 12, SheetTitleBar.inset, 4),
             child: _actions(context, ref, update),
           ),
         ],
@@ -495,6 +502,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     final colors = DshColors.of(context);
     final scheme = theme.colorScheme;
     if (update.noticeOnly) {
+      if (ref.read(managedUpdatesProvider)?.storeOnly == true) return null;
       return _Notice(
         icon: AppIcons.info,
         background: colors.infoContainer,
@@ -663,7 +671,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
               child: Text(l10n.commonClose),
             )
           else
-            _pair(l10n.commonLater, close, l10n.updateOpenReleasePage, () => unawaited(_openPage(context, notice))),
+            _pair(l10n.commonLater, close, ref.read(managedUpdatesProvider)?.storeOnly == true ? l10n.webCrossOpenAppStore : l10n.updateOpenReleasePage, () => unawaited(_openPage(context, notice))),
           if (!update.isSkipped)
             TextButton(
               onPressed: () {
@@ -682,7 +690,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     switch (update.task) {
       case UpdateTaskPhase.idle:
         // Public builds also ask for a star here, until the star prompt is answered.
-        final askStar = ref.watch(starPromptGateProvider) && !ref.watch(starPromptProvider).finished;
+        final askStar = ref.watch(managedUpdatesProvider) == null && ref.watch(starPromptGateProvider) && !ref.watch(starPromptProvider).finished;
         void star() => unawaited(
           openStarProject(ProviderScope.containerOf(context, listen: false), ScaffoldMessenger.maybeOf(context)),
         );

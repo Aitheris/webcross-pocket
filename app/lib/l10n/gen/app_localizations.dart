@@ -73540,6 +73540,12 @@ abstract class L10n {
   /// **'侧栏里的网址在应用内打开，账号授权除外'**
   String get webSidebarBrowserHint;
 
+  /// No description provided for @webCrossOpenAppStore.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往 App Store'**
+  String get webCrossOpenAppStore;
+
   /// No description provided for @webCrossTakeoverHint.
   ///
   /// In zh, this message translates to:

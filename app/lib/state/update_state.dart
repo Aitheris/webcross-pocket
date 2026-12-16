@@ -29,7 +29,19 @@ import 'root_state.dart' show localRootUnlockedProvider;
 
 // ── Seams (tests override these) ─────────────────────────────────────────────
 
-final updateHttpProvider = Provider<UpdateHttp>((ref) => IoUpdateHttp());
+abstract interface class ManagedUpdates {
+  String get productName;
+  bool get storeOnly;
+  Future<CheckResult> check(UpdateHttp http);
+  Future<List<Uri>> downloadSources(UpdateHttp http, Uri endpoint);
+}
+
+final managedUpdatesProvider = Provider<ManagedUpdates?>((ref) => null);
+final updateHttpProvider = Provider<UpdateHttp>((ref) {
+  final managed = ref.watch(managedUpdatesProvider);
+  if (managed == null) return const IoUpdateHttp();
+  return IoUpdateHttp(userAgent: managed.productName, followRedirects: false);
+});
 final updateInstallerProvider = Provider<UpdateInstaller>(
   (ref) => switch (ref.watch(operatingSystemProvider)) {
     'windows' => WindowsUpdateInstaller(),
@@ -397,7 +409,8 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   /// build and ABI once the native side said them.
   String _userAgent = updaterUserAgent(version: AppInfo.version.split('+').first);
 
-  bool get _noticeOnly => ref.read(operatingSystemProvider) == 'ohos';
+  ManagedUpdates? get _managed => ref.read(managedUpdatesProvider);
+  bool get _noticeOnly => _managed?.storeOnly ?? (ref.read(operatingSystemProvider) == 'ohos');
 
   UpdateInstaller get _installer => ref.read(updateInstallerProvider);
   PrivilegedInstaller get _privileged => ref.read(privilegedInstallerProvider);
@@ -461,20 +474,20 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       _userAgent = updaterUserAgent(version: name, build: app?.versionCode, abi: app?.androidAbi ?? app?.abi);
     }
     final isDesktopUpdater = app?.abi == desktopAssetKey;
-    final current = AppVersion.tryParse(app?.versionName)?.withBuild(isDesktopUpdater ? null : app?.versionCode) ??
+    final current = deviceVersion ?? AppVersion.tryParse(app?.versionName)?.withBuild(isDesktopUpdater ? null : app?.versionCode) ??
         (isDesktopUpdater ? state.current.withBuild(null) : state.current);
     final flavor = isDesktopUpdater
         ? null
         : (ApkFlavor.fromName(ref.read(updateFlavorNameProvider)) ?? ApkFlavor.fromAbi(app?.abi));
     ReleaseInfo? cached;
     try {
-      final raw = prefs.getString(_latestKey);
+      final raw = _managed == null ? prefs.getString(_latestKey) : null;
       if (raw != null) cached = parseUpdateManifest(jsonDecode(raw));
     } catch (_) {}
     final latest = cached != null && cached.version.isNewerThan(current) ? cached : null;
     if (latest == null) {
       // Updated (or nothing pending): drop the offer and any leftover APK.
-      unawaited(prefs.remove(_latestKey));
+      if (_managed == null) unawaited(prefs.remove(_latestKey));
       // A new download must not race this walk and have its verified APK deleted.
       await _cleanDownloads();
       if (!ref.mounted) return;
@@ -604,7 +617,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
             check: keepOffer ? UpdateCheckPhase.available : UpdateCheckPhase.upToDate,
             problem: () => null, privilegedErrorCode: () => null, apkHere: false,
           );
-          if (!keepOffer) unawaited(_prefs?.remove(_latestKey));
+          if (!keepOffer && _managed == null) unawaited(_prefs?.remove(_latestKey));
           return;
         }
       } catch (_) {}
@@ -648,11 +661,11 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     _prefs = prefs;
     ReleaseInfo? cached;
     try {
-      final raw = prefs.getString(_latestKey);
+      final raw = _managed == null ? prefs.getString(_latestKey) : null;
       if (raw != null) cached = parseUpdateManifest(jsonDecode(raw));
     } catch (_) {}
     final latest = cached != null && cached.version.isNewerThan(current) ? cached : null;
-    if (latest == null) unawaited(prefs.remove(_latestKey));
+    if (latest == null && _managed == null) unawaited(prefs.remove(_latestKey));
     final checked = prefs.getInt(_checkedKey);
     state = state.copyWith(
       loaded: true,
@@ -744,14 +757,21 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     final now = _now();
     final sources = ref.read(updateSourcesProvider).withPreference(state.sourcePreference);
     final checker = UpdateChecker(http: _http, sources: sources, userAgent: _userAgent);
-    final result = await checker.check(preferred: prefs?.getString(_endpointKey));
+    final managed = _managed;
+    final result = managed == null ? await checker.check(preferred: prefs?.getString(_endpointKey)) : await managed.check(_http);
     if (!ref.mounted) return UpdateCheckPhase.idle;
     unawaited(prefs?.setInt(_attemptKey, now.millisecondsSinceEpoch));
     switch (result) {
+      case CheckEmpty():
+        _apk = null;
+        unawaited(prefs?.setInt(_checkedKey, now.millisecondsSinceEpoch));
+        state = state.copyWith(check: UpdateCheckPhase.upToDate, latest: () => null,
+            task: UpdateTaskPhase.idle, apkHere: false, problem: () => null, lastCheckedAt: now);
       case CheckFound(:final release, :final endpoint):
-        unawaited(prefs?.setString(_endpointKey, endpoint.id));
+        if (managed == null) unawaited(prefs?.setString(_endpointKey, endpoint.id));
         if (endpoint.mirrorId case final mirror?) unawaited(prefs?.setString(_mirrorKey, mirror));
-        var offer = release.version.isNewerThan(state.current) ? release : null;
+        final current = managed == null ? state.current : state.current.withBuild(null);
+        var offer = release.version.isNewerThan(current) ? release : null;
         final answer = _compare(state.latest, offer);
         final changed = answer == _Answer.changed;
         if (changed && (run != _run || state.busy)) {
@@ -764,10 +784,12 @@ class AppUpdateController extends Notifier<AppUpdateState> {
         // An answer without this APK's digest doesn't forget the one known.
         if (answer == _Answer.same) offer = _keepDigest(offer);
         unawaited(prefs?.setInt(_checkedKey, now.millisecondsSinceEpoch));
-        if (offer case final offer?) {
-          unawaited(prefs?.setString(_latestKey, jsonEncode(offer.toManifestJson())));
-        } else {
-          unawaited(prefs?.remove(_latestKey));
+        if (managed == null) {
+          if (offer case final offer?) {
+            unawaited(prefs?.setString(_latestKey, jsonEncode(offer.toManifestJson())));
+          } else {
+            unawaited(prefs?.remove(_latestKey));
+          }
         }
         if (changed) _apk = null;
         state = state.copyWith(
@@ -784,7 +806,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       case CheckFailed(:final failure):
         // A cached offer stays on screen; the check just couldn't refresh it.
         state = state.copyWith(
-          check: state.hasUpdate ? UpdateCheckPhase.available : UpdateCheckPhase.unavailable,
+          check: managed == null && state.hasUpdate ? UpdateCheckPhase.available : UpdateCheckPhase.unavailable,
           checkFailure: () => failure,
         );
     }
@@ -902,9 +924,20 @@ class AppUpdateController extends Notifier<AppUpdateState> {
 
   // ── Download ───────────────────────────────────────────────────────────────
 
+  /// A release can be withdrawn while the sheet or an install permission dialog is open.
+  Future<bool> confirmOffer() async {
+    final displayed = state.latest;
+    if (displayed == null || state.busy) return false;
+    await check();
+    if (!ref.mounted || state.busy || state.checkFailure != null) return false;
+    return _compare(displayed, state.latest) == _Answer.same && displayed.pageUrl == state.latest?.pageUrl;
+  }
+
   Future<void> startDownload() async {
     if (_noticeOnly) return;
     await ready;
+    if (!ref.mounted || state.busy) return;
+    if (_managed != null && !await confirmOffer()) return;
     final release = state.latest;
     final asset = state.asset;
     if (!ref.mounted || release == null || asset == null || state.busy) return;
@@ -941,6 +974,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
 
     var sha256 = asset.sha256;
     if (sha256 == null) {
+      if (_managed != null) return fail(UpdateProblem.noChecksum);
       final sums = release.checksumsUrl ?? githubReleaseAsset(release.tag, checksumsName);
       sha256 = await fetchSha256FromSums(_http, sources.downloadUrls([sums], preferredMirror: mirror), asset.name);
       if (!owns()) return;
@@ -990,10 +1024,28 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       if (owns()) state = state.copyWith(task: UpdateTaskPhase.verifying);
     }
 
+    final managed = _managed;
+    List<Uri> authorized = const [];
+    if (managed != null) {
+      try {
+        authorized = await managed.downloadSources(_http, asset.url);
+      } on Exception {
+        return fail(UpdateProblem.network);
+      }
+      if (!owns()) return;
+      if (authorized.isEmpty) {
+        fail(UpdateProblem.unavailable);
+        await check();
+        return;
+      }
+    }
+
     // A file of this release: where the manifest puts it, then the GitHub
     // release asset through every mirror.
     List<DownloadUrl> urls(Uri own, String name) =>
-        sources.downloadUrls([own, githubReleaseAsset(release.tag, name)], preferredMirror: mirror);
+        _managed == null
+            ? sources.downloadUrls([own, githubReleaseAsset(release.tag, name)], preferredMirror: mirror)
+            : [for (final url in authorized) DownloadUrl(url, mirrorId: null, label: url.host)];
 
     // An APK already here (built or downloaded before) is checked and kept.
     var outcome = patch != null && base != null && !await File('${dir.path}/${asset.name}').exists()
@@ -1101,7 +1153,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   /// is one no later update can cover: the signature check stays, so that phone
   /// goes on signing and installing every version itself.
   Future<String?> exportApk() async {
-    if (_noticeOnly) return null;
+    if (_noticeOnly || _managed != null) return null;
     final apk = _apk;
     if (!ref.mounted || apk == null || state.busy || !apk.isFile(state)) return null;
     final files = ref.read(filesChannelProvider);
@@ -1131,6 +1183,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     final effectiveRoute = state.desktopInstaller ? UpdateInstallRoute.system : route;
     final apk = _apk;
     if (!ref.mounted || apk == null || state.busy) return;
+    if (_managed != null && !await confirmOffer()) return;
     if (!apk.isFile(state)) {
       // Downloaded for an offer that's no longer on screen: never installed in
       // its place. (The same file under another digest fails below.)
@@ -1138,7 +1191,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       state = state.copyWith(task: UpdateTaskPhase.idle, problem: () => null, apkHere: false);
       return;
     }
-    // Taken before the first await, so a second tap or a resume finds it busy.
+    // Claim the install before checking permissions or reading the file.
     // Once [onAppResumed] gives up on this attempt, nothing below writes state,
     // clears [_apk] or deletes the file: an answer, a late exception or a
     // check that was still running all belong to the attempt that replaced it.

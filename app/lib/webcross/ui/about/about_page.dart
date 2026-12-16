@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../state/app_info.dart';
+import '../../../state/update_state.dart' show managedUpdatesProvider;
 import '../../../state/star_prompt.dart' show starProjectPage;
 import '../../../ui/settings/about_page.dart' show installedVersionLabel;
 import '../../../ui/settings/settings_widgets.dart';
@@ -12,6 +13,7 @@ import '../../../ui/shell/brand_mark.dart';
 import '../../../ui/shell/page_frame.dart';
 import '../../../ui/theme/app_icons.dart';
 import '../../../ui/theme/theme.dart';
+import '../../../ui/update/update_tiles.dart';
 import '../../config/app_config.dart';
 import '../external_link.dart';
 
@@ -65,6 +67,7 @@ class WebCrossAboutPage extends ConsumerWidget {
         ),
         SettingsSection(
           children: [
+            if (ref.watch(managedUpdatesProvider) != null) const AppUpdateTiles(),
             if (website != null)
               _externalLink(context, ref, copy.webCrossAboutWebsite, website, subtitle: website.host),
             _externalLink(context, ref, copy.webCrossPrivacyPolicy, privacyUrl, subtitle: privacyUrl.host),

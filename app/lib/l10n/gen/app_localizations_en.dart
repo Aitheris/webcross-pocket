@@ -41828,6 +41828,9 @@ class L10nEn extends L10n {
   String get webSidebarBrowserHint => 'Opens sidebar links in the app, except account sign-in';
 
   @override
+  String get webCrossOpenAppStore => 'Go to the App Store';
+
+  @override
   String webCrossTakeoverHint(String name) {
     return '“$name” is using this computer. Continuing disconnects it without stopping desktop tasks.';
   }

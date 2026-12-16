@@ -40274,6 +40274,9 @@ class L10nZh extends L10n {
   String get webSidebarBrowserHint => '侧栏里的网址在应用内打开，账号授权除外';
 
   @override
+  String get webCrossOpenAppStore => '前往 App Store';
+
+  @override
   String webCrossTakeoverHint(String name) {
     return '“$name”正在使用这台电脑。继续将断开它的连接，电脑上的任务会继续运行。';
   }

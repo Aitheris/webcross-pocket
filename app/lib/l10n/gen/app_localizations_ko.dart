@@ -40341,6 +40341,9 @@ class L10nKo extends L10n {
   String get webSidebarBrowserHint => '사이드바 주소를 앱에서 열어요 (계정 인증 제외)';
 
   @override
+  String get webCrossOpenAppStore => 'Go to the App Store';
+
+  @override
   String webCrossTakeoverHint(String name) {
     return '“$name” is using this computer. Continuing disconnects it without stopping desktop tasks.';
   }

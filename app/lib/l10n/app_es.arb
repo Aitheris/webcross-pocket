@@ -12235,6 +12235,7 @@
   "webPluginBootSlow": "Los complementos web están tardando. Espera o reinténtalo.",
   "webSidebarBrowser": "Usar el navegador integrado",
   "webSidebarBrowserHint": "Abre en la app los enlaces de la barra lateral, salvo el inicio de sesión",
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",

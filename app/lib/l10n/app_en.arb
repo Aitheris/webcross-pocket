@@ -12235,6 +12235,7 @@
   "webPluginBootSlow": "Web plugins are taking a while. Keep waiting or retry.",
   "webSidebarBrowser": "Use the built-in browser",
   "webSidebarBrowserHint": "Opens sidebar links in the app, except account sign-in",
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",

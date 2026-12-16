@@ -40321,6 +40321,9 @@ class L10nJa extends L10n {
   String get webSidebarBrowserHint => 'サイドバーの URL をアプリ内で開きます（アカウント認証を除く）';
 
   @override
+  String get webCrossOpenAppStore => 'Go to the App Store';
+
+  @override
   String webCrossTakeoverHint(String name) {
     return '“$name” is using this computer. Continuing disconnects it without stopping desktop tasks.';
   }

@@ -12235,6 +12235,7 @@
   "webPluginBootSlow": "Веб-плагины загружаются долго. Подождите или повторите.",
   "webSidebarBrowser": "Встроенный браузер",
   "webSidebarBrowserHint": "Ссылки из боковой панели — в приложении, кроме входа в аккаунт",
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",

@@ -25157,6 +25157,7 @@
   "webPluginBootSlow": "网页插件加载得有点久，可以继续等或重试。",
   "webSidebarBrowser": "使用内置浏览器",
   "webSidebarBrowserHint": "侧栏里的网址在应用内打开，账号授权除外",
+  "webCrossOpenAppStore": "前往 App Store",
   "webCrossTakeoverHint": "“{name}”正在使用这台电脑。继续将断开它的连接，电脑上的任务会继续运行。",
   "@webCrossTakeoverHint": {
     "placeholders": {

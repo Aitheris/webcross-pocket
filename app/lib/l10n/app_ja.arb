@@ -12235,6 +12235,7 @@
   "webPluginBootSlow": "ウェブプラグインの読み込みに時間がかかっています。待つか、再試行してください。",
   "webSidebarBrowser": "内蔵ブラウザを使う",
   "webSidebarBrowserHint": "サイドバーの URL をアプリ内で開きます（アカウント認証を除く）",
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",
