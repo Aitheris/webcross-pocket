@@ -36513,7 +36513,20 @@ class L10nEn extends L10n {
   String get webCrossPrivacyPolicy => 'Privacy Policy';
 
   @override
+  String get webCrossRelay => 'Server relay';
+
+  @override
+  String get webCrossRetryDirect => 'Try direct connection';
+
+  @override
+  String get webCrossRelayHint =>
+      'Relay supports chats, read-only file transfers, and managing browsers and tabs. Live previews and interacting with webpages require a direct connection.';
+
+  @override
   String get webCrossRelayDisabled => 'Server relay is not enabled for this account. Try a direct connection.';
+
+  @override
+  String get webCrossBrowser => 'Browser control';
 
   @override
   String get webCrossSignIn => 'Sign in to WebCross';
@@ -36684,6 +36697,12 @@ class L10nEn extends L10n {
   String get webCrossLocked => 'Computer locked';
 
   @override
+  String get webCrossUnlockAndRetry => 'Unlock the computer and try again';
+
+  @override
+  String get webCrossDesktopBusy => 'The computer is busy. Try again.';
+
+  @override
   String get webCrossVerifyFailed => 'Could not verify the computer. Pair it again';
 
   @override
@@ -36712,7 +36731,123 @@ class L10nEn extends L10n {
   String get webCrossChatOnDesktop => 'Open this chat on your computer';
 
   @override
+  String get webCrossAll => 'All';
+
+  @override
+  String get webCrossTaskStatusRunning => 'Running';
+
+  @override
+  String get webCrossTaskStatusSucceeded => 'Completed';
+
+  @override
+  String get webCrossTaskStatusFailed => 'Failed';
+
+  @override
+  String get webCrossTaskStatusCancelled => 'Cancelled';
+
+  @override
+  String get webCrossNoSteps => 'No activity yet';
+
+  @override
   String get webCrossMore => 'Load more';
+
+  @override
+  String get webCrossBrowserTab => 'Page';
+
+  @override
+  String get webCrossNoBrowsers => 'No browsers';
+
+  @override
+  String get webCrossNoTabs => 'No tabs';
+
+  @override
+  String get webCrossExpandTabs => 'Expand to view tabs';
+
+  @override
+  String get webCrossCollapseTabs => 'Collapse tabs';
+
+  @override
+  String get webCrossStartBrowser => 'Start browser';
+
+  @override
+  String get webCrossCloseBrowser => 'Close browser';
+
+  @override
+  String get webCrossCloseBrowserHint => 'Closing the browser will interrupt its current activity.';
+
+  @override
+  String get webCrossBrowserStarting => 'Starting';
+
+  @override
+  String get webCrossBrowserClosing => 'Closing';
+
+  @override
+  String get webCrossBrowserStopped => 'Stopped';
+
+  @override
+  String get webCrossBrowserChecking => 'Checking status';
+
+  @override
+  String get webCrossBrowserLimit => 'The running browser limit has been reached';
+
+  @override
+  String get webCrossBrowserOpenFailed => 'Could not start the browser';
+
+  @override
+  String get webCrossBrowserCloseFailed => 'Could not close the browser';
+
+  @override
+  String get webCrossBrowserOffline => 'Browser unavailable';
+
+  @override
+  String get webCrossBrowserHistory => 'Browser activity';
+
+  @override
+  String get webCrossNewerActions => 'Show newer actions';
+
+  @override
+  String get webCrossLatestActions => 'Back to latest';
+
+  @override
+  String get webCrossPreviewLive => 'Live';
+
+  @override
+  String get webCrossPreviewFrames => 'Snapshots';
+
+  @override
+  String get webCrossRefreshBrowsers => 'Sync browser information';
+
+  @override
+  String get webCrossPreviewRealtimeMode => 'Live';
+
+  @override
+  String webCrossPreviewReceivedRate(String rate) {
+    return '$rate fps';
+  }
+
+  @override
+  String get webCrossShowFrameRate => 'Show frame rate';
+
+  @override
+  String get webCrossHideFrameRate => 'Hide frame rate';
+
+  @override
+  String get webCrossPreviewLowFrequencyMode => 'Snapshots';
+
+  @override
+  String get webCrossPreviewChoppy => 'Live preview is choppy';
+
+  @override
+  String get webCrossPreviewLiveUnavailable => 'Live preview is unavailable';
+
+  @override
+  String get webCrossPreviewSwitchToFrames => 'Use snapshots';
+
+  @override
+  String get webCrossPreviewRetryLive => 'Retry live';
+
+  @override
+  String get webCrossPreviewEndControlHint => 'Switching to snapshots will end remote control.';
 
   @override
   String get webCrossStartBrowserChat => 'Start a chat with this browser';
@@ -36731,12 +36866,150 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get webCrossNewTab => 'New tab';
+
+  @override
+  String get webCrossCurrentTab => 'Active tab';
+
+  @override
+  String get webCrossTabUrl => 'Web address';
+
+  @override
+  String get webCrossInvalidTabUrl => 'Enter a valid web address';
+
+  @override
+  String get webCrossCreateTabFailed => 'Couldn’t open a new tab. Try again.';
+
+  @override
+  String get webCrossCloseTab => 'Close tab';
+
+  @override
+  String get webCrossCloseTabConfirm => 'Close this tab?';
+
+  @override
+  String get webCrossCloseTabFailed => 'Couldn’t close the tab. Try again.';
+
+  @override
+  String get webCrossCloseTabCancelled => 'The tab is still open. Check the page on your computer.';
+
+  @override
+  String get webCrossTabBusy => 'The tab is in use. Try again later.';
+
+  @override
+  String get webCrossPreviewStill => 'Snapshot';
+
+  @override
+  String get webCrossPreviewWaiting => 'Connecting to the page';
+
+  @override
+  String get webCrossPreviewUnavailable => 'Preview unavailable';
+
+  @override
+  String get webCrossFullscreen => 'Fullscreen control';
+
+  @override
+  String get webCrossPreviousTab => 'Previous tab';
+
+  @override
+  String get webCrossNextTab => 'Next tab';
+
+  @override
+  String get webCrossStartControl => 'Take control';
+
+  @override
+  String get webCrossEndControl => 'Release control';
+
+  @override
+  String get webCrossControlUnavailable => 'Could not take control';
+
+  @override
+  String get webCrossKeyboard => 'Keyboard';
+
+  @override
+  String get webCrossMoveKeyboard => 'Move keyboard';
+
+  @override
+  String get webCrossKeyLeft => 'Left arrow';
+
+  @override
+  String get webCrossKeyUp => 'Up arrow';
+
+  @override
+  String get webCrossKeyDown => 'Down arrow';
+
+  @override
+  String get webCrossKeyRight => 'Right arrow';
+
+  @override
+  String get webCrossKeyBackspace => 'Backspace';
+
+  @override
+  String get webCrossKeyDelete => 'Delete';
+
+  @override
+  String get webCrossKeyEnter => 'Enter';
+
+  @override
+  String get webCrossKeyTab => 'Tab';
+
+  @override
+  String get webCrossEnterText => 'Enter text';
+
+  @override
+  String get webCrossKeyUnavailable => 'Could not send the key';
+
+  @override
+  String get webCrossSelectText => 'Select text';
+
+  @override
+  String get webCrossPasteText => 'Paste';
+
+  @override
+  String get webCrossCopyUnavailable => 'Could not copy the selected text';
+
+  @override
+  String get webCrossPasteUnavailable => 'Could not send the clipboard text';
+
+  @override
+  String get webCrossNoSelection => 'No text selected';
+
+  @override
+  String get webCrossCopied => 'Copied';
+
+  @override
+  String get webCrossPagePaused => 'This page needs your attention';
+
+  @override
+  String get webCrossFinishPause => 'Mark as handled';
+
+  @override
+  String get webCrossFinishPauseHint => 'Confirm to let WebCross on your computer continue.';
+
+  @override
+  String get webCrossPauseHandled => 'This item was already handled';
+
+  @override
+  String get webCrossStatusOpen => 'Open';
+
+  @override
+  String get webCrossSearchBrowsers => 'Search browsers or tabs';
+
+  @override
+  String get webCrossNoMatchingBrowsers => 'No matching browsers';
+
+  @override
   String get webCrossReplacePhone => 'Replace phone';
 
   @override
   String webCrossReplacePhoneHint(String name) {
     return 'This account is registered to “$name”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.';
   }
+
+  @override
+  String get webCrossShowToolbar => 'Show toolbar';
+
+  @override
+  String get webCrossHideToolbar => 'Hide toolbar';
 
   @override
   String get workshopTitle => 'Workshop';
