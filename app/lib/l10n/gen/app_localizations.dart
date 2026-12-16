@@ -70162,11 +70162,77 @@ abstract class L10n {
   /// **'全部'**
   String get webCrossAll;
 
+  /// No description provided for @webCrossAttention.
+  ///
+  /// In zh, this message translates to:
+  /// **'待处理'**
+  String get webCrossAttention;
+
+  /// No description provided for @webCrossRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'进行中'**
+  String get webCrossRunning;
+
+  /// No description provided for @webCrossDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已结束'**
+  String get webCrossDone;
+
+  /// No description provided for @webCrossNoTasks.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无任务'**
+  String get webCrossNoTasks;
+
+  /// No description provided for @webCrossTaskContents.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务目录'**
+  String get webCrossTaskContents;
+
+  /// No description provided for @webCrossTaskTop.
+  ///
+  /// In zh, this message translates to:
+  /// **'回到顶部'**
+  String get webCrossTaskTop;
+
+  /// No description provided for @webCrossTaskBottom.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往底部'**
+  String get webCrossTaskBottom;
+
+  /// No description provided for @webCrossTaskDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务详情'**
+  String get webCrossTaskDetail;
+
+  /// No description provided for @webCrossTaskStatusQueued.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待中'**
+  String get webCrossTaskStatusQueued;
+
   /// No description provided for @webCrossTaskStatusRunning.
   ///
   /// In zh, this message translates to:
   /// **'执行中'**
   String get webCrossTaskStatusRunning;
+
+  /// No description provided for @webCrossTaskStatusPaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'已暂停'**
+  String get webCrossTaskStatusPaused;
+
+  /// No description provided for @webCrossTaskStatusCancelling.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消中'**
+  String get webCrossTaskStatusCancelling;
 
   /// No description provided for @webCrossTaskStatusSucceeded.
   ///
@@ -70186,17 +70252,77 @@ abstract class L10n {
   /// **'已取消'**
   String get webCrossTaskStatusCancelled;
 
+  /// No description provided for @webCrossTaskStatusInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已中断'**
+  String get webCrossTaskStatusInterrupted;
+
+  /// No description provided for @webCrossTaskStatusSuperseded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已替换'**
+  String get webCrossTaskStatusSuperseded;
+
+  /// No description provided for @webCrossTaskStatusUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'状态未知'**
+  String get webCrossTaskStatusUnknown;
+
+  /// No description provided for @webCrossTaskSteps.
+  ///
+  /// In zh, this message translates to:
+  /// **'执行记录'**
+  String get webCrossTaskSteps;
+
   /// No description provided for @webCrossNoSteps.
   ///
   /// In zh, this message translates to:
   /// **'暂无记录'**
   String get webCrossNoSteps;
 
+  /// No description provided for @webCrossTaskResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务报告'**
+  String get webCrossTaskResult;
+
+  /// No description provided for @webCrossTaskFiles.
+  ///
+  /// In zh, this message translates to:
+  /// **'产物'**
+  String get webCrossTaskFiles;
+
+  /// No description provided for @webCrossFileMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件已不存在'**
+  String get webCrossFileMissing;
+
+  /// No description provided for @webCrossFileTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件过大，无法在手机预览'**
+  String get webCrossFileTooLarge;
+
+  /// No description provided for @webCrossFileUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件无法预览'**
+  String get webCrossFileUnavailable;
+
   /// No description provided for @webCrossMore.
   ///
   /// In zh, this message translates to:
   /// **'加载更多'**
   String get webCrossMore;
+
+  /// No description provided for @webCrossOpenPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开网页'**
+  String get webCrossOpenPage;
 
   /// No description provided for @webCrossBrowserTab.
   ///
@@ -70666,6 +70792,12 @@ abstract class L10n {
   /// **'已打开'**
   String get webCrossStatusOpen;
 
+  /// No description provided for @webCrossNoAttention.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有待处理事项'**
+  String get webCrossNoAttention;
+
   /// No description provided for @webCrossSearchBrowsers.
   ///
   /// In zh, this message translates to:
@@ -70677,6 +70809,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'没有匹配的浏览器'**
   String get webCrossNoMatchingBrowsers;
+
+  /// No description provided for @webCrossTaskActionLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'{action, select, system_get_capabilities{查询 WebCross 能力} system_register{连接 WebCross} system_disconnect{断开 WebCross 连接} fleet_create{创建浏览器} fleet_list{查看浏览器列表} fleet_status{查询浏览器状态} fleet_close{关闭浏览器} page_create{打开网页} page_get_state{读取页面状态} page_navigate{打开指定网址} page_reload{刷新网页} page_close{关闭网页} page_list{查看打开的网页} page_switch_to{切换网页标签} page_go{跳转历史记录} page_click{点击页面元素} page_screenshot{截取页面画面} page_handle_dialog{处理页面弹窗} input_click{点击指定位置} input_move{移动鼠标} input_type{输入文字} input_press{按下按键} input_scroll{滚动页面} input_select{选择下拉选项} input_drag{拖拽} dom_get_ax_tree{分析页面结构} dom_get_details{查看元素详情} dom_get_img{导出网页图片} dom_inspect_select{检查下拉选项} file_write{保存文件} file_handle_chooser{选择上传文件} download_start{下载文件} download_control{控制下载} download_list{查看下载列表} download_remove{移除下载记录} network_set_cookies{设置网站 Cookie} network_get_cookies{读取网站 Cookie} network_clear_cache{清除网站缓存} runtime_evaluate{执行页面脚本} hitl_request_pause{请求人工确认} hitl_resolve_pause{提交人工确认结果} workflow_execute{执行自动化流程} bookmark_folder{管理书签文件夹} bookmark_list{查看书签列表} bookmark_remove{删除书签} bookmark_rename{重命名书签} bookmark_upsert{保存书签} file_list_presets{查看已授权的文件位置} fleet_set_fpp_policy{设置浏览器指纹保护策略} fleet_set_proxy{设置浏览器代理} history_list{查看浏览历史} history_remove{删除浏览记录} memory_delete{删除记忆} memory_get{读取记忆} memory_list{查看记忆列表} memory_save{保存记忆} network_read_api{查看接口请求记录} network_read_body{读取网络请求或响应正文} network_set_interception{设置网络拦截规则} page_configure{配置网页} system_describe_action{查看动作说明} system_describe_event{查看事件说明} system_list_events{查看事件列表} workflow_cancel{取消自动化流程} workflow_get_guide{查看自动化流程指南} workflow_list{查看自动化流程列表} workflow_pause{暂停自动化流程} workflow_remove{删除自动化流程} workflow_resume{继续执行自动化流程} workflow_status{查看自动化流程状态} workflow_upsert{保存自动化流程} other{{fallback}}}'**
+  String webCrossTaskActionLabel(String action, String fallback);
 
   /// No description provided for @webCrossReplacePhone.
   ///

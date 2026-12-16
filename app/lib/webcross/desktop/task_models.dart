@@ -136,7 +136,6 @@ final class TimelineCall extends TaskTimelineEntry {
     : kind = string(json, 'kind'),
       status = string(json, 'status'),
       action = field<String?>(json, 'action'),
-      label = field<String?>(json, 'label'),
       purpose = field<String?>(json, 'purpose'),
       id = field<int?>(json, 'id'),
       childCount = field<int?>(json, 'childCount') ?? 0,
@@ -146,7 +145,6 @@ final class TimelineCall extends TaskTimelineEntry {
   final String kind;
   final String status;
   final String? action;
-  final String? label;
   final String? purpose;
   final int? id;
   final int childCount;

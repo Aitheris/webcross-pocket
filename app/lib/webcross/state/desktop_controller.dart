@@ -405,8 +405,6 @@ class DesktopController extends Notifier<DesktopState> {
     return desktop;
   }
 
-  Future<PocketFileDownload> openTaskFile(String taskId, int fileId) => repository.openFile(taskId, fileId);
-
   Future<ActivePause?> inspectPause(String pageId) => repository.inspectPause(pageId);
 
   Future<String> createBrowserTab(String fleetId, Uri url) async {
