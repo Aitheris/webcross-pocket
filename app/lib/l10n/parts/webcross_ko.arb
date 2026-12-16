@@ -270,5 +270,10 @@
   "webCrossReplacePhoneHint": "This account is registered to “{name}”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.",
   "webCrossShowToolbar": "Show toolbar",
   "webCrossHideToolbar": "Hide toolbar",
+  "webCrossProvidersCnHint": "Supports DeepSeek, Zhipu GLM, Kimi, and MiniMax",
+  "webCrossProviderPresetLabel": "Provider",
+  "webCrossProviderEndpointLocked": "Uses the official China Mainland endpoint",
+  "webCrossVoicePresetHintCn": "Xiaomi MiMo, SiliconFlow, Alibaba Model Studio: just add a key",
+  "webCrossVoiceCloudHintCn": "A compatible cloud transcription API, such as SiliconFlow",
   "@@locale": "ko"
 }

@@ -296,5 +296,10 @@
     }
   },
   "webCrossShowToolbar": "展开顶部工具栏",
-  "webCrossHideToolbar": "收起顶部工具栏"
+  "webCrossHideToolbar": "收起顶部工具栏",
+  "webCrossProvidersCnHint": "支持 DeepSeek、智谱 GLM、Kimi、MiniMax",
+  "webCrossProviderPresetLabel": "服务商",
+  "webCrossProviderEndpointLocked": "使用官方国内接口地址",
+  "webCrossVoicePresetHintCn": "小米 MiMo、硅基流动、阿里云百炼：填个 Key 就能用",
+  "webCrossVoiceCloudHintCn": "兼容的云端语音转写接口，例如硅基流动"
 }
