@@ -87,6 +87,7 @@ class MarkdownBody extends StatefulWidget {
     this.secondary = false,
     this.repairBareViews = false,
     this.replyTypography = false,
+    this.scale = 1.0,
   });
 
   final String text;
@@ -109,6 +110,9 @@ class MarkdownBody extends StatefulWidget {
 
   /// 助手回复正文:当主题包声明启用阅读字体/行高时应用阅读排版。
   final bool replyTypography;
+
+  /// Overall typography scale factor (1.0 for chat body, < 1.0 for compact sheets).
+  final double scale;
 
   /// 表格单列最宽多少;更长的单元格在列内换行,而不是把整表拉得很长。
   static const _maxColumnWidth = 260.0;
@@ -136,9 +140,10 @@ class MarkdownBody extends StatefulWidget {
     L10n l10n,
     TableTint tint, {
     bool reply = false,
+    double scale = 1.0,
   }) {
     final cache = (secondary ? _secondaryThemes : _themes).putIfAbsent(
-      '${l10n.localeName}|${tint.name}${reply ? '|reply' : ''}',
+      '${l10n.localeName}|${tint.name}|$scale${reply ? '|reply' : ''}',
       () => Expando<GptMarkdownThemeData>('markdownTheme'),
     );
     return cache[theme] ??= _buildTheme(
@@ -146,6 +151,7 @@ class MarkdownBody extends StatefulWidget {
       l10n,
       secondary: secondary,
       tint: tint,
+      scale: scale,
       reply: reply ? theme.extension<DshThemeStyle>() : null,
     );
   }
@@ -155,6 +161,7 @@ class MarkdownBody extends StatefulWidget {
     L10n l10n, {
     bool secondary = false,
     TableTint tint = TableTint.follow,
+    double scale = 1.0,
     DshThemeStyle? reply,
   }) {
     final colors = theme.colorScheme;
@@ -170,7 +177,7 @@ class MarkdownBody extends StatefulWidget {
       headerColor: wallpaperGuarded ? colors.onSurface.withValues(alpha: dark ? 0.10 : 0.08) : dsh.codeWellHeader,
       stripeColor: colors.onSurface.withValues(alpha: dark ? 0.06 : 0.05),
     );
-    final shrink = secondary ? 0.9 : 1.0;
+    final shrink = (secondary ? 0.9 : 1.0) * scale;
     final headingColor =
         reply?.heading ?? (reply?.components.headingStyle == ThemeHeadingStyle.accent ? colors.primary : null);
     final linkColor = reply?.link ?? colors.primary;
@@ -823,9 +830,16 @@ class _MarkdownBodyState extends State<MarkdownBody> {
     final theme = Theme.of(context);
     final themeStyle = DshThemeStyle.of(context);
     final reply = widget.replyTypography && themeStyle.pack != null;
+    final scale = (widget.secondary ? 0.9 : 1.0) * widget.scale;
+    final bodyHeight = widget.scale < 1.0 ? 1.5 : null;
     final baseBody = widget.secondary
-        ? AppType.chatBody(context, scale: 0.9, color: theme.colorScheme.onSurfaceVariant)
-        : AppType.chatBody(context, color: themeStyle.onAssistantBubble ?? theme.colorScheme.onSurface);
+        ? AppType.chatBody(context, scale: scale, height: bodyHeight, color: theme.colorScheme.onSurfaceVariant)
+        : AppType.chatBody(
+            context,
+            scale: scale,
+            height: bodyHeight,
+            color: themeStyle.onAssistantBubble ?? theme.colorScheme.onSurface,
+          );
     final body = (widget.replyTypography && themeStyle.components.useReadingFontForReply)
         ? themeStyle.readingTextStyle(baseBody)
         : baseBody;
@@ -854,7 +868,7 @@ class _MarkdownBodyState extends State<MarkdownBody> {
           );
 
     Widget withTint(TableTint tint) => GptMarkdownTheme(
-      gptThemeData: MarkdownBody._themeFor(theme, widget.secondary, l10n, tint, reply: reply),
+      gptThemeData: MarkdownBody._themeFor(theme, widget.secondary, l10n, tint, reply: reply, scale: widget.scale),
       child: text,
     );
 

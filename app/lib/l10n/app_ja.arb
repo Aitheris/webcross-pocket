@@ -11603,6 +11603,7 @@
   "webTargetPageFailed": "このページを直接開けませんでした。DSH Webのホームページを表示しています",
   "webConnectHostFirst": "「{name}」に未接続です。接続してからDSH Webを開いてください",
   "webTargetTabMissing": "このタブが見つかりませんでした。対応プラグインが無効になっている可能性があります",
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",

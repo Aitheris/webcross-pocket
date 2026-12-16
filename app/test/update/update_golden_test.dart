@@ -219,7 +219,7 @@ void main() {
 
     testWidgets('the mark shows the version; a skipped one is quiet', (tester) async {
       await pump(tester, FakeUpdate(_offer()));
-      expect(find.widgetWithText(UpdateBadge, '新版本 1.2.0'), findsOneWidget);
+      expect(find.text('新版本 1.2.0'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await pump(tester, FakeUpdate(_offer().copyWith(skippedVersion: () => '1.2.0')));
       expect(find.byType(UpdateBadge), findsNothing);

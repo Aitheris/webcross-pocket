@@ -71,7 +71,7 @@ class AppUpdateTiles extends ConsumerWidget {
           l10n.updateTileSkipped(update.latest!.version.name),
           style: TextStyle(color: colors.textTertiary),
         ),
-        _ => UpdateBadge(l10n.updateTileNewVersion(update.latest!.version.name)),
+        _ => Text(l10n.updateTileNewVersion(update.latest!.version.name)),
       };
     }
     return switch (update.check) {
@@ -90,5 +90,5 @@ class UpdateBadge extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => MetalBadge(text: text);
+  Widget build(BuildContext context) => MetalBadge(text: text, paused: true);
 }

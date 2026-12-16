@@ -25,6 +25,10 @@ sealed class CheckResult {
   const CheckResult();
 }
 
+final class CheckEmpty extends CheckResult {
+  const CheckEmpty();
+}
+
 final class CheckFound extends CheckResult {
   const CheckFound(this.release, this.endpoint);
 
