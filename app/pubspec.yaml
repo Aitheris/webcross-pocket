@@ -102,6 +102,10 @@ dependencies:
   # Full image decoding in the pet importer's background isolate. MIT.
   image: 4.12.0
   mobile_scanner: ^7.5.0
+  a2ui_core: 0.11.0
+  a2ui_flutter: 0.7.0
+  material_ui: ^1.0.0
+  json_schema_builder: ^0.1.7
 
 dev_dependencies:
   flutter_test:
