@@ -6,6 +6,64 @@
   },
   "touchpoints": [
     {
+      "path": "app/lib/ui/chat/render/markdown_body.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "支持正文排版缩放，供更新说明使用紧凑字号，并按缩放比例缓存主题。",
+      "sources": [
+        "app/lib/ui/update/update_sheet.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/update/update_tiles.dart",
+      "scope": "ui",
+      "module": "update",
+      "reason": "检查更新行直接显示版本文字，更新徽标使用静态金属样式。",
+      "sources": [
+        "app/lib/webcross/ui/about/about_page.dart"
+      ]
+    },
+    {
+      "path": "app/lib/update/update_http.dart",
+      "scope": "state",
+      "module": "update",
+      "reason": "允许区域更新请求使用产品标识并关闭自动重定向，防止绕过后台和下载节点选择。",
+      "sources": ["app/lib/webcross/update/update_client.dart"]
+    },
+    {
+      "path": "app/lib/update/checker.dart",
+      "scope": "state",
+      "module": "update",
+      "reason": "为后台无已发布版本的响应提供正常的空结果，清除已下架版本提示。",
+      "sources": [
+        "app/lib/webcross/update/update_client.dart",
+        "app/lib/webcross/update/update_release.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
+      ]
+    },
+    {
+      "path": "app/lib/update/release.dart",
+      "scope": "state",
+      "module": "update",
+      "reason": "安装包支持有序备用下载地址，国内首选下载失败后使用备用节点。",
+      "sources": [
+        "app/lib/webcross/update/update_client.dart",
+        "app/lib/webcross/update/update_release.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/update/update_sheet.dart",
+      "scope": "ui",
+      "module": "update",
+      "reason": "展示产品名称及后台标题和更新内容，苹果设备复查后跳转商店，不回退上游发布页或展示上游手动重签入口。",
+      "sources": [
+        "app/lib/webcross/update/update_client.dart",
+        "app/lib/webcross/update/update_release.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
+      ]
+    },
+    {
       "path": "app/lib/ui/settings/media_settings_page.dart",
       "scope": "ui",
       "module": "media",
@@ -663,7 +721,7 @@
       "path": "app/lib/state/update_state.dart",
       "scope": "state",
       "module": "about",
-      "reason": "在 iOS 检查版本时读取设备安装版本和构建号，沿用原有的安卓安装器路径。",
+      "reason": "通过提供器接入区域更新服务，隔离版本缓存及上游回退，按版本号识别更新，支持下载、安装和商店跳转前复查，并限制请求重定向。",
       "sources": [
         "app/lib/webcross/ui/about/about_page.dart",
         "app/lib/webcross/update/update_client.dart",

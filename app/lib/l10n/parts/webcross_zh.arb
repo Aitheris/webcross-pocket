@@ -1,4 +1,5 @@
 {
+  "webCrossOpenAppStore": "前往 App Store",
   "webCrossTakeoverHint": "“{name}”正在使用这台电脑。继续将断开它的连接，电脑上的任务会继续运行。",
   "@webCrossTakeoverHint": {"placeholders":{"name":{"type":"String"}}},
   "webCrossDisconnectAction": "断开连接",

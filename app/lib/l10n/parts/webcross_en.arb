@@ -1,4 +1,5 @@
 {
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "@webCrossTakeoverHint": {"placeholders":{"name":{"type":"String"}}},
   "webCrossDisconnectAction": "Disconnect",
