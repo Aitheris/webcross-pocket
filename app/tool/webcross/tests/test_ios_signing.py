@@ -41,6 +41,8 @@ class IosSigningTest(unittest.TestCase):
             PROJECT_PATH,
             BUILDER,
             "app/tool/webcross/build/app_links.py",
+            "app/tool/webcross/config/config_prod.json",
+            "app/android/app/src/main/AndroidManifest.xml",
             "app/tool/webcross/build/ios_privacy.py",
             "app/tool/webcross/config/ios_permissions.json",
             "app/tool/webcross/config/PrivacyInfo.xcprivacy",
