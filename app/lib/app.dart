@@ -50,7 +50,7 @@ final effectiveThemePackProvider = Provider<ThemePack?>((ref) {
   final preview = ref.watch(themePreviewOverrideProvider);
   if (preview != null) return preview.pack;
   if (ref.watch(uiAccentProvider.select((v) => v.fromUiJson))) return null;
-  return ref.watch(activeThemePackProvider);
+  return ref.watch(appearanceThemePackProvider);
 });
 
 final _appForegroundHooksProvider = Provider<void Function()>((ref) {

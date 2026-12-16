@@ -374,7 +374,7 @@ void main() {
       expect(find.text(_zh.harmonyUninstallHint), findsNothing);
     });
 
-    test('search on HarmonyOS finds it, but not as a way to free space', () {
+    test('search excludes local engine actions on HarmonyOS and Android', () {
       List<String> ids(String q, {required bool android}) => [
         for (final h in searchSettings(
           q,
@@ -386,10 +386,10 @@ void main() {
         ))
           h.spot?.id ?? '',
       ];
-      expect(ids('卸载', android: false), contains('engine-uninstall'));
-      expect(ids('重置', android: false), contains('engine-reset'));
+      expect(ids('卸载', android: false), isNot(contains('engine-uninstall')));
+      expect(ids('重置', android: false), isNot(contains('engine-reset')));
       expect(ids('释放空间', android: false), isNot(contains('engine-uninstall')));
-      expect(ids('释放空间', android: true), contains('engine-uninstall'));
+      expect(ids('释放空间', android: true), isNot(contains('engine-uninstall')));
     });
   });
 }

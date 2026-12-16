@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/sessions_state.dart';
 import '../common/feature_tile.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -106,12 +105,6 @@ class FeatureNote extends StatelessWidget {
       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary),
     ),
   );
-}
-
-/// Opens [sessionId] in the chat: selects it and returns to the home page.
-void openSessionInChat(BuildContext context, WidgetRef ref, String? sessionId) {
-  ref.read(currentSessionProvider.notifier).select(sessionId);
-  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
 /// Full-width, start-aligned content inside a [SheetGroup] (whose column
