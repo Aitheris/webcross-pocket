@@ -111,6 +111,10 @@ dependencies:
   screen_retriever: 0.2.2
   # winmm's PlaySound for the desktop's interface sounds (lib/desktop/native/feel_channel.dart).
   ffi: ^2.2.0
+  a2ui_core: 0.11.0
+  a2ui_flutter: 0.7.0
+  material_ui: ^1.0.0
+  json_schema_builder: ^0.1.7
 
 dev_dependencies:
   flutter_test:

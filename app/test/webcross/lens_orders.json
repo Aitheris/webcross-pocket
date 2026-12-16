@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "orders",
+    "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+    "components": [
+      {
+        "id": "root_title",
+        "component": "CardHeader",
+        "@catalogId": "https://github.com/pye52/dsh-lens/catalogs/data/v1",
+        "title": "订单"
+      },
+      {
+        "id": "root_body",
+        "component": "Column",
+        "children": [
+          "root_title",
+          "stat",
+          "chart",
+          "table",
+          "name",
+          "send"
+        ]
+      },
+      {
+        "id": "root",
+        "component": "Card",
+        "child": "root_body"
+      },
+      {
+        "label": "数量",
+        "value": 12,
+        "id": "stat",
+        "component": "Stat",
+        "@catalogId": "https://github.com/pye52/dsh-lens/catalogs/data/v1"
+      },
+      {
+        "kind": "bar",
+        "data": [
+          {
+            "label": "周一",
+            "value": 1
+          },
+          {
+            "label": "周二",
+            "value": 2
+          }
+        ],
+        "id": "chart",
+        "component": "Chart",
+        "@catalogId": "https://github.com/pye52/dsh-lens/catalogs/data/v1"
+      },
+      {
+        "columns": [
+          {
+            "label": "地区",
+            "key": "city"
+          }
+        ],
+        "rows": {
+          "@path": "/rows"
+        },
+        "id": "table",
+        "component": "Table",
+        "@catalogId": "https://github.com/pye52/dsh-lens/catalogs/data/v1"
+      },
+      {
+        "id": "name",
+        "component": "TextField",
+        "label": "姓名",
+        "value": {
+          "@path": "/name"
+        },
+        "placeholder": ""
+      },
+      {
+        "id": "send_label",
+        "component": "Text",
+        "text": "提交"
+      },
+      {
+        "id": "send",
+        "component": "Button",
+        "child": "send_label",
+        "variant": "primary",
+        "action": {
+          "event": {
+            "name": "submit",
+            "context": {
+              "name": {
+                "@path": "/name"
+              }
+            }
+          }
+        },
+        "@checks": [
+          {
+            "condition": {
+              "@call": "required",
+              "args": {
+                "value": {
+                  "@path": "/name"
+                }
+              }
+            },
+            "message": "必填"
+          }
+        ]
+      }
+    ],
+    "dataModel": {
+      "rows": [
+        {
+          "city": "上海"
+        }
+      ],
+      "name": ""
+    }
+  }
+}
