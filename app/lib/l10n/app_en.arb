@@ -11072,6 +11072,7 @@
   "webTargetPageFailed": "Couldn’t open this page. You’re on the DSH Web home page.",
   "webConnectHostFirst": "Connect to “{name}” to open DSH Web",
   "webTargetTabMissing": "Couldn’t find this tab. Its plugin may be off.",
+  "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",

@@ -66636,6 +66636,12 @@ abstract class L10n {
   /// **'没找到这个标签页，可能它的插件没开'**
   String get webTargetTabMissing;
 
+  /// No description provided for @webCrossOpenAppStore.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往 App Store'**
+  String get webCrossOpenAppStore;
+
   /// No description provided for @webCrossTakeoverHint.
   ///
   /// In zh, this message translates to:

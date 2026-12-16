@@ -34,10 +34,11 @@ final _fileName = RegExp(r'^[0-9A-Za-z][0-9A-Za-z._+-]*$');
 
 /// One downloadable APK.
 class ReleaseAsset {
-  const ReleaseAsset({required this.name, required this.url, this.size, this.sha256});
+  const ReleaseAsset({required this.name, required this.url, this.alternatives = const [], this.size, this.sha256});
 
   final String name;
   final Uri url;
+  final List<Uri> alternatives;
 
   /// Bytes; null when the source didn't say.
   final int? size;
@@ -45,7 +46,7 @@ class ReleaseAsset {
   /// Lowercase hex; null until resolved (GitHub API without a digest).
   final String? sha256;
 
-  ReleaseAsset withSha256(String sha256) => ReleaseAsset(name: name, url: url, size: size, sha256: sha256);
+  ReleaseAsset withSha256(String sha256) => ReleaseAsset(name: name, url: url, alternatives: alternatives, size: size, sha256: sha256);
 }
 
 /// A `DSHDLT01` patch (lib/update/delta.dart) that builds a release's APK from

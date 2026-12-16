@@ -37136,6 +37136,9 @@ class L10nZh extends L10n {
   String get webTargetTabMissing => '没找到这个标签页，可能它的插件没开';
 
   @override
+  String get webCrossOpenAppStore => '前往 App Store';
+
+  @override
   String webCrossTakeoverHint(String name) {
     return '“$name”正在使用这台电脑。继续将断开它的连接，电脑上的任务会继续运行。';
   }
