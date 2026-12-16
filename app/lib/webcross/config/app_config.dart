@@ -1,4 +1,5 @@
 import 'dart:io' show InternetAddress;
+import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,6 +21,10 @@ final class WebCrossAppConfig {
   const WebCrossAppConfig._(this.environment, this.accountOrigin, this.signalOrigin);
 
   static const repositoryUrl = 'https://github.com/Aitheris/webcross-pocket';
+  static const privacyPolicyUrl = 'https://webcrossai.cn/zh/privacy';
+
+  static Uri privacyPolicyUri(Locale locale) =>
+      Uri.parse('https://webcrossai.cn/${locale.languageCode == 'en' ? 'en' : 'zh'}/privacy');
 
   factory WebCrossAppConfig.fromEnvironment() => WebCrossAppConfig.parse(
     environment: const String.fromEnvironment('environment', defaultValue: 'prod'),
