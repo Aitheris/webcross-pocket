@@ -1,5 +1,5 @@
-// Dependency direction in lib/: ui/ may import anything; nothing outside ui/
-// imports ui/ (the entry points main.dart and app.dart aside). The edges that
+// UI modules may import each other. Only composition roots may import UI
+// from outside the UI layer. The edges that
 // predate this guard are listed below. The list only shrinks: remove an edge
 // here when the import goes away, never add one — put the shared type or
 // function outside ui/ instead (docs/architecture.md, 目录).
@@ -14,7 +14,6 @@ import '../../tool/import_graph.dart';
 const _allowed = {
   'links/app_links.dart -> ui/share_hosted/hosted_link_host.dart',
   'links/computer_links.dart -> ui/remote/pairing_page.dart',
-  'links/page_links.dart -> ui/companion/companion_page.dart',
   'links/page_links.dart -> ui/features/feature_catalog.dart',
   'links/page_links.dart -> ui/settings/index/settings_pages.dart',
   'links/plugin_links.dart -> ui/plugins/plugin_detail_sheet.dart',
@@ -48,7 +47,8 @@ const _allowed = {
 };
 
 void main() {
-  final edges = nonUiToUiEdges(scanLib(Directory('lib'))).toSet();
+  final graph = scanLib(Directory('lib'));
+  final edges = nonUiToUiEdges(graph).toSet();
 
   test('nothing outside ui/ starts importing ui/', () {
     final added = edges.difference(_allowed).toList()..sort();
@@ -58,6 +58,29 @@ void main() {
   test('the allowlist names only edges that still exist', () {
     final gone = _allowed.difference(edges).toList()..sort();
     expect(gone, isEmpty, reason: 'These imports are gone; delete them from _allowed.');
+  });
+
+  test('Pocket state cannot import UI, and browser views stay outside import cycles', () {
+    expect(
+      nonUiToUiEdges({
+        'webcross/state/controller.dart': {
+          'webcross/ui/browser/browser_page.dart',
+          'ui/common/session_navigation.dart',
+        },
+        'webcross/ui/browser/browser_page.dart': {'ui/common/session_navigation.dart'},
+      }),
+      [
+        'webcross/state/controller.dart -> ui/common/session_navigation.dart',
+        'webcross/state/controller.dart -> webcross/ui/browser/browser_page.dart',
+      ],
+    );
+    final cyclic = cycles(graph).expand((group) => group);
+    expect(
+      cyclic.where(
+        (file) => file.startsWith('webcross/ui/browser/') || file == 'webcross/ui/session/session_handoff.dart',
+      ),
+      isEmpty,
+    );
   });
 
   test('the scanner finds relative, package, conditional and export edges', () {
