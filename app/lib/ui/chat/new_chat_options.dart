@@ -57,6 +57,7 @@ String? newChatPermissionToApply(PermissionState? state, String? picked) {
 
 IconData presetIcon(String id) => switch (id) {
   'standard' => AppIcons.presetStandard,
+  'chat' => AppIcons.presetChat,
   'ptc' => AppIcons.presetPtc,
   'minimal' => AppIcons.presetMinimal,
   'cordis' => AppIcons.presetCordis,

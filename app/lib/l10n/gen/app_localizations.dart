@@ -22539,6 +22539,12 @@ abstract class L10n {
   /// **'标准模式'**
   String get featuresPresetStandard;
 
+  /// No description provided for @featuresPresetChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'聊天模式'**
+  String get featuresPresetChat;
+
   /// No description provided for @featuresPresetPtc.
   ///
   /// In zh, this message translates to:
@@ -22562,6 +22568,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'代码、文件和资料，适合大多数任务'**
   String get featuresPresetStandardDescription;
+
+  /// No description provided for @featuresPresetChatDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'日常问答与联网搜索，不读写文件或运行命令'**
+  String get featuresPresetChatDescription;
 
   /// No description provided for @featuresPresetPtcDescription.
   ///
