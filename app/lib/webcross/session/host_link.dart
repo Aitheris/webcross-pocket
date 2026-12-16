@@ -11,13 +11,13 @@ import '../state/desktop_controller.dart';
 import 'dsh_carrier.dart';
 
 HostLink? webCrossHostLink(Ref ref, HostRef host) {
-  final (loadBindings, computer) = ref.watch(
+  final (loadComputers, computer) = ref.watch(
     webCrossAccountProvider.select((state) {
       if (!state.signedIn) return (false, null);
-      return (!state.computersLoaded, state.computers.where((computer) => computer.id == host.id).firstOrNull);
+      return (!state.computersLoaded, state.selected?.id == host.id ? state.selected : null);
     }),
   );
-  if (loadBindings) {
+  if (loadComputers) {
     unawaited(
       Future<void>.microtask(() async {
         if (ref.mounted) await ref.read(webCrossAccountProvider.notifier).refreshComputers();
@@ -45,10 +45,7 @@ HostLink? webCrossHostLink(Ref ref, HostRef host) {
   }
   final repository = controller.repository;
   final client = DshClient.withCarrier(
-    WebCrossDshCarrier(
-      repository.link,
-      ref.read(desktop).snapshot!.assistantEndpoints,
-    ),
+    WebCrossDshCarrier(repository.link, ref.read(desktop).snapshot!.assistantEndpoints),
   );
   return _WebCrossHostLink(client, HostLinkStatus.idle, controller.connect);
 }

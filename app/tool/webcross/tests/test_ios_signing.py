@@ -41,7 +41,8 @@ class IosSigningTest(unittest.TestCase):
             PROJECT_PATH,
             BUILDER,
             "app/tool/webcross/build/app_links.py",
-            "app/tool/webcross/config/config_prod.json",
+            "app/tool/webcross/config/config_prod_cn.json",
+            "app/tool/webcross/config/config_prod_global.json",
             "app/android/app/src/main/AndroidManifest.xml",
             "app/tool/webcross/build/ios_privacy.py",
             "app/tool/webcross/config/ios_permissions.json",
@@ -99,6 +100,15 @@ class IosSigningTest(unittest.TestCase):
         self.source = self.root / PROJECT_PATH
         self.original = self.source.read_bytes()
         self.debug_team = "TESTTEAM01"
+
+    def test_release_preserves_running_debug_project(self):
+        self.project.mkdir(parents=True)
+        marker = self.project / "debug"
+        marker.touch()
+        result = self.generate("--release", "--", "touch", "built")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(marker.exists())
+        self.assertTrue((self.root / ".webcross-build/release/project/built").exists())
 
     def generate(self, *args):
         return subprocess.run(
@@ -301,10 +311,16 @@ class IosSigningTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             calls = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual([call[0] for call in calls], ["dart", "flutter"] if mode == "dev" else ["flutter"])
+            config_name = "config_dev.json" if mode == "dev" else "config_prod_cn.json"
+            generated = ET.parse(self.project / config_path).getroot()
+            arguments = generated.find("./configuration/option[@name='additionalArgs']")
+            self.assertEqual(
+                arguments.get("value"), f"--dart-define-from-file=tool/webcross/config/{config_name}",
+            )
             self.assertEqual(
                 calls[-1],
                 ["flutter", str(self.project.resolve() / "app"), [
-                    "run", f"--dart-define-from-file=tool/webcross/config/config_{mode}.json", "-d", "Test Phone",
+                    "run", f"--dart-define-from-file=tool/webcross/config/{config_name}", "-d", "Test Phone",
                 ]],
             )
             generated = ET.parse(self.project / config_path).getroot().find("configuration")

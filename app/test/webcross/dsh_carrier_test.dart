@@ -35,12 +35,16 @@ import '../chat/support/harness.dart' show tinyPng;
 import '../chat/support/session_sync_host.dart' show waitSync;
 import '../phone/support.dart' show FixedActiveHost;
 
-const _pairedComputer = Computer(id: 'paired', name: 'Test computer', platform: 'macos', key: '');
+const _pairedComputer = Computer(id: 'paired', name: 'Test computer', platform: 'macos');
 
 class _FileAccount extends WebCrossAccountController {
   @override
-  WebCrossAccountState build() =>
-      const WebCrossAccountState(signedIn: true, computersLoaded: true, computers: [_pairedComputer]);
+  WebCrossAccountState build() => const WebCrossAccountState(
+    signedIn: true,
+    computersLoaded: true,
+    computers: [_pairedComputer],
+    selected: _pairedComputer,
+  );
 }
 
 class _FileDesktop extends DesktopController {
@@ -70,6 +74,7 @@ class _AssistantLink extends DesktopLink {
     : super(
         computer: _pairedComputer,
         origin: Uri.parse('https://example.org'),
+        phoneKey: 'fixture-key',
         authorize: () async => '',
         sign: (_) async => '',
         verify: (_, _, _) async => true,
