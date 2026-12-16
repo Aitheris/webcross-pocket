@@ -24,7 +24,7 @@
 </p>
 
 <p>
-  <sub>Sign in to your WebCross account on desktop before pairing · <a href="#install">Install</a> · <a href="#faq">FAQ</a> · <a href="https://github.com/Aitheris/webcross-pocket/issues">Issues</a></sub>
+  <sub>Sign in to your WebCross account on desktop before connecting · <a href="#install">Install</a> · <a href="#faq">FAQ</a> · <a href="https://github.com/Aitheris/webcross-pocket/issues">Issues</a></sub>
 </p>
 
 </div>
@@ -38,8 +38,8 @@ Built on open-source [DSH Go](https://github.com/ccch1mneyyy/dsh-go), **WebCross
 <table>
   <tr>
     <td width="50%" valign="top">
-      <b>QR pairing &amp; multi-computer switching</b><br>
-      Sign in to your WebCross account and scan the QR code on desktop (or enter a pairing link / direct address) to bind. Switch between multiple computers anytime, manage signed-in desktops, or replace your phone from settings.
+      <b>account access &amp; multi-computer switching</b><br>
+      Allow access on each computer. Any mobile device signed in to the same account can connect, one at a time per computer.
     </td>
     <td width="50%" valign="top">
       <b>Live preview &amp; webpage takeover</b><br>
@@ -70,7 +70,7 @@ Built on open-source [DSH Go](https://github.com/ccch1mneyyy/dsh-go), **WebCross
 
 <a id="install"></a>
 
-## Install and pair
+## Install and connect
 
 ### Download
 
@@ -80,11 +80,11 @@ Built on open-source [DSH Go](https://github.com/ccch1mneyyy/dsh-go), **WebCross
 | **iOS** | iOS 15.0+ (iPhone / iPad) | Install from the App Store or [GitHub Releases](https://github.com/Aitheris/webcross-pocket/releases/latest) |
 | **HarmonyOS** | HarmonyOS 7.0 (API 26)+ | Install from AppGallery or [GitHub Releases](https://github.com/Aitheris/webcross-pocket/releases/latest) |
 
-### First-time pairing
+### First connection
 
-1. Open and sign in to **WebCross** on your computer.
+1. Sign in on your computer and choose **Allow access** under **WebCross Pocket**.
 2. Open **WebCross Pocket** on your phone and sign in to the same WebCross account.
-3. Tap **Scan to pair**, scan the desktop QR code, and approve on your computer.
+3. Select a computer. Confirm takeover if another device is connected.
 
 <a id="faq"></a>
 
@@ -124,16 +124,16 @@ Because browsers and assistants run on your desktop computer, the mobile app doe
 <br>
 
 - Make sure your computer is awake, online, and WebCross desktop is running and unlocked. If you see "Computer locked", unlock your desktop and retry.
-- If LAN discovery cannot find your computer during pairing, choose **direct pairing by address** on your computer, scan again, and ensure local network permission is granted on your phone.
-- If connection still fails, verify desktop status, generate a fresh pairing code, or switch to server relay if enabled on your account.
+- Check that both devices use the same account, desktop access is enabled and local network access is allowed.
+- New connections require online authorization. Relay is available on eligible plans if direct access fails.
 
 </details>
 
 <details>
-<summary><b>Can I pair multiple computers or switch phones?</b></summary>
+<summary><b>Can I connect to multiple computers or switch phones?</b></summary>
 <br>
 
-Yes. You can pair multiple computers and switch targets anytime from the computer picker. One account registers one active phone at a time; when switching phones, choose **Replace phone** in account settings or during sign-in to sign out the old phone and pair the new one—local files and browser data on your computers remain untouched.
+Computer and mobile sign-ins have separate limits. Each mobile device connects to one computer at a time. Taking over disconnects the previous device without signing it out or stopping desktop tasks.
 
 </details>
 
@@ -141,7 +141,7 @@ Yes. You can pair multiple computers and switch targets anytime from the compute
 <summary><b>What data does the app send? How do I turn off usage statistics?</b></summary>
 <br>
 
-**Share usage statistics is off by default.** When enabled, it sends only daily app and OS versions, a random statistics ID rotated roughly every 90 days, and aggregate feature counts to improve pairing, connections, and browser controls—never account details, chats, or URLs. Turning it off immediately deletes the local queue and statistics ID. See the [Privacy Policy](https://webcrossai.cn/en/privacy).
+**Share usage statistics is off by default.** When enabled, it sends only daily app and OS versions, a random statistics ID rotated roughly every 90 days, and aggregate feature counts to improve connections, and browser controls—never account details, chats, or URLs. Turning it off immediately deletes the local queue and statistics ID. See the [Privacy Policy](https://webcrossai.cn/en/privacy).
 
 </details>
 
@@ -182,7 +182,7 @@ python3 app/tool/webcross/build/with-app-id.py -- bash -ec 'cd app && flutter te
 
 | Path | Contents |
 | --- | --- |
-| `app/lib/webcross/` | WebCross Pocket UI and logic (account, QR pairing, desktop link, tasks, browser control, templates, theme) |
+| `app/lib/webcross/` | WebCross Pocket UI and logic (account, account access, desktop link, tasks, browser control, templates, theme) |
 | `app/lib/` | Shared Flutter chat shell, settings, adaptive layout, and localization resources (`app/lib/l10n/`) |
 | `app/android/`, `app/ios/`, `app/ohos/` | Native host projects for Android (Kotlin), iOS (Swift), and HarmonyOS (ArkTS) |
 | `app/tool/webcross/` | Pocket-specific dev runners, release packaging scripts, brand assets, and build configs |
@@ -191,9 +191,9 @@ python3 app/tool/webcross/build/with-app-id.py -- bash -ec 'cd app && flutter te
 
 ## Privacy and risks
 
-- **Remote actions have real effects:** starting or closing desktop browsers, closing tabs, controlling webpages, and prompting your assistant all execute on your computer. Keep pairing QR codes, pairing links, and account credentials private.
+- **Remote actions have real effects:** starting or closing desktop browsers, closing tabs, controlling webpages, and prompting your assistant all execute on your computer. Keep account credentials private.
 - **AI is fallible:** assistant responses and page actions may be wrong or misled by webpage content. Review previews and confirm manually before financial, account, or irreversible actions.
-- **Account deletion & local data:** deleting your account from mobile clears cloud pairings and signs out all devices, while local files and browser data on your computers remain.
+- **Account deletion & local data:** deleting your account from mobile clears device access and signs out all devices, while local files and browser data on your computers remain.
 - **No warranty:** provided "as is" under [AGPL-3.0](LICENSE) without express or implied warranties.
 
 ## Contribute
