@@ -130,10 +130,17 @@ On first launch you can choose **This phone**, **Remote host**, or **Tavern only
 - **Android** (Linux x86_64; see [CONTRIBUTING.en.md](CONTRIBUTING.en.md) for prerequisites):
 
 ```bash
-git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
-bash tooling/setup-toolchain.sh && source tooling/env.sh
-bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+# 运行开发版本（可通过 -d 指定设备）
+./app/tool/webcross/dev/run-pocket.sh dev
+
+# 准备 iOS Xcode 调试工程（需先复制并配置 app/tool/webcross/config/ios_signing.local.json）
+./app/tool/webcross/dev/prepare-ios.sh
+
+# 交互式构建 Android APK 或 iOS IPA（输出到 app/out/）
+./app/tool/webcross/build/build-pocket.sh
+
+# 构建鸿蒙 HAP 发布包
+python3 app/tool/webcross/build/with-app-id.py -- bash tooling/ohos/build-hap.sh --release --distribution store
 ```
 
 - **iOS** (macOS + Xcode): run `tooling/ios/prepare-engine.sh`, then build under `app/` ([app/ios/README.md](app/ios/README.md)).

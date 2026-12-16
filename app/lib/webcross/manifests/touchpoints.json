@@ -934,6 +934,26 @@
       "scope": "state",
       "module": "pets",
       "reason": "停用桌宠入口后跳过原生悬浮窗状态推送，保留状态栏实时活动同步。"
+    },
+    {
+      "path": "README.md",
+      "scope": "assets",
+      "module": "docs",
+      "reason": "改写为 WebCross Pocket 中文主页说明，介绍桌面配对、浏览器操控、任务监控及源码构建方式。",
+      "sources": [
+        "app/tool/webcross/README.md",
+        "app/lib/webcross/ui/about/about_page.dart"
+      ]
+    },
+    {
+      "path": "README.en.md",
+      "scope": "assets",
+      "module": "docs",
+      "reason": "同步改写为 WebCross Pocket 英文主页说明，与中文 README 保持内容一致。",
+      "sources": [
+        "README.md",
+        "app/tool/webcross/README.md"
+      ]
     }
   ]
 }
