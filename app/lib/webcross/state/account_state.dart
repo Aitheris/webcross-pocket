@@ -111,19 +111,8 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
   Future<void> _restore() async {
     try {
       await _account.initialize();
-      if (!ref.mounted) return;
-      final computers = await _account.cachedComputers();
-      final selectedId = await _account.selectedComputer();
-      final selected = computers.where((item) => item.id == selectedId).firstOrNull;
       if (ref.mounted) {
-        state = state.copyWith(
-          ready: true,
-          signedIn: _account.signedIn,
-          error: null,
-          computers: computers,
-          selected: selected,
-          phoneName: _account.phoneName,
-        );
+        state = state.copyWith(ready: true, signedIn: _account.signedIn, error: null, phoneName: _account.phoneName);
       }
     } catch (error) {
       if (!ref.mounted) return;
@@ -136,7 +125,7 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
     String email,
     String password, {
     String? deviceName,
-    Future<bool> Function(String name)? confirmReplacement,
+    Future<String?> Function(List<SignedInDevice>)? confirmReplacement,
   }) => _run(
     () => _account.login(email.trim(), password, deviceName: deviceName, confirmReplacement: confirmReplacement),
   );
@@ -164,19 +153,10 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
     return options;
   }
 
-  Future<List<SignedInDesktop>?> signedInDesktops() async {
-    List<SignedInDesktop>? devices;
-    await _run(() async => devices = await _account.signedInDesktops());
+  Future<List<SignedInDevice>?> signedInDevices({bool mobile = false}) async {
+    List<SignedInDevice>? devices;
+    await _run(() async => devices = await _account.signedInDevices(mobile: mobile));
     return devices;
-  }
-
-  Future<bool> revokeDesktop(String id, String password, {required void Function(String) onError}) async {
-    var revoked = false;
-    await _run(() async {
-      await _account.revokeDesktop(id, password);
-      revoked = true;
-    }, onError: onError);
-    return revoked;
   }
 
   Future<bool> deleteAccount(String password, {required void Function(String) onError}) async {
@@ -196,19 +176,29 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
   }
 
   Future<void> _clearSignedOutState() async {
+    _takeover = null;
     await ref.read(activeHostProvider.notifier).forget((host) => host.kind == HostKind.webrtc);
     state = WebCrossAccountState(ready: true, busy: true, phoneName: _account.phoneName);
   }
 
-  Future<void> revokeComputer(Computer computer) async {
-    await _account.forgetComputer(computer.id);
-    await publishCachedComputers();
+  String? _takeover;
+  String? consumeTakeover(Computer target) {
+    if (state.selected != target) return null;
+    final id = _takeover;
+    _takeover = null;
+    return id;
   }
 
-  Future<void> publishCachedComputers() async {
-    final owner = _account.accountId;
-    final computers = await _account.cachedComputers();
-    if (ref.mounted && owner == _account.accountId) await _publishComputers(computers);
+  Future<void> disconnected(Computer target, String reason) async {
+    if (state.selected != target) return;
+    _takeover = null;
+    state = state.copyWith(selected: null, computersLoaded: true);
+    await _account.selectComputer(null);
+    if (!ref.mounted) return;
+    await ref.read(activeHostProvider.notifier).forget((host) => host.kind == HostKind.webrtc && host.id == target.id);
+    if (!ref.mounted) return;
+    await refreshComputers();
+    if (ref.mounted && state.signedIn && state.selected == null) state = state.copyWith(error: reason);
   }
 
   Future<void> refreshComputers() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
@@ -234,39 +224,32 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
   }
 
   Future<void> _publishComputers(List<Computer> computers) async {
-    final id = state.selected?.id ?? await _account.selectedComputer();
+    final previous = state.selected;
+    final id = previous?.id ?? await _account.selectedComputer();
     if (!ref.mounted || !state.signedIn) return;
-    final selected = computers.where((computer) => computer.id == id).firstOrNull;
+    Computer? selected = computers.where((item) => item == previous).firstOrNull;
+    if (!state.computersLoaded && previous == null) {
+      selected = computers.where((item) => item.id == id && item.available).firstOrNull;
+      if (id == null && computers.length == 1 && computers.single.available) selected = computers.single;
+    }
     state = state.copyWith(computers: computers, selected: selected, computersLoaded: true, error: null);
+    if (selected != null && previous == null) {
+      ref.read(activeHostProvider.notifier).select(HostRef.webrtc(selected.id, name: selected.name));
+      await _account.selectComputer(selected.id);
+    }
     await ref
         .read(activeHostProvider.notifier)
         .forget((host) => host.kind == HostKind.webrtc && !computers.any((computer) => computer.id == host.id));
   }
 
-  Future<void> chooseComputer(Computer computer) => _run(() async {
-    await _account.selectComputer(computer.id);
-    state = state.copyWith(selected: computer);
-    ref.read(activeHostProvider.notifier).select(HostRef.webrtc(computer.id, name: computer.name));
+  Future<void> chooseComputer(Computer computer, {String? takeover}) => _run(() async {
+    final current = state.computers.where((item) => item.id == computer.id).firstOrNull;
+    if (current == null || !current.online || current.connectionId != takeover) return;
+    await _account.selectComputer(current.id);
+    _takeover = takeover;
+    state = state.copyWith(selected: current);
+    ref.read(activeHostProvider.notifier).select(HostRef.webrtc(current.id, name: current.name));
   });
-
-  Future<void> removeComputer(Computer computer) => _run(() async {
-    await _account.removeComputer(computer.id);
-    await ref
-        .read(activeHostProvider.notifier)
-        .forget((host) => host.kind == HostKind.webrtc && host.id == computer.id);
-    final selected = state.selected;
-    if (selected?.id == computer.id) await _account.selectComputer(null);
-    state = state.copyWith(
-      computers: state.computers.where((item) => item.id != computer.id).toList(growable: false),
-      selected: selected?.id == computer.id ? null : selected,
-    );
-  });
-
-  Future<PairClaim?> claim(PairInvite invite) async {
-    PairClaim? receipt;
-    await _run(() async => receipt = await _account.claim(invite));
-    return receipt;
-  }
 
   Future<void> _run(Future<void> Function() work, {void Function(String)? onError}) async {
     await initialize();

@@ -94,7 +94,7 @@
       "path": "app/lib/ui/shell/sessions_drawer.dart",
       "scope": "ui",
       "module": "workspace",
-      "reason": "在抽屉搜索框下挂载任务和网页操控入口，复用原有侧栏导航回调。空会话列表在适用时展示 WebCross 登录、配对或带连接动效的提示。隐藏本机引擎、网页模式切换入口和外部 Agent 切换栏，保留远程主机切换和网络详情。停用会话抽屉中的伙伴小屋入口和 DeepSeek 账号通知。",
+      "reason": "在抽屉搜索框下挂载任务和网页操控入口，复用原有侧栏导航回调。空会话列表在适用时展示 WebCross 登录、电脑选择或带连接动效的提示，并在连接中/重连中提供选择电脑次操作。隐藏本机引擎、网页模式切换入口和外部 Agent 切换栏，保留远程主机切换和网络详情。停用会话抽屉中的伙伴小屋入口和 DeepSeek 账号通知。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/integration/app_overrides.dart"
@@ -139,16 +139,16 @@
     {
       "path": "app/ios/Runner/Info.plist",
       "scope": "ios",
-      "module": "pairing",
-      "reason": "声明 Pocket 配对发现使用的 Bonjour 服务，并说明相机及相册的配对用途。",
-      "sources": ["app/lib/webcross/ui/account/pairing_page.dart", "app/lib/webcross/protocol/pocket_lan.dart"]
+      "module": "access",
+      "reason": "移除扫码配对的服务声明，相机和相册仅保留对话附件用途。",
+      "sources": ["app/tool/webcross/config/ios_permissions.json", "app/lib/webcross/protocol/pocket_lan.dart"]
     },
     {
       "path": "app/ios/Runner/zh-Hans.lproj/InfoPlist.strings",
       "scope": "ios",
-      "module": "pairing",
-      "reason": "同步扫码与从相册导入配对码的简体中文权限说明。",
-      "sources": ["app/lib/webcross/ui/account/pairing_page.dart"]
+      "module": "access",
+      "reason": "同步相机、相册的对话附件用途说明。",
+      "sources": ["app/tool/webcross/config/ios_permissions.json"]
     },
     {
       "path": "app/lib/l10n/parts/search_en.arb",
@@ -166,7 +166,7 @@
       "path": "app/lib/l10n/app_en.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步当前连接不支持功能的提示。",
+      "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/webcross_en.arb",
         "app/lib/l10n/parts/features_en.arb"
@@ -176,7 +176,7 @@
       "path": "app/lib/l10n/app_zh.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步当前连接不支持功能的提示。",
+      "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/webcross_zh.arb",
         "app/lib/l10n/parts/features_zh.arb"
@@ -186,7 +186,7 @@
       "path": "app/lib/l10n/gen/app_localizations.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步当前连接不支持功能的提示。",
+      "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/webcross_en.arb",
         "app/lib/l10n/parts/webcross_zh.arb",
@@ -198,7 +198,7 @@
       "path": "app/lib/l10n/gen/app_localizations_en.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步当前连接不支持功能的提示。",
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/webcross_en.arb",
         "app/lib/l10n/parts/features_en.arb"
@@ -208,7 +208,7 @@
       "path": "app/lib/l10n/gen/app_localizations_zh.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步当前连接不支持功能的提示。",
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/webcross_zh.arb",
         "app/lib/l10n/parts/features_zh.arb"
@@ -291,7 +291,7 @@
       "path": "app/lib/state/hosts_state.dart",
       "scope": "state",
       "module": "session",
-      "reason": "为使用 WebRTC 直连的已配对电脑增加主机身份，沿用原生主机切换与持久化。",
+      "reason": "为使用 WebRTC 直连的已授权电脑增加主机身份，沿用原生主机切换与持久化。",
       "sources": [
         "app/lib/webcross/state/account_state.dart"
       ]
@@ -319,7 +319,7 @@
       "path": "app/lib/state/notify_state.dart",
       "scope": "state",
       "module": "session",
-      "reason": "将原生通知中的 WebCross 主机身份映射回已配对电脑。",
+      "reason": "将原生通知中的 WebCross 主机身份映射回已授权电脑。",
       "sources": [
         "app/lib/webcross/session/host_link.dart"
       ]
@@ -328,21 +328,25 @@
       "path": "app/lib/ui/remote/remote_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "在原位置注释隐藏 DSH Remote 账号区、主机列表、刷新按钮、扫码配对区和第三方控制台，隐藏 SSH 主机管理区，展示 WebCross 账号关联电脑说明并保留设备入口。",
+      "reason": "在原位置注释隐藏 DSH Remote 账号区、主机列表、刷新按钮、扫码配对区和第三方控制台，隐藏 SSH 主机管理区，展示 WebCross 账号关联电脑说明并保留设备入口。已登录时内联挂载 WebCross 电脑切换与断开列表。当前主机标题仅显示电脑名称，保留连接状态。",
       "sources": ["app/lib/webcross/integration/entrypoints.dart"]
     },
     {
       "path": "app/lib/ui/remote/host_switcher.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "切换主机面板只在有可显示主机时渲染列表分组，避免隐藏本机运行时时留下空卡片。停用主机切换面板中的伙伴与外部 Agent 入口。",
-      "sources": ["app/lib/webcross/integration/app_overrides.dart"]
+      "reason": "切换主机面板在已登录 WebCross 账号时直接平铺电脑列表（含切换、中转/直连和断开连接）并显示管理主机；仅在有可显示主机时渲染原有列表分组，避免隐藏本机运行时时留下空卡片。停用主机切换面板中的伙伴与外部 Agent 入口。未连接且未登录时入口仅提示通过 WebCross 账号连接电脑。提供不依赖蜂巢的桌面助手切换入口。",
+      "sources": [
+        "app/lib/webcross/integration/entrypoints.dart",
+        "app/lib/webcross/integration/app_overrides.dart",
+        "app/lib/l10n/parts/webcross_zh.arb"
+      ]
     },
     {
       "path": "app/lib/ui/remote/host_status.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "为已配对电脑复用远程主机图标和连接进度样式。",
+      "reason": "为已授权电脑复用远程主机图标和连接进度样式。",
       "sources": [
         "app/lib/webcross/session/host_link.dart"
       ]
@@ -568,7 +572,7 @@
       "path": "app/lib/ui/chat/chat_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "空白或空闲会话接入 WebCross 引导。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。",
+      "reason": "空白或空闲会话接入 WebCross 引导（含连接中/重连中的选择电脑次操作）。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/browser_suggestions.dart",
@@ -580,7 +584,7 @@
       "path": "app/lib/ui/chat/empty_state.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "允许空会话的主要操作使用自定义文案和回调，供登录或配对引导复用；将默认鲸尾主视觉统一替换为带眨眼动效的 WebCross 浏览器上半部图标。排除 Pocket 已停用的伙伴与桌宠提示。",
+      "reason": "允许空会话的主要操作与可选次操作使用自定义文案和回调，供登录、重连或电脑选择引导复用；将默认鲸尾主视觉统一替换为带眨眼动效的 WebCross 浏览器上半部图标。排除 Pocket 已停用的伙伴与桌宠提示。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/common/webcross_hero_mark.dart"
@@ -671,7 +675,10 @@
       "module": "about",
       "reason": "在 iOS 检查版本时读取设备安装版本和构建号，沿用原有的安卓安装器路径。",
       "sources": [
-        "app/lib/webcross/ui/about/about_page.dart"
+        "app/lib/webcross/ui/about/about_page.dart",
+        "app/lib/webcross/update/update_client.dart",
+        "app/lib/webcross/update/update_release.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
       ]
     },
     {
@@ -850,8 +857,8 @@
       "path": "app/ios/Runner/DshPlugin.swift",
       "scope": "ios",
       "module": "companion",
-      "reason": "Retains disabled companion widget channels and adds scoped Pocket Bonjour discovery, cancellation, interface-prefix lookup, and cold and warm pairing link delivery.",
-      "sources": ["app/lib/webcross/protocol/pocket_lan.dart", "app/lib/webcross/ui/account/pairing_page.dart"]
+      "reason": "Keeps companion channels disabled and provides interface prefixes for identifying direct LAN connections.",
+      "sources": ["app/lib/webcross/protocol/pocket_lan.dart", "app/tool/webcross/config/ios_permissions.json"]
     },
     {
       "path": "app/lib/state/app_mode_state.dart",
@@ -1084,7 +1091,7 @@
       "path": "app/lib/l10n/app_es.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_es.arb",
         "app/lib/l10n/parts/webcross_es.arb"
@@ -1094,7 +1101,7 @@
       "path": "app/lib/l10n/gen/app_localizations_es.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_es.arb",
         "app/lib/l10n/parts/webcross_es.arb"
@@ -1104,7 +1111,7 @@
       "path": "app/lib/l10n/app_ja.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_ja.arb",
         "app/lib/l10n/parts/webcross_ja.arb"
@@ -1114,7 +1121,7 @@
       "path": "app/lib/l10n/gen/app_localizations_ja.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_ja.arb",
         "app/lib/l10n/parts/webcross_ja.arb"
@@ -1124,7 +1131,7 @@
       "path": "app/lib/l10n/app_ko.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_ko.arb",
         "app/lib/l10n/parts/webcross_ko.arb"
@@ -1134,7 +1141,7 @@
       "path": "app/lib/l10n/gen/app_localizations_ko.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_ko.arb",
         "app/lib/l10n/parts/webcross_ko.arb"
@@ -1144,7 +1151,7 @@
       "path": "app/lib/l10n/app_ru.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_ru.arb",
         "app/lib/l10n/parts/webcross_ru.arb"
@@ -1154,7 +1161,7 @@
       "path": "app/lib/l10n/gen/app_localizations_ru.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步当前连接不支持功能的提示。",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。同步连接电脑和设置不可用的提示。同步桌面助手入口。",
       "sources": [
         "app/lib/l10n/parts/features_ru.arb",
         "app/lib/l10n/parts/webcross_ru.arb"
@@ -1185,6 +1192,15 @@
       "reason": "在上游新版渠道表单中按 Pocket 区域策略筛选预设。",
       "sources": [
         "app/lib/ui/remote/model_channel_page.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/chat/composer.dart",
+      "scope": "ui",
+      "module": "chat",
+      "reason": "未连接时提示连接电脑后即可发送。",
+      "sources": [
+        "app/lib/l10n/parts/webcross_zh.arb"
       ]
     },
     {

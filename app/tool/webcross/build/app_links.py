@@ -1,34 +1,11 @@
-import json
 import plistlib
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 
 
-def inject_pairing_links(app: Path):
-    config = json.loads((app / "tool/webcross/config/config_prod.json").read_text())
-    origin = urlsplit(config["WEBCROSS_ACCOUNT_URL"])
-    if origin.scheme != "https" or not origin.hostname:
-        raise ValueError("Pairing links require an HTTPS account origin")
-    host = origin.hostname
-    manifest = app / "android/app/src/main/AndroidManifest.xml"
-    text = manifest.read_text()
-    anchor = '                <data android:scheme="webcross" />\n            </intent-filter>'
-    if text.count(anchor) != 1:
-        raise ValueError("Cannot locate the Pocket link activity")
-    manifest.write_text(text.replace(anchor, anchor + f"""
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="{host}" android:path="/pocket/pair" />
-            </intent-filter>"""))
+def configure_ios_links(app: Path):
     runner = app / "ios/Runner"
-    path = runner / "Runner.entitlements"
-    entitlements = plistlib.loads(path.read_bytes())
-    entitlements.setdefault("com.apple.developer.associated-domains", []).append(f"applinks:{host}")
-    path.write_bytes(plistlib.dumps(entitlements, sort_keys=False))
     path = runner / "Info.plist"
     info = plistlib.loads(path.read_bytes())
     info["FlutterDeepLinkingEnabled"] = False
@@ -58,7 +35,7 @@ def inject_app_links(stage: Path, app_id: str, ios_id: str):
         if text != source:
             path.write_text(text)
 
-    inject_pairing_links(app)
+    configure_ios_links(app)
 
     # The old envelope remains readable when users import files manually.
     changes = {

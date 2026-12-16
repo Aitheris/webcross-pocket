@@ -23,7 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../phone/support.dart' show FixedActiveHost;
 import '../shell/golden_harness.dart';
 
-const _computer = Computer(id: 'computer', name: '测试电脑', platform: 'macos', key: '');
+const _computer = Computer(id: 'computer', name: '测试电脑', platform: 'macos');
 const _linked = HostRef.webrtc('computer');
 const _session = 'original-session';
 
@@ -101,7 +101,12 @@ class _BrowserWorkspace extends WorkspacesController {
     status: WorkspacesStatus.ready,
     archivedSessionIds: ['archived'],
     workspaces: [
-      Workspace(workspaceId: 'workspace', title: '', path: '/workspace', sessionIds: ['review', 'draft', 'archived', _session]),
+      Workspace(
+        workspaceId: 'workspace',
+        title: '',
+        path: '/workspace',
+        sessionIds: ['review', 'draft', 'archived', _session],
+      ),
     ],
   );
 }

@@ -26,7 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos', key: '');
+const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos');
 
 DesktopSnapshot _emptySnapshot() => const DesktopSnapshot(
   locked: false,
@@ -96,7 +96,7 @@ void main() {
     desktop.update(
       DesktopState(status: LinkStatus.retrying, failure: DesktopLinkFailure.signaling, snapshot: _emptySnapshot()),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expectCentered(find.byType(SegmentedPill<WebCrossDestination>), appL10n.webCrossLinkUnavailable);
   });
 
@@ -134,7 +134,7 @@ void main() {
     desktop.update(
       DesktopState(status: LinkStatus.retrying, failure: DesktopLinkFailure.signaling, snapshot: _emptySnapshot()),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(DesktopConnectionView), findsOneWidget);
     expect(find.text(appL10n.webCrossLinkUnavailable), findsOneWidget);
     expect(find.text(appL10n.remoteReconnecting), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(appL10n.webCrossVerifyFailed), findsOneWidget);
-    expect(find.text(appL10n.webCrossPair), findsOneWidget);
+    expect(find.text(appL10n.commonRetry), findsOneWidget);
     expect(find.byType(TaskList), findsNothing);
 
     desktop.update(DesktopState(status: LinkStatus.online, snapshot: _emptySnapshot()));
@@ -220,7 +220,7 @@ void main() {
     expect(statusLabel('已连接'), findsOneWidget);
 
     desktop.update(desktop.state.copyWith(status: LinkStatus.retrying, path: RemoteTransportMode.lan));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(statusLabel('连接中'), findsOneWidget);
     expect(lan, findsNothing);
   });
@@ -367,7 +367,8 @@ void main() {
       ),
     );
     await tester.tap(find.text('打开网页'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(DesktopConnectionBanner), findsOneWidget);
     expect(find.byType(EmptyView), findsNothing);
@@ -375,6 +376,60 @@ void main() {
 
     await tester.tap(find.text(appL10n.shellRetryNow));
     expect(desktop.connects, 1);
+  });
+
+  testWidgets('工作台无可用电脑时居中展示完整指引，隐藏重复电脑入口并反馈刷新状态', (tester) async {
+    Completer<void>? pending;
+    var refreshes = 0;
+    final account = _NoComputersAccount(() {
+      refreshes++;
+      return pending?.future ?? Future<void>.value();
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [webCrossAccountProvider.overrideWith(() => account)],
+        child: MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
+          supportedLocales: L10n.supportedLocales,
+          theme: buildLightTheme(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => openWebCrossWorkspace(context, WebCrossDestination.tasks),
+                child: const Text('打开工作台'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开工作台'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(EmptyView, appL10n.webCrossNoComputers), findsOneWidget);
+    expect(find.text(appL10n.webCrossPairHint), findsOneWidget);
+    expect(find.byTooltip(appL10n.webCrossComputers), findsNothing);
+
+    final refreshButton = find.widgetWithText(OutlinedButton, appL10n.webCrossRefresh);
+    expect(refreshButton, findsOneWidget);
+
+    final beforeTap = refreshes;
+    pending = Completer<void>();
+    await tester.tap(refreshButton);
+    await tester.pump();
+    expect(refreshes, beforeTap + 1);
+    expect(find.byType(WebCrossConnectingIcon), findsOneWidget);
+
+    await tester.tap(refreshButton);
+    await tester.pump();
+    expect(refreshes, beforeTap + 1);
+
+    pending.complete();
+    pending = null;
+    await tester.pumpAndSettle();
+    expect(find.byType(WebCrossConnectingIcon), findsNothing);
+    expect(find.text(appL10n.webCrossNoComputersRefreshed), findsOneWidget);
   });
 }
 
@@ -424,6 +479,18 @@ class _Account extends WebCrossAccountController {
   Future<void> refreshComputers() async => refresh;
 }
 
+class _NoComputersAccount extends WebCrossAccountController {
+  _NoComputersAccount(this.onRefresh);
+
+  final Future<void> Function() onRefresh;
+
+  @override
+  WebCrossAccountState build() => const WebCrossAccountState(ready: true, signedIn: true, computersLoaded: true);
+
+  @override
+  Future<void> refreshComputers() => onRefresh();
+}
+
 class _Desktop extends DesktopController {
   _Desktop(this.repo, this.initial) : super(_computer);
 
@@ -461,6 +528,7 @@ class _Link extends DesktopLink {
     : super(
         computer: _computer,
         origin: Uri.https('example.org'),
+        phoneKey: 'fixture-key',
         authorize: () async => '',
         sign: (_) async => '',
         verify: (_, _, _) async => true,

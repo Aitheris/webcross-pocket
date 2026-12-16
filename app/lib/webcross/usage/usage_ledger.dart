@@ -4,8 +4,6 @@ import '../../usage/usage_ledger.dart' show usageDay, usageIidLifetime;
 import '../protocol/wire.dart';
 
 enum PocketMetric {
-  pairingSuccess,
-  pairingFailure,
   connectionSuccess,
   connectionFailure,
   lanConnections,

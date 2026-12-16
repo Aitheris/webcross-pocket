@@ -559,7 +559,7 @@ void main() {
     testWidgets('disconnected: hint shown and nothing is sent', (tester) async {
       final harness = ChatHarness(connected: false);
       await pumpScreen(tester, harness);
-      expect(find.text('连接引擎后即可发送'), findsOneWidget);
+      expect(find.text('连接电脑后即可发送'), findsOneWidget);
       expect(find.text('引擎未连接'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '你好');

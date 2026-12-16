@@ -1010,16 +1010,49 @@ class _EmptyState extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (watchWebCrossEmptyPrompt(context, ref, onNavigate: onClose) case final prompt?) {
+      final hasPrimary = prompt.label != null && prompt.onTap != null;
+      final hasSecondary = prompt.secondaryLabel != null && prompt.onSecondaryTap != null;
       return _Centered(
-        child: EmptyView(
-          compact: true,
-          art: prompt.art,
-          icon: prompt.icon,
-          title: prompt.title,
-          message: prompt.message,
-          actionLabel: prompt.label,
-          onAction: prompt.onTap,
-        ),
+        child: hasPrimary && hasSecondary
+            ? EmptyView(
+                compact: true,
+                art: prompt.art,
+                icon: prompt.icon,
+                title: prompt.title,
+                message: prompt.message,
+                action: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: prompt.onTap,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                      ),
+                      child: Text(prompt.label!),
+                    ),
+                    TextButton(
+                      onPressed: prompt.onSecondaryTap,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      child: Text(prompt.secondaryLabel!),
+                    ),
+                  ],
+                ),
+              )
+            : EmptyView(
+                compact: true,
+                art: prompt.art,
+                icon: prompt.icon,
+                title: prompt.title,
+                message: prompt.message,
+                actionLabel: hasPrimary ? prompt.label : prompt.secondaryLabel,
+                onAction: hasPrimary ? prompt.onTap : prompt.onSecondaryTap,
+              ),
       );
     }
     if (fallback case final view?) return view;

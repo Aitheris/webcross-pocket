@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/account_state.dart';
 import '../../state/desktop_controller.dart';
+import '../../../ui/common/brief_notice.dart';
 import '../../../ui/common/empty_view.dart';
 import '../../../ui/common/list_page_row.dart';
 import '../../../ui/common/segmented_pill.dart';
@@ -14,7 +15,6 @@ import '../../../ui/shell/page_frame.dart';
 import '../../../ui/theme/app_icons.dart';
 import '../account/account_error.dart';
 import '../account/account_page.dart';
-import '../account/pairing_page.dart';
 import '../browser/browser_list.dart';
 import '../browser/browser_page.dart';
 import '../common/widgets.dart';
@@ -51,16 +51,16 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
   final _browserSearch = TextEditingController();
   // 页面按标签保存滚动位置，分段控件跨页面重建时保留滑块状态。
   final _destinationPillKey = GlobalKey();
-  bool _checkedBindings = false;
+  bool _checkedComputers = false;
 
   @override
   void initState() {
     super.initState();
     ref.listenManual(webCrossAccountProvider.select((state) => state.signedIn), (_, next) {
       if (next) {
-        unawaited(_refreshBindings());
-      } else if (_checkedBindings) {
-        setState(() => _checkedBindings = false);
+        unawaited(_refreshComputers());
+      } else if (_checkedComputers) {
+        setState(() => _checkedComputers = false);
       }
     }, fireImmediately: true);
   }
@@ -71,9 +71,9 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
     super.dispose();
   }
 
-  Future<void> _refreshBindings() async {
+  Future<void> _refreshComputers() async {
     await ref.read(webCrossAccountProvider.notifier).refreshComputers();
-    if (mounted) setState(() => _checkedBindings = true);
+    if (mounted) setState(() => _checkedComputers = true);
   }
 
   @override
@@ -108,6 +108,13 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
       _ => copy.webCrossOffline,
     };
     final destination = _destination;
+    final showNoComputersEmpty =
+        account.ready &&
+        account.signedIn &&
+        computer == null &&
+        _checkedComputers &&
+        account.computers.isEmpty &&
+        account.error == null;
     return AppPage(
       key: PageStorageKey((destination, computer?.id)),
       title: destination.label(copy),
@@ -124,7 +131,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
               ],
             ),
       actions: [
-        if (account.ready && account.signedIn)
+        if (account.ready && account.signedIn && !showNoComputersEmpty)
           GlassIconButton(
             icon: AppIcons.computer,
             tooltip: copy.webCrossComputers,
@@ -156,7 +163,7 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
             ),
           ),
         ),
-        if (!account.ready || (account.signedIn && computer == null && !_checkedBindings))
+        if (!account.ready || (account.signedIn && computer == null && !_checkedComputers))
           SliverFillRemaining(
             hasScrollBody: false,
             child: Center(
@@ -184,9 +191,15 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
             ),
           )
         else if (computer == null)
-          SliverToBoxAdapter(
-            child: ComputerList(account: account, onRefresh: _refreshBindings),
-          )
+          if (account.computers.isEmpty && account.error == null)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: _NoComputersView(onRefresh: _refreshComputers)),
+            )
+          else
+            SliverToBoxAdapter(
+              child: ComputerList(account: account, onRefresh: _refreshComputers),
+            )
         else if (desktop != null)
           if (desktop.status != LinkStatus.online)
             SliverFillRemaining(
@@ -196,7 +209,6 @@ class _WorkspaceState extends ConsumerState<_Workspace> {
                   status: desktop.status,
                   failure: desktop.failure,
                   onConnect: () => ref.read(controller!.notifier).connect(),
-                  onPair: () => openWebCrossPairing(context),
                 ),
               ),
             )
@@ -249,6 +261,61 @@ class _WorkspaceStatusLabel extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ),
+    );
+  }
+}
+
+class _NoComputersView extends ConsumerStatefulWidget {
+  const _NoComputersView({required this.onRefresh});
+
+  final Future<void> Function() onRefresh;
+
+  @override
+  ConsumerState<_NoComputersView> createState() => _NoComputersViewState();
+}
+
+class _NoComputersViewState extends ConsumerState<_NoComputersView> {
+  bool _refreshing = false;
+
+  Future<void> _handleRefresh() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) {
+        final current = ref.read(webCrossAccountProvider);
+        final stillEmpty = current.signedIn && current.error == null && current.computers.isEmpty;
+        setState(() => _refreshing = false);
+        if (stillEmpty) {
+          showBriefNotice(context, context.l10n.webCrossNoComputersRefreshed);
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = context.l10n;
+    ref.watch(webCrossVisibleComputersRefreshProvider);
+    return EmptyView(
+      icon: AppIcons.computer,
+      title: copy.webCrossNoComputers,
+      message: copy.webCrossPairHint,
+      action: OutlinedButton(
+        onPressed: _refreshing ? null : _handleRefresh,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_refreshing) ...[const WebCrossConnectingIcon(size: 16), const SizedBox(width: 8)],
+            Text(copy.webCrossRefresh),
+          ],
+        ),
       ),
     );
   }

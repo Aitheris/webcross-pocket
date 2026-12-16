@@ -15,8 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 class _FrameLink extends DesktopLink {
   _FrameLink()
     : super(
-        computer: const Computer(id: 'fixture', name: 'Test', platform: 'macos', key: ''),
+        computer: const Computer(id: 'fixture', name: 'Test', platform: 'macos'),
         origin: Uri.parse('https://example.org'),
+        phoneKey: 'fixture-key',
         authorize: () async => '',
         sign: (_) async => '',
         verify: (_, _, _) async => true,
