@@ -54,12 +54,18 @@ final class NoDshWeb extends DshWebAccess {
   final String reason;
 }
 
+// Pocket 已关闭完整 DSH 网页，保留原有路由实现以便与上游对照。
+const _hideDshWeb = true;
+
 /// The active host's DSH Web, if it has one the app can reach.
 final dshWebAccessProvider = Provider.autoDispose<DshWebAccess>((ref) {
+  if (_hideDshWeb) return NoDshWeb(appL10n.webRelayUnavailable);
   final host = ref.watch(activeHostProvider);
   switch (host.kind) {
     case HostKind.local:
       return const LocalDshWeb();
+    case HostKind.webrtc:
+      return NoDshWeb(appL10n.webRelayUnavailable);
     case HostKind.relay:
       final os = ref.watch(operatingSystemProvider);
       if (os != 'android' && os != 'ios') return NoDshWeb(appL10n.webRelayUnavailable);
@@ -109,6 +115,7 @@ class DshWebOpenScope extends InheritedWidget {
 /// 网页模式 the home page itself goes there (no second page on top). Inside
 /// a [DshWebOpenScope] the page around decides.
 void openDshWeb(BuildContext context, WidgetRef ref, {DshWebTarget target = const DshWebTarget()}) {
+  if (_hideDshWeb && !ref.read(uiModeProvider).web) return;
   if (DshWebOpenScope.maybeOf(context) case final scope?) {
     scope.onOpen(target);
     return;

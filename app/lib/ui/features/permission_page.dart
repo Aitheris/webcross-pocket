@@ -92,7 +92,7 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
     if (!await _confirm(value) || !mounted) return;
     setState(() => _busy = true);
     try {
-      final result = await client.setPermissionPreset(sessionId, value);
+      final result = await client.setPermissionPreset(sessionId, value, confirmed: true);
       if (!result.success && mounted) _toast(context.l10n.featuresSwitchFailed);
     } catch (e) {
       if (mounted) _toast(featureErrorText(context.l10n.featuresSwitchFailed, e));

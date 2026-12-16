@@ -11,6 +11,7 @@ import 'package:dsh_app/state/ask_ai.dart';
 import 'package:dsh_app/state/compose_inbox.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/ui/common/list_page_row.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
 import 'package:dsh_app/ui/settings/index/spot_anchor.dart';
 import 'package:dsh_app/ui/settings/index/spots.dart';
@@ -163,7 +164,8 @@ void main() {
       ]) {
         expect(_ids(old), contains(SettingsIndex.entry(page).id), reason: old);
       }
-      expect(_ids('引擎'), contains(SettingsIndex.entry(SettingsPageId.engine).id));
+      expect(_ids('引擎'), isNot(contains(SettingsIndex.entry(SettingsPageId.engine).id)));
+      expect(_ids(_zh.engineAccountTitle), isNot(contains(SettingsIndex.entry(SettingsPageId.account).id)));
     });
 
     test('「别问我」 and 「自动执行命令」 both find 权限', () {
@@ -174,10 +176,11 @@ void main() {
       expect(_ids('自动执行命令').first, permission);
     });
 
-    test('「api key」 finds the account and web search', () {
+    test('「api key」 omits the local account and the browser search key', () {
       final ids = _ids('api key');
-      expect(ids, contains(SettingsIndex.entry(SettingsPageId.account).id));
-      expect(ids, contains(Spots.webSearchKey.id));
+      expect(ids, isNot(contains(SettingsIndex.entry(SettingsPageId.account).id)));
+      expect(ids, isNot(contains(Spots.webSearchKey.id)));
+      expect(_ids('联网搜索'), contains(SettingsIndex.entry(SettingsPageId.webSearch).id));
     });
 
     test('「宠物」: the pets page first', () {
@@ -206,6 +209,22 @@ void main() {
   });
 
   group('the page', () {
+    testWidgets('搜索 DSH Go 源码会定位到 WebCross 关于页的上游仓库', (tester) async {
+      await _pumpSearch(tester);
+      await _type(tester, 'DSH Go 源码');
+      await tester.tap(find.widgetWithText(ListPageRow, 'DSH Go 源码'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('关于 WebCross'), findsWidgets);
+      final upstream = find.byKey(SpotKey(Spots.aboutUpstream.id));
+      expect(upstream.hitTestable(), findsOneWidget);
+      expect(SpotFocus.maybeOf(tester.element(upstream))?.done, isTrue);
+      expect(_ids('星标'), contains(Spots.pocketRepository.id));
+      expect(_ids('星标'), isNot(contains(Spots.aboutUpstream.id)));
+      expect(_ids('检查更新'), isNot(contains(Spots.updateCheck.id)));
+      expect(_ids('自动检查更新'), isNot(contains(Spots.updateAuto.id)));
+    });
+
     testWidgets('before typing: common words fill the field', (tester) async {
       await _pumpSearch(tester);
       for (final word in SettingsSearchPage.suggestions(_zh)) {

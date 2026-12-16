@@ -21,7 +21,6 @@ import 'package:dsh_app/ui/plugins/native/native_composer_bar.dart';
 import 'package:dsh_app/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
 import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
 import 'package:dsh_app/ui/theme/glass.dart';
-import 'package:dsh_app/ui/web/web_target.dart';
 import 'package:dsh_app/ui_config/ui_config.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -398,13 +397,11 @@ void main() {
       final spec = tester.widget<seats.FakeIsland>(find.byType(seats.FakeIsland)).spec;
       expect(spec.slot, Slots.chatSheet);
       expect(find.textContaining('网页插件'), findsOneWidget);
-      // The ways in sit under the island, DSH Web always last: a part that
-      // opens something the island never shows still has a way in.
       expect(find.byKey(const ValueKey('chat-plugins-ways-in')), findsOneWidget);
-      expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsOneWidget);
+      expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsNothing);
     });
 
-    testWidgets('an island that can\'t come up is one 在网页版打开 row into the conversation', (tester) async {
+    testWidgets('内嵌插件不可用时不显示打开完整 DSH 网页的按钮', (tester) async {
       await _openSheet(
         tester,
         _overrides(
@@ -415,9 +412,8 @@ void main() {
       );
       await pumpFrames(tester);
       expect(find.byType(seats.FakeIsland), findsNothing);
-      expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsOneWidget);
-      await tester.tap(find.text('在网页版打开'));
-      expect(seats.openedWeb.single, const DshWebTarget(sessionId: 's1'));
+      expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsNothing);
+      expect(seats.openedWeb, isEmpty);
       expect(tester.takeException(), isNull);
     });
 

@@ -9,8 +9,8 @@ import 'dart:io';
 
 const _package = 'dsh_app';
 
-/// Files directly under `lib/` that wire the app together; they may import anything.
-const compositionRoots = {'app.dart', 'main.dart'};
+/// The application entry points and Pocket's page registration wire the app together.
+const compositionRoots = {'app.dart', 'main.dart', 'webcross/integration/app_overrides.dart'};
 
 final _directive = RegExp(r'''^\s*(import|export|part)\s+['"]([^'"]+)['"]([^;]*);''', multiLine: true);
 final _conditional = RegExp(r'''\bif\s*\([^)]*\)\s*['"]([^'"]+)['"]''');
@@ -51,7 +51,8 @@ String? _resolve(String from, String uri) {
   return resolved;
 }
 
-bool isUi(String file) => file.startsWith('ui/');
+bool isUi(String file) =>
+    file.startsWith('ui/') || file.startsWith('webcross/ui/') || file == 'webcross/integration/entrypoints.dart';
 
 /// Top-level directory of [file] (`state`, `plugins`, …), or the file name for files directly under `lib/`.
 String topLevel(String file) => file.split('/').first;
