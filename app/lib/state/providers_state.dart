@@ -491,7 +491,9 @@ String describeProviderError(Object error, {String? baseUrl}) {
     if (code == 'gateway/method-not-found' || code == 'gateway/not-found' || code == 'METHOD_NOT_FOUND') {
       return appL10n.stateProviderUnsupported;
     }
-    if (error.isGatewayError) {
+    if (code == 'provider/key-required') return appL10n.engineProviderKeyFirst;
+    if (code == 'pocket/settings-not-allowed') return appL10n.webCrossProviderManaged;
+    if (error.isGatewayError || code == 'pocket/endpoint-unavailable' || code == 'desktop-locked') {
       final reason = engineErrorReason(error);
       if (reason != null) return reason;
     }

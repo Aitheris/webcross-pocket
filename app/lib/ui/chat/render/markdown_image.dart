@@ -160,7 +160,14 @@ String imageDisplayName(String url) {
 /// outside the chat list (a previewed `.md` file; tests). Without one, the
 /// conversation open in the chat ([currentSessionProvider]) is used.
 class MarkdownImageScope extends InheritedWidget {
-  const MarkdownImageScope({super.key, required this.sessionId, this.baseDir, this.turn, required super.child});
+  const MarkdownImageScope({
+    super.key,
+    required this.sessionId,
+    this.baseDir,
+    this.turn,
+    this.messageSeq,
+    required super.child,
+  });
 
   /// An explicit null keeps a detached reply from borrowing the active chat.
   final String? sessionId;
@@ -171,12 +178,18 @@ class MarkdownImageScope extends InheritedWidget {
   /// Null outside a chat turn: standalone file previews remain live.
   final int? turn;
 
+  /// Null while the assistant reply is still streaming.
+  final int? messageSeq;
+
   static MarkdownImageScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<MarkdownImageScope>();
 
   @override
   bool updateShouldNotify(MarkdownImageScope oldWidget) =>
-      sessionId != oldWidget.sessionId || baseDir != oldWidget.baseDir || turn != oldWidget.turn;
+      sessionId != oldWidget.sessionId ||
+      baseDir != oldWidget.baseDir ||
+      turn != oldWidget.turn ||
+      messageSeq != oldWidget.messageSeq;
 }
 
 /// A single rendered Markdown body, never the entire chat or another reply.
@@ -490,6 +503,7 @@ class _MarkdownImageState extends ConsumerState<MarkdownImage> {
   String? _sessionId;
   String? _path;
   int? _turn;
+  int? _messageSeq;
 
   CachedImageReader get _workspaceReader {
     if (_sessionId case final id? when isAgentWorkspace(id)) return ref.read(_agentImageReader(id));
@@ -563,7 +577,18 @@ class _MarkdownImageState extends ConsumerState<MarkdownImage> {
       local: local,
     );
     final turn = scope?.turn;
-    if (sessionId == _sessionId && path == _path && turn == _turn && (_future != null || _loaded != null)) return;
+    final sameImage = sessionId == _sessionId && path == _path && turn == _turn;
+    final committed = _messageSeq == null && scope?.messageSeq != null;
+    _messageSeq = scope?.messageSeq;
+    if (sameImage) {
+      if (_loaded != null) return;
+      if (committed) {
+        // The desktop can verify a reply's file reference once the message is committed.
+        _workspaceReader.forget(sessionId, path);
+      } else if (_future != null) {
+        return;
+      }
+    }
     _sessionId = sessionId;
     _path = path;
     _turn = turn;

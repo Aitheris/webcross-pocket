@@ -81,6 +81,7 @@ class MentionPickerController extends ChangeNotifier {
     required this.sessionId,
     required this.localSessions,
     required this.recents,
+    this.workflowLookup,
     this.debounce = const Duration(milliseconds: 120),
     this.pluginSources,
     this.queryPluginMentions,
@@ -111,6 +112,7 @@ class MentionPickerController extends ChangeNotifier {
   /// The visible (not archived, not subagent) conversations of this host.
   final Future<List<SessionSummary>> Function() localSessions;
   final MentionRecents recents;
+  final WorkflowMentionLookup? workflowLookup;
   final Duration debounce;
   final List<NativeMentionSource> Function()? pluginSources;
   final NativeMentionQuery? queryPluginMentions;
@@ -139,6 +141,7 @@ class MentionPickerController extends ChangeNotifier {
   String? _cacheFor;
   Future<List<SessionSummary>>? _allSessions;
   Future<List<SessionReferenceCandidate>>? _baseCandidates;
+  Future<List<WorkflowMentionCandidate>>? _workflowCandidates;
 
   /// The workspace of the last listing (recent files belong to it).
   String? _lastCwd;
@@ -170,6 +173,7 @@ class MentionPickerController extends ChangeNotifier {
     final wasOpen = isOpen;
     final previous = _query;
     _query = next;
+    if (next == null || previous?.start != next.start) _workflowCandidates = null;
     if (next == null) {
       _timer?.cancel();
       _pluginTimer?.cancel();
@@ -262,12 +266,15 @@ class MentionPickerController extends ChangeNotifier {
   Future<void> _fetch(MentionQuery q, int generation) async {
     final src = source();
     final sid = sessionId();
-    ({List<MentionSection> sections, String? cwd}) result;
-    try {
-      result = await _lookup(src, sid, q);
-    } catch (_) {
-      result = (sections: const <MentionSection>[], cwd: null);
-    }
+    final workflows = q.pathOnly || workflowLookup == null
+        ? null
+        : (_workflowCandidates ??= workflowLookup!().catchError((Object _) => const <WorkflowMentionCandidate>[]));
+    final result = await _lookup(
+      src,
+      sid,
+      q,
+    ).catchError((Object _) => (sections: const <MentionSection>[], cwd: null as String?));
+    final workflowItems = workflows == null ? const <MentionItem>[] : _workflowItems(await workflows, q.query);
     if (generation != _generation) return;
     _builtinSections = result.sections;
     _lastCwd = result.cwd;
@@ -338,6 +345,25 @@ class MentionPickerController extends ChangeNotifier {
     _pluginLoading = false;
     _rebuildSections(q);
     notifyListeners();
+  }
+
+  List<MentionItem> _workflowItems(List<WorkflowMentionCandidate> candidates, String query) {
+    final search = query.trim().toLowerCase();
+    final names = <String, int>{};
+    for (final item in candidates) {
+      names.update(item.label, (count) => count + 1, ifAbsent: () => 1);
+    }
+    return [
+      for (final item in candidates)
+        if (item.label.toLowerCase().contains(search) || item.description.toLowerCase().contains(search))
+          MentionItem(
+            key: 'w:${item.id}',
+            kind: MentionKind.workflow,
+            label: item.label,
+            mention: item.reference,
+            detail: names[item.label] == 1 ? item.description : '${item.description} · ${item.id}',
+          ),
+    ];
   }
 
   Future<({List<MentionSection> sections, String? cwd})> _lookup(
@@ -589,6 +615,7 @@ class MentionPickerController extends ChangeNotifier {
     final q = _query;
     if (q == null || _dismissedAt == q.start) return;
     _dismissedAt = q.start;
+    _workflowCandidates = null;
     notifyListeners();
   }
 

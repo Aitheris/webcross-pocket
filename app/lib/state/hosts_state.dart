@@ -29,7 +29,7 @@ export '../remote/ssh/ssh_host_config.dart';
 
 /// The kinds of host the app can talk to: this phone's engine, an SSH or relay (DSH Remote) computer, a DSH Web server, or
 /// a computer with an agent host of its own, this one or one paired through its gateway.
-enum HostKind { local, ssh, relay, computer, direct }
+enum HostKind { local, ssh, relay, computer, direct, webrtc }
 
 /// Identifies a host: the on-device engine, a saved SSH host, a relay
 /// (ds-harness-remote) device, or a computer (`this`, or a paired one by its key hash). Equality is by kind + id; [name] is only a
@@ -44,6 +44,8 @@ class HostRef {
   const HostRef.direct(String id) : this._(HostKind.direct, id);
 
   const HostRef.relay(String id, {String? name}) : this._(HostKind.relay, id, name);
+
+  const HostRef.webrtc(String id, {String? name}) : this._(HostKind.webrtc, id, name);
 
   const HostRef.computer(String id) : this._(HostKind.computer, id);
 
@@ -74,6 +76,7 @@ class HostRef {
         'direct' => HostRef.direct(id),
         'relay' => HostRef.relay(id, name: name is String ? name : null),
         'computer' => HostRef.computer(id),
+        'webrtc' => HostRef.webrtc(id, name: name is String ? name : null),
         _ => fallback,
       };
     } catch (_) {
@@ -95,6 +98,7 @@ class HostRef {
 String hostLabel(HostKind kind, String? name) => switch (kind) {
   HostKind.local => isDesktop ? appL10n.desktopThisComputer : appL10n.commonThisPhone,
   HostKind.ssh => '${_short(name ?? appL10n.stateSshHost)} · SSH',
+  HostKind.webrtc => name ?? appL10n.commonRemoteHost,
   HostKind.direct => '${_short(name ?? appL10n.commonRemoteHost)} · DSH Web',
   HostKind.relay => appL10n.stateHostRemoteLabel(_short(name ?? appL10n.commonRemoteHost)),
   HostKind.computer => _short(name ?? appL10n.commonRemoteHost),
