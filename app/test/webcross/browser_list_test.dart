@@ -241,7 +241,7 @@ void main() {
   });
 }
 
-const _computer = Computer(id: 'desktop', name: '电脑', platform: 'macos', key: 'test-key');
+const _computer = Computer(id: 'desktop', name: '电脑', platform: 'macos');
 
 final _snapshot = DesktopSnapshot(
   locked: false,
@@ -388,6 +388,7 @@ class _Link extends DesktopLink {
     : super(
         computer: _computer,
         origin: Uri.https('example.org'),
+        phoneKey: 'fixture-key',
         authorize: () async => '',
         sign: (_) async => '',
         verify: (_, _, _) async => true,

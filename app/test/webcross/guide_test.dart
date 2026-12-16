@@ -51,7 +51,15 @@ void main() {
         expect(target.filename, 'webcross-guide-$slug.md');
         final file = File(target.asset);
         expect(file.existsSync(), isTrue, reason: target.asset);
-        expect(file.readAsStringSync().trim(), isNotEmpty, reason: target.asset);
+        final content = file.readAsStringSync();
+        expect(content, contains(english ? 'Allow mobile access' : '允许移动设备访问'), reason: target.asset);
+        expect(content, contains(english ? 'Take over' : '接管连接'), reason: target.asset);
+        expect(content, contains('dshgo://open/remote'), reason: target.asset);
+        final obsolete = RegExp(
+          r'扫码配对|解除配对|配对二维码|已隐藏|本机引擎|DSH Remote|WebRTC|scan to pair|unpair|hidden|upstream',
+          caseSensitive: false,
+        );
+        expect(content, isNot(matches(obsolete)), reason: target.asset);
       }
     }
   });
@@ -70,7 +78,7 @@ void main() {
 
     final resolver = container.read(guideTargetResolverProvider);
     final request = await askAiQuestionRequest(
-      '怎么配对桌面端',
+      '怎么连接桌面端',
       freeQuestionGuidePage,
       route: GuideRoute.attachment,
       read: (asset) => rootBundle.loadString(asset, cache: false),
@@ -116,7 +124,7 @@ void main() {
     expect(request.attachments.single.name, 'webcross-guide-overview.md');
     final content = utf8.decode(request.attachments.single.bytes);
     expect(content, contains('WebCross App 使用说明'));
-    expect(content, contains('扫码配对'));
+    expect(content, contains('允许移动设备访问'));
     expect(content, contains('网页操控'));
     expect(request.note, isNull);
   });

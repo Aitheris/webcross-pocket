@@ -38,10 +38,17 @@ void main() {
       usageEndpointProvider.overrideWith((_) => throw StateError('unexpected upstream endpoint')),
       usageV4EndpointProvider.overrideWith((_) => throw StateError('unexpected upstream V4 endpoint')),
       marketApiClientProvider.overrideWith((_) => throw StateError('unexpected install report')),
-      marketStatsFetcherProvider.overrideWith((_) => () async => throw StateError('unexpected market stats fetch')),
-      officialMarketFetcherProvider.overrideWith((_) => () async => throw StateError('unexpected official market fetch')),
+      marketStatsFetcherProvider.overrideWith(
+        (_) =>
+            () async => throw StateError('unexpected market stats fetch'),
+      ),
+      officialMarketFetcherProvider.overrideWith(
+        (_) =>
+            () async => throw StateError('unexpected official market fetch'),
+      ),
       communityMarketFetcherProvider.overrideWith(
-        (_) => (_, {bool refresh = false}) async => throw StateError('unexpected community market fetch'),
+        (_) =>
+            (_, {bool refresh = false}) async => throw StateError('unexpected community market fetch'),
       ),
     ],
   );
@@ -114,7 +121,6 @@ void main() {
     usage.record(PocketMetric.connectionSuccess, path: RemoteTransportMode.lan);
     usage.record(PocketMetric.connectionSuccess, path: RemoteTransportMode.turn);
     usage.record(PocketMetric.connectionFailure);
-    usage.record(PocketMetric.pairingSuccess);
     usage.record(PocketMetric.browserPreviews);
     usage.record(PocketMetric.browserControls);
     await usage.foreground();
@@ -127,8 +133,6 @@ void main() {
     expect(reports.single['usageId'], isNot('previous'));
     expect(reports.single['platform'], 'android');
     expect(reports.single['counts'], {
-      'pairingSuccess': 1,
-      'pairingFailure': 0,
       'connectionSuccess': 2,
       'connectionFailure': 1,
       'lanConnections': 1,
