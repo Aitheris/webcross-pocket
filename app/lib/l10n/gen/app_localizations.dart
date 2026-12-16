@@ -66808,6 +66808,84 @@ abstract class L10n {
   /// **'没找到这个标签页，可能它的插件没开'**
   String get webTargetTabMissing;
 
+  /// No description provided for @webCrossBrowserGreeting.
+  ///
+  /// In zh, this message translates to:
+  /// **'今天想让浏览器帮你做什么？'**
+  String get webCrossBrowserGreeting;
+
+  /// No description provided for @webCrossSuggestResearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索资料'**
+  String get webCrossSuggestResearch;
+
+  /// No description provided for @webCrossSuggestResearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索并整理信息'**
+  String get webCrossSuggestResearchHint;
+
+  /// No description provided for @webCrossSuggestResearchPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'帮我用浏览器搜索最近一周人工智能领域的重要新闻，整理出 5 条值得关注的消息，附上摘要、发布日期和原文链接。'**
+  String get webCrossSuggestResearchPrompt;
+
+  /// No description provided for @webCrossSuggestCompare.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品比价'**
+  String get webCrossSuggestCompare;
+
+  /// No description provided for @webCrossSuggestCompareHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'对比多平台价格'**
+  String get webCrossSuggestCompareHint;
+
+  /// No description provided for @webCrossSuggestComparePrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'帮我在京东和淘宝搜索 AirPods Pro 3，对比相同规格商品的价格、店铺和优惠信息，整理成表格并附上商品链接。'**
+  String get webCrossSuggestComparePrompt;
+
+  /// No description provided for @webCrossSuggestSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'总结网页'**
+  String get webCrossSuggestSummary;
+
+  /// No description provided for @webCrossSuggestSummaryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'提取文章要点'**
+  String get webCrossSuggestSummaryHint;
+
+  /// No description provided for @webCrossSuggestSummaryPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'帮我阅读浏览器当前打开的网页，概括主要内容，提取关键数据和核心观点，并用简洁的中文总结。'**
+  String get webCrossSuggestSummaryPrompt;
+
+  /// No description provided for @webCrossSuggestCollect.
+  ///
+  /// In zh, this message translates to:
+  /// **'采集数据'**
+  String get webCrossSuggestCollect;
+
+  /// No description provided for @webCrossSuggestCollectHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'整理成表格'**
+  String get webCrossSuggestCollectHint;
+
+  /// No description provided for @webCrossSuggestCollectPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'帮我打开 GitHub Trending，采集今日热门榜单前 10 个项目的名称、简介、编程语言、今日新增星标数和项目链接，整理成表格。'**
+  String get webCrossSuggestCollectPrompt;
+
   /// No description provided for @webCrossPrivacyPolicy.
   ///
   /// In zh, this message translates to:
@@ -66819,6 +66897,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'服务器中转'**
   String get webCrossRelay;
+
+  /// No description provided for @webCrossUseRelay.
+  ///
+  /// In zh, this message translates to:
+  /// **'通过服务器中转连接'**
+  String get webCrossUseRelay;
 
   /// No description provided for @webCrossRetryDirect.
   ///
@@ -66838,11 +66922,83 @@ abstract class L10n {
   /// **'当前账号未开启服务器中转，请尝试直连。'**
   String get webCrossRelayDisabled;
 
+  /// No description provided for @webCrossTasks.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务'**
+  String get webCrossTasks;
+
   /// No description provided for @webCrossBrowser.
   ///
   /// In zh, this message translates to:
   /// **'网页操控'**
   String get webCrossBrowser;
+
+  /// No description provided for @webCrossPaletteOrange.
+  ///
+  /// In zh, this message translates to:
+  /// **'暖橙'**
+  String get webCrossPaletteOrange;
+
+  /// No description provided for @webCrossAboutTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于 WebCross'**
+  String get webCrossAboutTitle;
+
+  /// No description provided for @webCrossAboutDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程查看与操控桌面端任务、网页和会话。'**
+  String get webCrossAboutDescription;
+
+  /// No description provided for @webCrossAboutProjects.
+  ///
+  /// In zh, this message translates to:
+  /// **'开源致谢'**
+  String get webCrossAboutProjects;
+
+  /// No description provided for @webCrossAboutRepository.
+  ///
+  /// In zh, this message translates to:
+  /// **'项目仓库'**
+  String get webCrossAboutRepository;
+
+  /// No description provided for @webCrossAboutUpstream.
+  ///
+  /// In zh, this message translates to:
+  /// **'DSH Go 源码'**
+  String get webCrossAboutUpstream;
+
+  /// No description provided for @webCrossAboutUpstreamHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'派生自上游开源项目'**
+  String get webCrossAboutUpstreamHint;
+
+  /// No description provided for @webCrossAboutAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'原作者'**
+  String get webCrossAboutAuthor;
+
+  /// No description provided for @webCrossAboutWebsite.
+  ///
+  /// In zh, this message translates to:
+  /// **'官方网站'**
+  String get webCrossAboutWebsite;
+
+  /// No description provided for @webCrossAboutDisclaimer.
+  ///
+  /// In zh, this message translates to:
+  /// **'基于开源项目 DSH Go 构建（AGPL-3.0）'**
+  String get webCrossAboutDisclaimer;
+
+  /// No description provided for @webCrossAboutFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebCross 开源软件（AGPL-3.0）'**
+  String get webCrossAboutFooter;
 
   /// No description provided for @webCrossSignIn.
   ///
@@ -67042,6 +67198,18 @@ abstract class L10n {
   /// **'操作过于频繁，请稍后重试'**
   String get webCrossRateLimited;
 
+  /// No description provided for @webCrossComputers.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择电脑'**
+  String get webCrossComputers;
+
+  /// No description provided for @webCrossNoComputers.
+  ///
+  /// In zh, this message translates to:
+  /// **'还未绑定电脑'**
+  String get webCrossNoComputers;
+
   /// No description provided for @webCrossPair.
   ///
   /// In zh, this message translates to:
@@ -67144,6 +67312,36 @@ abstract class L10n {
   /// **'在 WebCross 桌面端确认这台手机'**
   String get webCrossPairWaitingHint;
 
+  /// No description provided for @webCrossUnbind.
+  ///
+  /// In zh, this message translates to:
+  /// **'解除配对'**
+  String get webCrossUnbind;
+
+  /// No description provided for @webCrossUnbindHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'解除后需要重新扫码才能连接这台电脑。'**
+  String get webCrossUnbindHint;
+
+  /// No description provided for @webCrossConnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连接'**
+  String get webCrossConnected;
+
+  /// No description provided for @webCrossLanDirect.
+  ///
+  /// In zh, this message translates to:
+  /// **'局域网'**
+  String get webCrossLanDirect;
+
+  /// No description provided for @webCrossDirect.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连'**
+  String get webCrossDirect;
+
   /// No description provided for @webCrossConnecting.
   ///
   /// In zh, this message translates to:
@@ -67221,6 +67419,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。'**
   String get webCrossWorkflowReviewDescription;
+
+  /// No description provided for @webCrossBrowserSearchGuide.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 WebCross 对话中选择已配对的电脑，然后告诉助手要查什么。例如：「请用浏览器搜索这个产品的官方说明，并附上来源链接。」'**
+  String get webCrossBrowserSearchGuide;
+
+  /// No description provided for @webCrossBrowserSearchOpenHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看电脑上的浏览器和搜索进度'**
+  String get webCrossBrowserSearchOpenHint;
 
   /// No description provided for @webCrossChatOnDesktop.
   ///
