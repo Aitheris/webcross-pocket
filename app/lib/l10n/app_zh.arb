@@ -23861,6 +23861,35 @@
     }
   },
   "webTargetTabMissing": "没找到这个标签页，可能它的插件没开",
+  "webCrossLocked": "电脑已锁定",
+  "webCrossOpenChat": "打开对话",
+  "webCrossAssistantUnavailable": "这台电脑的助手暂未就绪",
+  "webCrossSettingsUnavailable": "当前连接暂不支持此功能",
+  "webCrossProviderManaged": "请在这台电脑的 WebCross 模型设置中修改",
+  "webCrossWorkflowReviewPreset": "工作流审阅",
+  "webCrossWorkflowReviewDescription": "以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。",
+  "webCrossChatOnDesktop": "请在桌面端处理这条对话",
+  "webCrossStartBrowserChat": "用此浏览器发起会话",
+  "webCrossStartTabChat": "用此标签页发起会话",
+  "webCrossBrowserChatPrompt": "请在指定浏览器中执行接下来的任务，浏览器标识为 fleetId={fleetId}。",
+  "@webCrossBrowserChatPrompt": {
+    "placeholders": {
+      "fleetId": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossTabChatPrompt": "请使用指定标签页执行接下来的任务，浏览器标识为 fleetId={fleetId}，标签页标识为 pageId={pageId}。",
+  "@webCrossTabChatPrompt": {
+    "placeholders": {
+      "fleetId": {
+        "type": "String"
+      },
+      "pageId": {
+        "type": "String"
+      }
+    }
+  },
   "workshopTitle": "创意工坊",
   "workshopSubtitle": "大家做的主题、宠物和伙伴，挑喜欢的装上",
   "workshopEntrySubtitle": "找别人做的宠物和伙伴",

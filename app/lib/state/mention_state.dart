@@ -44,6 +44,11 @@ final mentionSourceProvider = Provider<MentionSource?>((ref) {
   return ClientMentionSource(client);
 });
 
+typedef WorkflowMentionCandidate = ({String id, String label, String description, String reference});
+typedef WorkflowMentionLookup = Future<List<WorkflowMentionCandidate>> Function();
+
+final workflowMentionLookupProvider = Provider<WorkflowMentionLookup?>((ref) => null);
+
 /// One picked reference, for the 「最近」 rows.
 class MentionRecent {
   const MentionRecent({required this.key, required this.mention, this.cwd, this.sessionId});

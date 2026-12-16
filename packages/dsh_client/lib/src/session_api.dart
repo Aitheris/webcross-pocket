@@ -579,6 +579,7 @@ class DshClient {
   /// Null means no file was staged and the caller may publish it to the
   /// workspace instead. Never guess after a lost or malformed response.
   Future<FileReceipt?> tryStagePromptFile(String sessionId, List<int> bytes, {required String name}) async {
+    if (sessionUpload != null) return uploadFile(sessionId, bytes, name: name);
     const endpoint = 'fileUploads/upload';
     if (!supportsEndpoint(endpoint)) return null;
     if (carrier case final InlineFileUploadCarrier tunnel) {

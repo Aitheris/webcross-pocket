@@ -94,7 +94,7 @@ class IosSigningTest(unittest.TestCase):
             "app/ios/CompanionWidget/LiveActivityWidget.swift",
             *(f"app/ohos/entry/src/main/resources/{locale}/element/string.json" for locale in ("base", "zh_CN", "en_US")),
             *(f"app/lib/l10n/parts/{part}_{locale}.arb"
-              for part in ("chat", "hub", "ios", "star", "usage", "webcross") for locale in ("en", "zh")),
+              for part in ("chat", "hub", "ios", "star", "usage", "webcross") for locale in ("en", "zh", "ja", "ru", "es", "ko")),
         ):
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -207,7 +207,7 @@ class IosSigningTest(unittest.TestCase):
         localized = self.root / "app/ios/Runner/zh-Hans.lproj/InfoPlist.strings"
         localized.write_text('"CFBundleDisplayName" = "上游名称";\n', encoding="utf-8")
         parts = self.root / "app/lib/l10n/parts"
-        for locale in ("en", "zh"):
+        for locale in ("en", "zh", "ja", "ru", "es", "ko"):
             (parts / f"sample_{locale}.arb").write_text(json.dumps({
                 "sampleBrandText": "DSH GO · dsh-go · https://github.com/ccch1mneyyy/dsh-go · /dsh-go/v1/run",
             }), encoding="utf-8")
@@ -247,7 +247,7 @@ class IosSigningTest(unittest.TestCase):
         app_info = (self.project / "app/lib/state/app_info.dart").read_text(encoding="utf-8")
         self.assertIn("static const name = 'WebCross';", app_info)
         self.assertIn("static const wordmark = 'WebCross';", app_info)
-        for locale in ("en", "zh"):
+        for locale in ("en", "zh", "ja", "ru", "es", "ko"):
             catalog = self.project / f"app/lib/l10n/app_{locale}.arb"
             messages = json.loads(catalog.read_text())
             self.assertIn("WebCross", messages["hubAbout"])
