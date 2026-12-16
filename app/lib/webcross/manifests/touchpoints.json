@@ -798,7 +798,7 @@
       "path": "app/pubspec.yaml",
       "scope": "assets",
       "module": "guide",
-      "reason": "声明 WebCross 专属使用说明资源目录。移除伙伴页面、适配技能、内置像素宠物和贴纸的资源声明。 声明关于页加载的 AGPL 许可证资源。",
+      "reason": "声明 WebCross 专属使用说明资源目录。移除伙伴页面、适配技能、内置像素宠物和贴纸的资源声明。 声明关于页加载的 AGPL 许可证资源。 设置 Pocket 发布版本为 1.0.0。",
       "sources": [
         "app/assets/webcross/guide/zh-overview.md",
         "app/assets/webcross/guide/en-overview.md",
