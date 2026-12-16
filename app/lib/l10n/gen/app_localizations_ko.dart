@@ -13097,6 +13097,9 @@ class L10nKo extends L10n {
   String get featuresPresetStandard => '표준 모드';
 
   @override
+  String get featuresPresetChat => 'Chat mode';
+
+  @override
   String get featuresPresetPtc => 'PTC 모드';
 
   @override
@@ -13107,6 +13110,9 @@ class L10nKo extends L10n {
 
   @override
   String get featuresPresetStandardDescription => '코드, 파일, 자료 조사 등 대부분의 작업에 적합해요';
+
+  @override
+  String get featuresPresetChatDescription => 'Everyday chat and web search, without file or command tools';
 
   @override
   String get featuresPresetPtcDescription => '도구를 일괄 호출한 뒤 필터링, 분석, 요약해요';

@@ -374,5 +374,7 @@
   "featuresPresetUpdateRequest": "エージェントプリセット「{name}」（{id}）を更新してください：ワークスペースに以下の2ファイルをそのまま書き込み、plugin_manager でバンドル `{replacing}` を削除してから install_bundle で `{directory}` ディレクトリをインストールします。これ以外の操作は行わないでください。\n\n",
   "featuresZoneThisPhone": "{city} · この端末",
   "featuresPermissionResetHint": "新しいチャットのデフォルト権限が無効になりました",
-  "featuresPermissionResetDefault": "デフォルトに戻す"
+  "featuresPermissionResetDefault": "デフォルトに戻す",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }

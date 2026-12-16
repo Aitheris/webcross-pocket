@@ -13042,6 +13042,9 @@ class L10nZh extends L10n {
   String get featuresPresetStandard => '标准模式';
 
   @override
+  String get featuresPresetChat => '聊天模式';
+
+  @override
   String get featuresPresetPtc => 'PTC 模式';
 
   @override
@@ -13052,6 +13055,9 @@ class L10nZh extends L10n {
 
   @override
   String get featuresPresetStandardDescription => '代码、文件和资料，适合大多数任务';
+
+  @override
+  String get featuresPresetChatDescription => '日常问答与联网搜索，不读写文件或运行命令';
 
   @override
   String get featuresPresetPtcDescription => '批量调用工具，再筛选、统计、汇总';
