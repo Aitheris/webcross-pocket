@@ -36896,7 +36896,184 @@ class L10nJa extends L10n {
   String get webTargetTabMissing => 'このタブが見つかりませんでした。対応プラグインが無効になっている可能性があります';
 
   @override
+  String get webCrossPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get webCrossRelayDisabled => 'Server relay is not enabled for this account. Try a direct connection.';
+
+  @override
+  String get webCrossSignIn => 'Sign in to WebCross';
+
+  @override
+  String get webCrossAccount => 'WebCross account';
+
+  @override
+  String get webCrossEmail => 'Email';
+
+  @override
+  String get webCrossPassword => 'Password';
+
+  @override
+  String get webCrossDeviceName => 'Device name (optional)';
+
+  @override
+  String get webCrossDeviceNameTooLong => 'Use a device name of at most 80 characters.';
+
+  @override
+  String get webCrossLocalDeviceName => 'Device name';
+
+  @override
+  String get webCrossRenameDevice => 'Rename device';
+
+  @override
+  String get webCrossDeviceNameRequired => 'Enter a device name.';
+
+  @override
+  String get webCrossLogIn => 'Sign in';
+
+  @override
+  String get webCrossSignInHint => 'Sign in to connect to WebCross on your computer';
+
+  @override
+  String get webCrossSignOutHint => 'Sign in again to connect to your paired computers.';
+
+  @override
+  String get webCrossDeleteAccount => 'Delete account';
+
+  @override
+  String get webCrossDeleteImpact =>
+      'Deletion is permanent. Account access ends immediately. WebCross removes your profile and cloud pairings and signs out all devices. Offline devices are signed out when they reconnect and verify access. Local files and browser data stay on your computers.';
+
+  @override
+  String webCrossDeleteScope(String email, int desktops, int bindings) {
+    return 'You are deleting $email. This affects $desktops desktop sign-ins and $bindings cloud pairings. Diagnostic archives are cleared separately. De-identified registration statistics and audit records are retained.';
+  }
+
+  @override
+  String get webCrossDeleteUnconfirmed => 'Could not confirm deletion. Reconnect and check your sign-in status.';
+
+  @override
+  String get webCrossSignedInDesktops => 'Signed-in computers';
+
+  @override
+  String get webCrossNoDesktops => 'No computers are signed in.';
+
+  @override
+  String webCrossRevokeDesktop(String name) {
+    return 'Sign out of “$name”?';
+  }
+
+  @override
+  String get webCrossRevokeImpact =>
+      'This computer will sign out of WebCross when it next verifies access online. Pairings and local files will remain.';
+
+  @override
+  String get webCrossDesktopRevoked => 'Desktop access revoked.';
+
+  @override
+  String get webCrossDeleteContinue => 'Continue with deletion';
+
+  @override
+  String get webCrossDeleteConfirmTitle => 'Confirm WebCross account deletion';
+
+  @override
+  String get webCrossDeleteCurrentPassword => 'Current password';
+
+  @override
+  String get webCrossDeletePasswordInvalid => 'That password is incorrect. Try again.';
+
+  @override
+  String get webCrossDeleteConfirm => 'Confirm deletion';
+
+  @override
+  String get webCrossDeleteSuccess => 'Account deleted';
+
+  @override
+  String get webCrossLoginInvalid => 'Check your email and password';
+
+  @override
+  String get webCrossPhoneAlreadyRegistered => 'Another phone is registered. Sign in again to confirm replacement.';
+
+  @override
+  String get webCrossSessionExpired => 'Your sign-in expired. Sign in again';
+
+  @override
+  String get webCrossRequestFailed => 'Could not complete the request. Try again';
+
+  @override
+  String get webCrossConfigInvalid => 'Check the WebCross environment configuration and restart the app.';
+
+  @override
+  String get webCrossRateLimited => 'Too many attempts. Try again later';
+
+  @override
+  String get webCrossPair => 'Scan to pair';
+
+  @override
+  String get webCrossPairHint => 'Scan the pairing code shown in WebCross on your computer';
+
+  @override
+  String get webCrossPairInvalid => 'This is not a valid WebCross pairing code';
+
+  @override
+  String get webCrossPairEnterLink => 'Enter pairing link';
+
+  @override
+  String get webCrossPairLink => 'Pairing link';
+
+  @override
+  String get webCrossPairConfirmLink => 'Continue only if you just scanned the pairing code on your own computer.';
+
+  @override
+  String get webCrossPairSubmit => 'Start pairing';
+
+  @override
+  String get webCrossPairReadClipboard => 'Read from clipboard';
+
+  @override
+  String get webCrossPairClipboardFailed => 'Couldn’t read the clipboard. Copy the link again and retry.';
+
+  @override
+  String get webCrossPocketDisabled => 'WebCross is currently unavailable for this account.';
+
+  @override
+  String get webCrossLanNotDiscovered =>
+      'Computer not found. Choose direct pairing by address on the computer and scan again.';
+
+  @override
+  String get webCrossLanIdentityRequired =>
+      'Connect to the internet to refresh your offline pairing credentials, then scan again.';
+
+  @override
+  String get webCrossLanUnavailable =>
+      'Check that both devices are on the same network and local network access is allowed, or switch addresses on the computer and scan again.';
+
+  @override
+  String get webCrossPairUncertain => 'Pairing confirmation was lost. Check the pairing status on your computer.';
+
+  @override
+  String get webCrossPairUnavailable => 'This pairing invitation is unavailable. Generate a new pairing code.';
+
+  @override
+  String get webCrossPairWaiting => 'Confirm on your computer';
+
+  @override
+  String get webCrossPairWaitingHint => 'Approve this phone in WebCross on your computer';
+
+  @override
+  String get webCrossConnecting => 'Connecting';
+
+  @override
+  String get webCrossOffline => 'Computer disconnected';
+
+  @override
   String get webCrossLocked => 'Computer locked';
+
+  @override
+  String get webCrossVerifyFailed => 'Could not verify the computer. Pair it again';
+
+  @override
+  String get webCrossLinkUnavailable => 'Could not connect. Check the network and WebCross on your computer';
 
   @override
   String get webCrossOpenChat => 'Open chat';
@@ -36921,6 +37098,9 @@ class L10nJa extends L10n {
   String get webCrossChatOnDesktop => 'Open this chat on your computer';
 
   @override
+  String get webCrossMore => 'Load more';
+
+  @override
   String get webCrossStartBrowserChat => 'Start a chat with this browser';
 
   @override
@@ -36934,6 +37114,14 @@ class L10nJa extends L10n {
   @override
   String webCrossTabChatPrompt(String fleetId, String pageId) {
     return 'Use the specified tab for the following task. Browser fleetId=$fleetId, tab pageId=$pageId.';
+  }
+
+  @override
+  String get webCrossReplacePhone => 'Replace phone';
+
+  @override
+  String webCrossReplacePhoneHint(String name) {
+    return 'This account is registered to “$name”. Continuing signs out that phone and removes its cloud pairings. Pair this phone again to connect. Files on your computers will remain.';
   }
 
   @override

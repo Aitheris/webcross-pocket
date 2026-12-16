@@ -36787,7 +36787,179 @@ class L10nZh extends L10n {
   String get webTargetTabMissing => '没找到这个标签页，可能它的插件没开';
 
   @override
+  String get webCrossPrivacyPolicy => '隐私政策';
+
+  @override
+  String get webCrossRelayDisabled => '当前账号未开启服务器中转，请尝试直连。';
+
+  @override
+  String get webCrossSignIn => '登录 WebCross 账号';
+
+  @override
+  String get webCrossAccount => 'WebCross 账号';
+
+  @override
+  String get webCrossEmail => '邮箱';
+
+  @override
+  String get webCrossPassword => '密码';
+
+  @override
+  String get webCrossDeviceName => '本机名称（可选）';
+
+  @override
+  String get webCrossDeviceNameTooLong => '本机名称最多 80 个字符。';
+
+  @override
+  String get webCrossLocalDeviceName => '本机名称';
+
+  @override
+  String get webCrossRenameDevice => '修改本机名称';
+
+  @override
+  String get webCrossDeviceNameRequired => '请输入本机名称。';
+
+  @override
+  String get webCrossLogIn => '登录';
+
+  @override
+  String get webCrossSignInHint => '登录后即可连接 WebCross 桌面端';
+
+  @override
+  String get webCrossSignOutHint => '退出后可重新登录并连接已绑定的电脑。';
+
+  @override
+  String get webCrossDeleteAccount => '注销账号';
+
+  @override
+  String get webCrossDeleteImpact => '注销后，原账号无法恢复，相关权益立即终止。系统会清除账号资料和云端配对，退出所有设备。离线设备联网验证后生效。电脑本地文件和浏览器数据会保留。';
+
+  @override
+  String webCrossDeleteScope(String email, int desktops, int bindings) {
+    return '即将注销 $email，涉及 $desktops 台已登录电脑、$bindings 个云端配对。诊断文件会另行清理，去标识化的开户统计和操作记录会保留。';
+  }
+
+  @override
+  String get webCrossDeleteUnconfirmed => '暂时无法确认注销结果。请联网后检查账号登录状态。';
+
+  @override
+  String get webCrossSignedInDesktops => '已登录的电脑';
+
+  @override
+  String get webCrossNoDesktops => '没有已登录的电脑';
+
+  @override
+  String webCrossRevokeDesktop(String name) {
+    return '退出“$name”上的登录？';
+  }
+
+  @override
+  String get webCrossRevokeImpact => '这台电脑将在下次联网验证时退出 WebCross。配对关系和电脑上的文件会保留。';
+
+  @override
+  String get webCrossDesktopRevoked => '已撤销这台电脑的登录权限';
+
+  @override
+  String get webCrossDeleteContinue => '继续注销';
+
+  @override
+  String get webCrossDeleteConfirmTitle => '确认注销 WebCross 账号';
+
+  @override
+  String get webCrossDeleteCurrentPassword => '当前密码';
+
+  @override
+  String get webCrossDeletePasswordInvalid => '当前密码错误，请重试';
+
+  @override
+  String get webCrossDeleteConfirm => '确认注销';
+
+  @override
+  String get webCrossDeleteSuccess => '账号已注销';
+
+  @override
+  String get webCrossLoginInvalid => '邮箱或密码有误';
+
+  @override
+  String get webCrossPhoneAlreadyRegistered => '此账号已登记其他手机，请重新登录并确认换机。';
+
+  @override
+  String get webCrossSessionExpired => '登录已过期，请重新登录';
+
+  @override
+  String get webCrossRequestFailed => '请求失败，请重试';
+
+  @override
+  String get webCrossConfigInvalid => '请检查 WebCross 环境配置后重新启动应用。';
+
+  @override
+  String get webCrossRateLimited => '操作过于频繁，请稍后重试';
+
+  @override
+  String get webCrossPair => '扫码配对';
+
+  @override
+  String get webCrossPairHint => '扫描 WebCross 桌面端显示的配对码';
+
+  @override
+  String get webCrossPairInvalid => '这不是有效的 WebCross 配对码';
+
+  @override
+  String get webCrossPairEnterLink => '输入配对链接';
+
+  @override
+  String get webCrossPairLink => '配对链接';
+
+  @override
+  String get webCrossPairConfirmLink => '仅在你刚刚扫描了自己电脑上的配对码时继续。';
+
+  @override
+  String get webCrossPairSubmit => '开始配对';
+
+  @override
+  String get webCrossPairReadClipboard => '从剪贴板读取';
+
+  @override
+  String get webCrossPairClipboardFailed => '无法读取剪贴板，请重新复制后再试';
+
+  @override
+  String get webCrossPocketDisabled => '当前账号暂不可使用 WebCross。';
+
+  @override
+  String get webCrossLanNotDiscovered => '未发现电脑，请在电脑上选择“地址直连”并重新扫码。';
+
+  @override
+  String get webCrossLanIdentityRequired => '离线配对凭证不可用，请联网后重新扫码。';
+
+  @override
+  String get webCrossLanUnavailable => '无法连接电脑，请检查同一局域网和本地网络权限，或在电脑上切换地址后重新扫码。';
+
+  @override
+  String get webCrossPairUncertain => '未收到配对确认，请在电脑上核对配对结果。';
+
+  @override
+  String get webCrossPairUnavailable => '配对邀请不可用，请重新生成配对码';
+
+  @override
+  String get webCrossPairWaiting => '等待电脑确认';
+
+  @override
+  String get webCrossPairWaitingHint => '在 WebCross 桌面端确认这台手机';
+
+  @override
+  String get webCrossConnecting => '连接中';
+
+  @override
+  String get webCrossOffline => '电脑未连接';
+
+  @override
   String get webCrossLocked => '电脑已锁定';
+
+  @override
+  String get webCrossVerifyFailed => '无法验证电脑，请重新配对';
+
+  @override
+  String get webCrossLinkUnavailable => '无法连接电脑，请检查网络和桌面端状态';
 
   @override
   String get webCrossOpenChat => '打开对话';
@@ -36811,6 +36983,9 @@ class L10nZh extends L10n {
   String get webCrossChatOnDesktop => '请在桌面端处理这条对话';
 
   @override
+  String get webCrossMore => '加载更多';
+
+  @override
   String get webCrossStartBrowserChat => '用此浏览器发起会话';
 
   @override
@@ -36824,6 +36999,14 @@ class L10nZh extends L10n {
   @override
   String webCrossTabChatPrompt(String fleetId, String pageId) {
     return '请使用指定标签页执行接下来的任务，浏览器标识为 fleetId=$fleetId，标签页标识为 pageId=$pageId。';
+  }
+
+  @override
+  String get webCrossReplacePhone => '更换手机';
+
+  @override
+  String webCrossReplacePhoneHint(String name) {
+    return '此账号已登记“$name”。继续后旧手机将退出登录，原有云端配对将被移除。新手机需要重新配对，电脑上的文件会保留。';
   }
 
   @override
