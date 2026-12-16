@@ -41,6 +41,7 @@ class PocketPrivacyTest(unittest.TestCase):
             "android/app/src/main/AndroidManifest.xml",
             "ohos/entry/src/main/module.json5",
             "tool/webcross/config/ios_permissions.json",
+            "tool/webcross/config/config_prod.json",
             "tool/webcross/config/PrivacyInfo.xcprivacy",
             "tool/webcross/ios/IOSSystemTools.swift",
             "tool/webcross/ios/IOSBackgroundProtection.swift",
@@ -113,6 +114,13 @@ class PocketPrivacyTest(unittest.TestCase):
         shutil.copyfile(ROOT / "app/tool/make_replay_viewer.py", self.app / "tool/make_replay_viewer.py")
         inject_app_links(self.stage, APP_ID, IOS_ID)
         info = plistlib.loads((self.runner / "Info.plist").read_bytes())
+        host = "account.webcrossai.cn"
+        manifest = (self.app / "android/app/src/main/AndroidManifest.xml").read_text()
+        self.assertIn('android:autoVerify="true"', manifest)
+        self.assertIn(f'android:host="{host}" android:path="/pocket/pair"', manifest)
+        self.assertFalse(info["FlutterDeepLinkingEnabled"])
+        entitlements = plistlib.loads((self.runner / "Runner.entitlements").read_bytes())
+        self.assertIn(f"applinks:{host}", entitlements["com.apple.developer.associated-domains"])
         self.assertEqual(info["CFBundleURLTypes"][0]["CFBundleURLSchemes"], ["webcross"])
         share = info["UTExportedTypeDeclarations"][0]
         self.assertEqual(share["UTTypeIdentifier"], APP_ID + ".share")

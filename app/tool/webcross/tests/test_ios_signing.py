@@ -46,6 +46,8 @@ class IosSigningTest(unittest.TestCase):
             "app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/MlKitSession.kt",
             "app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/MlKitLocalOcr.kt",
             "app/tool/webcross/build/app_links.py",
+            "app/tool/webcross/config/config_prod.json",
+            "app/android/app/src/main/AndroidManifest.xml",
             "app/tool/webcross/build/ios_privacy.py",
             "app/tool/webcross/config/ios_permissions.json",
             "app/tool/webcross/config/PrivacyInfo.xcprivacy",
