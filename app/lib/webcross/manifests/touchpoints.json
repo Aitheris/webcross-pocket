@@ -275,7 +275,11 @@
       "path": "app/lib/ui/providers/providers_page.dart",
       "scope": "ui",
       "module": "local-runtime",
-      "reason": "在原位置注释隐藏本机和远程 DeepSeek 渠道行，渠道统计仅计入仍显示的渠道。"
+      "reason": "在原位置注释隐藏本机和远程 DeepSeek 渠道行，渠道统计仅计入仍显示的渠道。中国大陆分发策略下隐藏订阅登录入口并显示合规服务商提示。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
+      ]
     },
     {
       "path": "app/lib/state/hosts_state.dart",
@@ -524,8 +528,8 @@
       "path": "app/lib/ui/companion/companion_voice_page.dart",
       "scope": "ui",
       "module": "account",
-      "reason": "朗读设置和试听失败时不再引导登录 DeepSeek。优先展示手机自带声音，说明无需配置密钥。",
-      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb"]
+      "reason": "朗读设置和试听失败时不再引导登录 DeepSeek。优先展示手机自带声音，说明无需配置密钥。中国大陆分发策略下隐藏 OpenAI 语音预设与 OpenAI 兼容入口。",
+      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb", "app/lib/webcross/state/distribution_policy.dart"]
     },
     {
       "path": "app/lib/ui/speech/voice_call_page.dart",
@@ -545,8 +549,8 @@
       "path": "app/lib/ui/settings/voice_settings_page.dart",
       "scope": "ui",
       "module": "account",
-      "reason": "语音识别自动模式与 DeepSeek 选项使用 Pocket 提示，不引导登录本机 DeepSeek 账号。在 iOS 隐藏后台语音开关。",
-      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb", "app/tool/webcross/config/ios_permissions.json"]
+      "reason": "语音识别自动模式与 DeepSeek 选项使用 Pocket 提示，不引导登录本机 DeepSeek 账号。在 iOS 隐藏后台语音开关。中国大陆分发策略下云端转写提示隐藏境外服务示例。",
+      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb", "app/tool/webcross/config/ios_permissions.json", "app/lib/webcross/state/distribution_policy.dart"]
     },
     {
       "path": "app/lib/ui/chat/voice/chat_voice.dart",
@@ -977,6 +981,71 @@
       "reason": "将聊天模式识别为不可删除的内置预设。",
       "sources": [
         "app/lib/ui/features/feature_format.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/providers/provider_form_page.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "中国大陆分发策略下提供四家已备案国内服务商预设并锁定官方接口地址。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart",
+        "app/lib/webcross/integration/app_overrides.dart"
+      ]
+    },
+    {
+      "path": "app/lib/companion/companion_voice_source.dart",
+      "scope": "state",
+      "module": "distribution",
+      "reason": "按分发策略过滤可见语音服务预设，中国大陆版隐藏 OpenAI 预设。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart"
+      ]
+    },
+    {
+      "path": "app/lib/state/model_channels_state.dart",
+      "scope": "state",
+      "module": "distribution",
+      "reason": "补充 MiniMax 渠道预设并提供按分发策略过滤的渠道列表。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/remote/model_channel_page.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "按分发策略过滤共享模型渠道预设，避免中国大陆版展示境外预设。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart",
+        "app/lib/state/model_channels_state.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/remote/agent_api_key_form_page.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "补充 MiniMax 兼容预设并在中国大陆分发策略下隐藏境外官方渠道预设。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/remote/agent_providers_page.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "补充 minimax-cn 服务商入口并在中国大陆分发策略下隐藏境外服务商与账号登录。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/settings/media/media_settings_home.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "中国大陆分发策略下从媒体服务添加列表中过滤 OpenAI 与 Gemini 预设。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart"
       ]
     },
     {

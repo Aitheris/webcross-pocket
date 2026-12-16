@@ -24,6 +24,7 @@ import '../../speech/speech_settings.dart';
 import '../../state/account_state.dart';
 */
 import '../../state/android_features.dart' show operatingSystemProvider;
+import '../../webcross/state/distribution_policy.dart';
 import '../providers/provider_widgets.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
@@ -125,9 +126,18 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
     super.dispose();
   }
 
+  String _effectivePresetId(CompanionVoiceSettings s) {
+    final presets = visibleCompanionVoicePresets(
+      allowForeign: ref.read(distributionPolicyProvider).allowForeignVoicePresets,
+    );
+    return presets.any((p) => p.id == s.preset) ? s.preset : presets.first.id;
+  }
+
   void _fill(CompanionVoiceSettings s) {
     if (_filled) return;
     _filled = true;
+    final presetId = _effectivePresetId(s);
+    final presetInfo = companionVoicePreset(presetId);
     _base.text = s.openaiBase;
     _key.text = s.openaiKey;
     _model.text = s.openaiModel;
@@ -136,24 +146,28 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
     _headers.text = s.customHeaders;
     _body.text = s.customBody;
     _field.text = s.customField;
-    _presetKey.text = s.presetKey;
-    _presetVoice.text = s.presetVoice;
+    _presetKey.text = s.presetKeys[presetId] ?? '';
+    _presetVoice.text = s.presetVoices[presetId] ?? presetInfo.voices.first.id;
     _presetStyle.text = s.presetStyle;
   }
 
-  CompanionVoiceSettings _fromFields(CompanionVoiceSettings s) => s.copyWith(
-    presetKeys: {...s.presetKeys, s.preset: _presetKey.text.trim()},
-    presetVoices: {...s.presetVoices, s.preset: _presetVoice.text.trim()}..removeWhere((_, voice) => voice.isEmpty),
-    presetStyle: _presetStyle.text.trim(),
-    openaiBase: _base.text.trim(),
-    openaiKey: _key.text.trim(),
-    openaiModel: _model.text.trim(),
-    openaiVoice: _voice.text.trim(),
-    customUrl: _url.text.trim(),
-    customHeaders: _headers.text,
-    customBody: _body.text,
-    customField: _field.text.trim(),
-  );
+  CompanionVoiceSettings _fromFields(CompanionVoiceSettings s) {
+    final presetId = _effectivePresetId(s);
+    return s.copyWith(
+      preset: presetId,
+      presetKeys: {...s.presetKeys, presetId: _presetKey.text.trim()},
+      presetVoices: {...s.presetVoices, presetId: _presetVoice.text.trim()}..removeWhere((_, voice) => voice.isEmpty),
+      presetStyle: _presetStyle.text.trim(),
+      openaiBase: _base.text.trim(),
+      openaiKey: _key.text.trim(),
+      openaiModel: _model.text.trim(),
+      openaiVoice: _voice.text.trim(),
+      customUrl: _url.text.trim(),
+      customHeaders: _headers.text,
+      customBody: _body.text,
+      customField: _field.text.trim(),
+    );
+  }
 
   void _edited() {
     _saveTimer?.cancel();
@@ -354,6 +368,9 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
     // others have no player there yet, and her room has only the phone's voice
     // (companionEffectiveVoiceProvider).
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';
+    final policy = ref.watch(distributionPolicyProvider);
+    final presets = visibleCompanionVoicePresets(allowForeign: policy.allowForeignVoicePresets);
+    final activePreset = presets.where((p) => p.id == s.preset).firstOrNull ?? presets.first;
     final room = ohos && !widget.shared;
     final following = !room && !widget.shared && s.follow;
     final chosen = room ? CompanionVoiceSource.system : s.source;
@@ -412,8 +429,13 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
               */
               if (!room) (CompanionVoiceSource.deepseek, l10n.speechVoiceDeepseek, l10n.webCrossSpeechKeyHint),
               if (!ohos) ...[
-                (CompanionVoiceSource.preset, l10n.companionVoicePreset, l10n.companionVoicePresetHint),
-                (CompanionVoiceSource.openai, l10n.companionVoiceOpenai, l10n.companionVoiceOpenaiHint),
+                (
+                  CompanionVoiceSource.preset,
+                  l10n.companionVoicePreset,
+                  policy.allowForeignVoicePresets ? l10n.companionVoicePresetHint : l10n.webCrossVoicePresetHintCn,
+                ),
+                if (policy.allowForeignVoicePresets)
+                  (CompanionVoiceSource.openai, l10n.companionVoiceOpenai, l10n.companionVoiceOpenaiHint),
                 (CompanionVoiceSource.custom, l10n.companionVoiceCustom, l10n.companionVoiceCustomHint),
               ],
             ])
@@ -455,12 +477,12 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
           SettingsSection(
             title: l10n.companionVoiceService,
             children: [
-              for (final preset in companionVoicePresets)
+              for (final preset in presets)
                 SettingsTile(
                   title: preset.name,
                   subtitle: preset.site,
                   chevron: false,
-                  trailing: s.preset == preset.id ? const Icon(AppIcons.selected, size: 20) : null,
+                  trailing: activePreset.id == preset.id ? const Icon(AppIcons.selected, size: 20) : null,
                   onTap: () => unawaited(_choosePreset(s, preset.id)),
                 ),
             ],
@@ -472,10 +494,10 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                 children: [
                   FormFieldBlock(
                     label: 'API Key',
-                    helper: l10n.companionVoiceKeyWhere(s.presetInfo.site),
+                    helper: l10n.companionVoiceKeyWhere(activePreset.site),
                     child: _text(_presetKey, hint: 'sk-…', secret: true),
                   ),
-                  if (s.presetInfo.clones && !widget.shared)
+                  if (activePreset.clones && !widget.shared)
                     FormFieldBlock(
                       label: l10n.companionVoiceVoice,
                       child: SegmentedPill<bool>(
@@ -490,7 +512,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                         },
                       ),
                     ),
-                  if (s.cloning && !widget.shared)
+                  if (s.cloning && activePreset.clones && !widget.shared)
                     FormFieldBlock(
                       label: l10n.companionCloneRecording,
                       helper: _recordingError == null ? l10n.companionCloneHelper : null,
@@ -515,13 +537,13 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                     )
                   else
                     FormFieldBlock(
-                      label: s.presetInfo.clones ? l10n.companionVoicePresetVoice : l10n.companionVoiceVoice,
+                      label: activePreset.clones ? l10n.companionVoicePresetVoice : l10n.companionVoiceVoice,
                       helper: l10n.companionVoiceVoiceCustomHelper,
                       below: Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          for (final voice in s.presetInfo.voices)
+                          for (final voice in activePreset.voices)
                             ChoiceChip(
                               label: Text(switch (voice.kind) {
                                 'f' => '${voice.id} · ${l10n.companionVoiceFemale}',
@@ -536,9 +558,9 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                             ),
                         ],
                       ),
-                      child: _text(_presetVoice, hint: s.presetInfo.voices.first.id),
+                      child: _text(_presetVoice, hint: activePreset.voices.first.id),
                     ),
-                  if (s.presetInfo.styled)
+                  if (activePreset.styled)
                     FormFieldBlock(
                       label: l10n.companionVoiceStyle,
                       helper: l10n.companionVoiceStyleHelper,
@@ -549,7 +571,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
             ],
           ),
         ],
-        if (!following && chosen == CompanionVoiceSource.openai)
+        if (policy.allowForeignVoicePresets && !following && chosen == CompanionVoiceSource.openai)
           SettingsSection(
             title: l10n.companionVoiceApi,
             footer: Text(l10n.companionVoicePrivacy),

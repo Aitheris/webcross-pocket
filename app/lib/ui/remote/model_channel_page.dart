@@ -272,6 +272,7 @@ class _ModelChannelPageState extends ConsumerState<ModelChannelPage> with FieldP
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final presets = channelPresetsFor(ref.watch(distributionPolicyProvider));
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = DshColors.of(context);

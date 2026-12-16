@@ -15,6 +15,24 @@ void main() {
     );
     expect(config.accountOrigin, Uri.parse(accountUrl));
     expect(config.signalOrigin, Uri.parse('https://direct.example.test'));
+    expect(config.distribution, WebCrossDistribution.cn);
+
+    final globalConfig = WebCrossAppConfig.parse(
+      environment: 'prod',
+      distribution: 'global',
+      accountUrl: accountUrl,
+      debug: false,
+    );
+    expect(globalConfig.distribution, WebCrossDistribution.global);
+    expect(
+      () => WebCrossAppConfig.parse(
+        environment: 'prod',
+        distribution: 'eu',
+        accountUrl: accountUrl,
+        debug: false,
+      ),
+      throwsFormatException,
+    );
 
     final singleEntry = WebCrossAppConfig.parse(environment: 'prod', accountUrl: accountUrl, debug: false);
     expect(singleEntry.signalOrigin, singleEntry.accountOrigin);

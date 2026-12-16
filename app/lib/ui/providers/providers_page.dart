@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
+import '../../webcross/state/distribution_policy.dart';
 import '../../state/models_state.dart';
 import '../../state/providers_state.dart';
 import '../../state/read_list_cache.dart';
@@ -38,22 +39,24 @@ class ProvidersPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final policy = ref.watch(distributionPolicyProvider);
     final conn = ref.watch(readListLiveConnectionProvider);
     final async = ref.watch(customProvidersProvider);
     final view = ref.watch(providerListViewProvider);
     final snapshot = view.authoritative ? async.value : null;
-    final subs = ref.watch(subscriptionsProvider).value;
+    final subs = policy.allowSubscriptions ? ref.watch(subscriptionsProvider).value : null;
     final legacy = [
       if (subs != null && subs.available)
         for (final status in subs.statuses)
           if (status.subscription != Subscription.chatgptOfficial) status,
     ];
-    final official = ref.watch(officialChatGptStatusProvider);
+    final official = policy.allowSubscriptions ? ref.watch(officialChatGptStatusProvider) : null;
     final officialReady =
         official?.signedIn == true &&
         official?.signOutPending != true &&
         official?.planEnabled == true &&
         _officialModelsReady(ref.watch(modelCatalogProvider));
+    final emptyHint = policy.allowCustomProviderEndpoint ? l10n.engineProvidersCompatibleHint : l10n.webCrossProvidersCnHint;
     final summary = _summary(conn, snapshot, legacy, hasOfficial: official != null, officialReady: officialReady);
     return AppPage.list(
       title: l10n.engineProvidersTitle,
@@ -73,7 +76,7 @@ class ProvidersPage extends ConsumerWidget {
             body: l10n.engineProvidersUnavailableBody,
           )
         else if (view.value != null)
-          _CustomCard(cached: view.value, readOnly: true, onOpen: (_) {}, onAdd: () {})
+          _CustomCard(cached: view.value, readOnly: true, emptyHint: emptyHint, onOpen: (_) {}, onAdd: () {})
         else if (conn == null)
           FeatureMessage(
             icon: AppIcons.offline,
@@ -100,6 +103,7 @@ class ProvidersPage extends ConsumerWidget {
           _CustomCard(
             snapshot: snapshot,
             readOnly: view.readOnly,
+            emptyHint: emptyHint,
             onOpen: (id) {
               if (!ref.read(providerListViewProvider).readOnly &&
                   identical(ref.read(customProvidersProvider).value, snapshot)) {
@@ -330,11 +334,19 @@ class LoginCapsule extends StatelessWidget {
 }
 
 class _CustomCard extends StatelessWidget {
-  const _CustomCard({this.snapshot, this.cached, required this.onOpen, required this.onAdd, required this.readOnly});
+  const _CustomCard({
+    this.snapshot,
+    this.cached,
+    required this.onOpen,
+    required this.onAdd,
+    required this.readOnly,
+    required this.emptyHint,
+  });
 
   final ProvidersSnapshot? snapshot;
   final CachedProviders? cached;
   final bool readOnly;
+  final String emptyHint;
   final ValueChanged<String> onOpen;
   final VoidCallback onAdd;
 
@@ -371,7 +383,7 @@ class _CustomCard extends StatelessWidget {
               icon: AppIcons.add,
               iconColor: writable ? Theme.of(context).colorScheme.primary : null,
               spot: Spots.addProvider,
-              subtitle: providers.isEmpty ? l10n.engineProvidersCompatibleHint : null,
+              subtitle: providers.isEmpty ? emptyHint : null,
               chevron: false,
               onTap: writable ? onAdd : null,
             ),

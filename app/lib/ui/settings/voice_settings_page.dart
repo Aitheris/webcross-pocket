@@ -10,6 +10,7 @@ import '../../speech/speech_audio.dart';
 import '../../speech/speech_settings.dart';
 import '../../state/android_features.dart';
 import '../../state/connection_state.dart';
+import '../../webcross/state/distribution_policy.dart';
 import '../../state/hosts_state.dart';
 import '../../state/streaming_asr_model_state.dart';
 import '../../state/streaming_asr_state.dart' show SystemAsrReadiness, ohosStreamingAsrReadyProvider;
@@ -131,6 +132,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final policy = ref.watch(distributionPolicyProvider);
     final harmonyLocal = ref.watch(harmonyLocalVoiceProvider);
     final remote = !wordsForIos && ref.watch(activeHostProvider).kind == HostKind.relay;
     final host = remote ? ref.watch(activeConnectionProvider).asData?.value : null;
@@ -197,7 +199,8 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
                               ? l10n.harmonyVoiceSystemHintChinese
                               : l10n.harmonyVoiceSystemHint,
                         VoiceMode.engine => remote ? l10n.voiceRemoteHint : l10n.voiceModeEngineHint,
-                        VoiceMode.cloud => l10n.voiceModeCloudHint,
+                        VoiceMode.cloud =>
+                          policy.allowForeignVoicePresets ? l10n.voiceModeCloudHint : l10n.webCrossVoiceCloudHintCn,
                       },
                       trailing: SizedBox.square(
                         dimension: 32,

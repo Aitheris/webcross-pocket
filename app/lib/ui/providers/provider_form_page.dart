@@ -11,9 +11,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../webcross/state/distribution_policy.dart';
 import '../../state/providers_state.dart';
 import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
+import '../common/capsule_chip.dart';
 import '../common/discard_guard.dart';
 import '../common/expand_reveal.dart';
 import '../common/field_paste.dart';
@@ -90,6 +92,7 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
   /// The provider being edited; set after a create whose key failed, so the
   /// next 「保存」 only retries what is missing.
   late CustomProvider? _editing = widget.existing;
+  ModelProviderPreset? _selectedPreset;
 
   bool _obscure = true;
   bool _saving = false;
@@ -167,7 +170,41 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
   @override
   void initState() {
     super.initState();
+    final policy = ref.read(distributionPolicyProvider);
+    if (!policy.allowCustomProviderEndpoint) {
+      if (widget.existing == null) {
+        final preset = policy.providerPresets.first;
+        _selectedPreset = preset;
+        _name.text = preset.name;
+        _api = preset.api;
+        _baseUrl.text = preset.baseUrl;
+      } else {
+        _selectedPreset = policy.providerPresetForBaseUrl(widget.existing!.baseUrl);
+      }
+    }
     _clean = _signature();
+  }
+
+  void _selectPreset(ModelProviderPreset preset) {
+    if (_saving || _discovering) return;
+    final previous = _selectedPreset;
+    setState(() {
+      if (_name.text.trim().isEmpty || _name.text == previous?.name) {
+        _name.text = preset.name;
+      }
+      if (previous?.id != preset.id) {
+        _models = const [];
+      }
+      _selectedPreset = preset;
+      _api = preset.api;
+      _baseUrl.text = preset.baseUrl;
+      _modelsError = null;
+      _baseUrlNote = null;
+      _formError = null;
+      _errors = {..._errors}
+        ..remove(_F.baseUrl)
+        ..remove(_F.models);
+    });
   }
 
   @override
@@ -364,6 +401,8 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final policy = ref.watch(distributionPolicyProvider);
+    final allowCustomEndpoint = policy.allowCustomProviderEndpoint;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = DshColors.of(context);
@@ -391,6 +430,22 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
               children: [
                 FormFieldGroup(
                   children: [
+                    if (!allowCustomEndpoint && !_isEdit)
+                      FormFieldBlock(
+                        label: l10n.webCrossProviderPresetLabel,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final preset in policy.providerPresets)
+                              CapsuleChoiceChip(
+                                label: preset.name,
+                                selected: _selectedPreset?.id == preset.id,
+                                onSelected: () => _selectPreset(preset),
+                              ),
+                          ],
+                        ),
+                      ),
                     FormFieldBlock(
                       label: l10n.commonName,
                       child: TextField(
@@ -400,14 +455,15 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
                         decoration: InputDecoration(hintText: l10n.engineProviderNameHint),
                       ),
                     ),
-                    FormFieldBlock(
-                      label: l10n.engineProviderCompatibleProtocol,
-                      child: SegmentedPill<ProviderApi>(
-                        segments: _protocols,
-                        selected: _api,
-                        onChanged: busy ? null : (v) => setState(() => _api = v),
+                    if (allowCustomEndpoint)
+                      FormFieldBlock(
+                        label: l10n.engineProviderCompatibleProtocol,
+                        child: SegmentedPill<ProviderApi>(
+                          segments: _protocols,
+                          selected: _api,
+                          onChanged: busy ? null : (v) => setState(() => _api = v),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],
@@ -421,9 +477,13 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
                       key: _fieldKeys[_F.baseUrl],
                       error: _errors[_F.baseUrl],
                       label: 'Base URL',
-                      helper: _errors[_F.baseUrl] == null ? _baseUrlNote : null,
+                      helper: _errors[_F.baseUrl] == null
+                          ? (_baseUrlNote ?? (allowCustomEndpoint ? null : l10n.webCrossProviderEndpointLocked))
+                          : null,
                       child: TextField(
                         controller: _baseUrl,
+                        readOnly: !allowCustomEndpoint,
+                        style: allowCustomEndpoint ? null : TextStyle(color: scheme.onSurfaceVariant),
                         keyboardType: TextInputType.url,
                         autocorrect: false,
                         // Android adds a password variation when suggestions are disabled.
