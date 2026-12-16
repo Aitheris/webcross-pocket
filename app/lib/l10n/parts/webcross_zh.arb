@@ -1,4 +1,20 @@
 {
+  "webCrossTakeoverHint": "“{name}”正在使用这台电脑。继续将断开它的连接，电脑上的任务会继续运行。",
+  "@webCrossTakeoverHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossDisconnectAction": "断开连接",
+  "webCrossTakeover": "接管连接",
+  "webCrossDisconnected": "连接已断开。",
+  "webCrossRefresh": "刷新电脑列表",
+  "webCrossTaken": "此电脑正在由其他移动设备使用。",
+  "webCrossNoPhones": "没有其他已登录的移动设备",
+  "webCrossPhones": "其他已登录的移动设备",
+  "webCrossAvailable": "可连接",
   "webCrossBrowserGreeting": "今天想让浏览器帮你做什么？",
   "webCrossSystemVoiceHint": "使用手机系统的朗读功能，无需配置 API 密钥。",
   "webCrossSuggestResearch": "搜索资料",
@@ -35,7 +51,7 @@
   "webCrossRelayHint": "中转支持会话、只读文件传输和浏览器及标签页管理。实时预览和网页内操控需要直连。",
   "webCrossRelayDisabled": "当前账号未开启服务器中转，请尝试直连。",
   "webCrossUsageTitle": "分享使用统计",
-  "webCrossUsageDisclosure": "开启后按日发送应用与系统版本、随机统计标识及功能使用次数，用于改进配对、连接和浏览器体验。不发送账号、对话内容或网址。可随时关闭。",
+  "webCrossUsageDisclosure": "开启后按日发送应用与系统版本、随机统计标识及功能使用次数，用于改进连接和浏览器体验。不发送账号、对话内容或网址。可随时关闭。",
   "webCrossTasks": "任务",
   "webCrossBrowser": "网页操控",
   "webCrossPaletteOrange": "暖橙",
@@ -60,10 +76,10 @@
   "webCrossDeviceNameRequired": "请输入本机名称。",
   "webCrossLogIn": "登录",
   "webCrossSignInHint": "登录后即可连接 WebCross 桌面端",
-  "webCrossSignOutHint": "退出后可重新登录并连接已绑定的电脑。",
+  "webCrossSignOutHint": "退出后可重新登录并连接已授权的电脑。",
   "webCrossDeleteAccount": "注销账号",
-  "webCrossDeleteImpact": "注销后，原账号无法恢复，相关权益立即终止。系统会清除账号资料和云端配对，退出所有设备。离线设备联网验证后生效。电脑本地文件和浏览器数据会保留。",
-  "webCrossDeleteScope": "即将注销 {email}，涉及 {desktops} 台已登录电脑、{bindings} 个云端配对。诊断文件会另行清理，去标识化的开户统计和操作记录会保留。",
+  "webCrossDeleteImpact": "注销后，原账号无法恢复，相关权益立即终止。系统会清除账号资料和设备授权，退出所有设备。离线设备联网验证后生效。电脑本地文件和浏览器数据会保留。",
+  "webCrossDeleteScope": "即将注销 {email}，涉及 {desktops} 台已登录电脑、{phones} 台已登录移动设备。诊断文件会另行清理，去标识化的开户统计和操作记录会保留。",
   "@webCrossDeleteScope": {
     "placeholders": {
       "email": {
@@ -72,7 +88,7 @@
       "desktops": {
         "type": "int"
       },
-      "bindings": {
+      "phones": {
         "type": "int"
       }
     }
@@ -88,8 +104,8 @@
       }
     }
   },
-  "webCrossRevokeImpact": "这台电脑将在下次联网验证时退出 WebCross。配对关系和电脑上的文件会保留。",
-  "webCrossDesktopRevoked": "已撤销这台电脑的登录权限",
+  "webCrossRevokeImpact": "此设备将退出登录并断开连接。本地文件会保留。",
+  "webCrossDesktopRevoked": "已撤销设备登录",
   "webCrossDeleteContinue": "继续注销",
   "webCrossDeleteConfirmTitle": "确认注销 WebCross 账号",
   "webCrossDeleteCurrentPassword": "当前密码",
@@ -97,32 +113,19 @@
   "webCrossDeleteConfirm": "确认注销",
   "webCrossDeleteSuccess": "账号已注销",
   "webCrossLoginInvalid": "邮箱或密码有误",
-  "webCrossPhoneAlreadyRegistered": "此账号已登记其他手机，请重新登录并确认换机。",
+  "webCrossPhoneAlreadyRegistered": "移动设备登录已达上限，请先退出其他设备。",
   "webCrossSessionExpired": "登录已过期，请重新登录",
   "webCrossRequestFailed": "请求失败，请重试",
   "webCrossConfigInvalid": "请检查 WebCross 环境配置后重新启动应用。",
   "webCrossRateLimited": "操作过于频繁，请稍后重试",
   "webCrossComputers": "选择电脑",
-  "webCrossNoComputers": "还未绑定电脑",
-  "webCrossPair": "扫码配对",
-  "webCrossPairHint": "扫描 WebCross 桌面端显示的配对码",
-  "webCrossPairInvalid": "这不是有效的 WebCross 配对码",
-  "webCrossPairEnterLink": "输入配对链接",
-  "webCrossPairLink": "配对链接",
-  "webCrossPairConfirmLink": "仅在你刚刚扫描了自己电脑上的配对码时继续。",
-  "webCrossPairSubmit": "开始配对",
-  "webCrossPairReadClipboard": "从剪贴板读取",
-  "webCrossPairClipboardFailed": "无法读取剪贴板，请重新复制后再试",
+  "webCrossNoComputers": "暂无可访问的电脑",
+  "webCrossIdleHint": "在电脑上登录同一账号，并开启「允许移动设备访问」。",
+  "webCrossConnectToSend": "连接电脑后即可发送",
+  "webCrossConnectComputer": "连接电脑",
+  "webCrossConnectMethod": "通过 WebCross 账号连接",
+  "webCrossPairHint": "在电脑端登录同一账号，然后在「WebCross 手机端」中开启「允许移动设备访问」。",
   "webCrossPocketDisabled": "当前账号暂不可使用 WebCross。",
-  "webCrossLanNotDiscovered": "未发现电脑，请在电脑上选择“地址直连”并重新扫码。",
-  "webCrossLanIdentityRequired": "离线配对凭证不可用，请联网后重新扫码。",
-  "webCrossLanUnavailable": "无法连接电脑，请检查同一局域网和本地网络权限，或在电脑上切换地址后重新扫码。",
-  "webCrossPairUncertain": "未收到配对确认，请在电脑上核对配对结果。",
-  "webCrossPairUnavailable": "配对邀请不可用，请重新生成配对码",
-  "webCrossPairWaiting": "等待电脑确认",
-  "webCrossPairWaitingHint": "在 WebCross 桌面端确认这台手机",
-  "webCrossUnbind": "解除配对",
-  "webCrossUnbindHint": "解除后需要重新扫码才能连接这台电脑。",
   "webCrossConnected": "已连接",
   "webCrossLanDirect": "局域网",
   "webCrossDirect": "直连",
@@ -131,15 +134,18 @@
   "webCrossLocked": "电脑已锁定",
   "webCrossUnlockAndRetry": "请解锁桌面后重试",
   "webCrossDesktopBusy": "桌面端正忙，请重试。",
-  "webCrossVerifyFailed": "无法验证电脑，请重新配对",
+  "webCrossVerifyFailed": "无法验证电脑身份",
   "webCrossLinkUnavailable": "无法连接电脑，请检查网络和桌面端状态",
   "webCrossOpenChat": "打开对话",
   "webCrossAssistantUnavailable": "这台电脑的助手暂未就绪",
+  "webCrossDesktopAssistant": "桌面端 AI 助手",
+  "webCrossReturnToAssistant": "返回 WebCross AI 助手",
+  "webCrossAssistantSelected": "当前使用",
   "webCrossSettingsUnavailable": "当前连接暂不支持此功能",
   "webCrossProviderManaged": "请在这台电脑的 WebCross 模型设置中修改",
   "webCrossWorkflowReviewPreset": "工作流审阅",
   "webCrossWorkflowReviewDescription": "以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。",
-  "webCrossBrowserSearchGuide": "在 WebCross 对话中选择已配对的电脑，然后告诉助手要查什么。例如：「请用浏览器搜索这个产品的官方说明，并附上来源链接。」",
+  "webCrossBrowserSearchGuide": "在 WebCross 对话中选择已授权的电脑，然后告诉助手要查什么。例如：「请用浏览器搜索这个产品的官方说明，并附上来源链接。」",
   "webCrossBrowserSearchOpenHint": "查看电脑上的浏览器和搜索进度",
   "webCrossChatOnDesktop": "请在桌面端处理这条对话",
   "webCrossAll": "全部",
@@ -286,8 +292,8 @@
       }
     }
   },
-  "webCrossReplacePhone": "更换手机",
-  "webCrossReplacePhoneHint": "此账号已登记“{name}”。继续后旧手机将退出登录，原有云端配对将被移除。新手机需要重新配对，电脑上的文件会保留。",
+  "webCrossReplacePhone": "移动设备登录已达上限，请选择要退出的设备",
+  "webCrossReplacePhoneHint": "继续将退出“{name}”的登录并断开它的电脑连接。",
   "@webCrossReplacePhoneHint": {
     "placeholders": {
       "name": {

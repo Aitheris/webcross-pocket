@@ -10,6 +10,7 @@ import '../../runtime/runtime_state.dart';
 import '../../state/computers_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
+import '../../webcross/integration/entrypoints.dart' show WebCrossAssistantTile;
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/status_chip.dart';
@@ -188,6 +189,7 @@ class HostSheet extends ConsumerWidget {
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
+                  if (active.kind == HostKind.webrtc) const WebCrossAssistantTile(),
                   // The hive is a tap from the drawer: all the agents of all Hosts, and their rooms.
                   if (!isDesktop) const HiveEntryTile(),
                   /* Pocket 停用伙伴功能。
@@ -210,10 +212,10 @@ class HostSheet extends ConsumerWidget {
                     icon: ssh.isEmpty && relayHosts.isEmpty && computers.isEmpty ? AppIcons.add : AppIcons.configure,
                     tinted: false,
                     title: ssh.isEmpty && relayHosts.isEmpty && computers.isEmpty
-                        ? l10n.remoteConnectComputer
+                        ? l10n.webCrossConnectComputer
                         : l10n.remoteManageHosts,
                     subtitle: ssh.isEmpty && relayHosts.isEmpty && computers.isEmpty
-                        ? l10n.remoteConnectionMethods
+                        ? l10n.webCrossConnectMethod
                         : null,
                     onTap: () {
                       Navigator.of(context).pop();

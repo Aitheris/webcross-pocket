@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../companion/companion_voice_source.dart';
 import '../../speech/speech_settings.dart';
-import '../../links/link_router.dart';
 import '../../links/page_link_registry.dart';
 import '../../performance/performance_state.dart';
 import '../../runtime/runtime_state.dart' show localRuntimeProvider;
@@ -27,7 +26,6 @@ import '../../state/workshop_dependencies.dart' show workshopOriginProvider;
 import '../../ui/features/schedules_page.dart' show scheduleTemplatesProvider;
 import '../../ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
 import '../config/app_config.dart';
-import '../ui/account/pairing_page.dart';
 import '../ui/automation_templates.dart';
 import '../ui/tasks/task_file_page.dart';
 import '../state/account_state.dart';
@@ -69,20 +67,6 @@ void registerWebCrossPageLinks() {
 }
 
 List<Override> webCrossAppOverrides() => [
-  linkRouterProvider.overrideWith((ref) {
-    final router = LinkRouter(ref.watch(appLinksProvider).links);
-    ref.onDispose(router.dispose);
-    final origin = ref.watch(webCrossAppConfigProvider)?.accountOrigin;
-    if (origin != null) {
-      router.registerLinkHandler('${origin.host}/pocket/pair', (uri) async {
-        final context = router.context;
-        if (context == null || uri.scheme != origin.scheme || uri.origin != origin.origin) return false;
-        await openPairingLink(context, uri);
-        return true;
-      });
-    }
-    return router;
-  }),
   defaultThemePaletteProvider.overrideWithValue(webCrossDefaultPalette),
   distributionPolicyProvider.overrideWith((ref) {
     final distribution = ref.watch(webCrossAppConfigProvider)?.distribution ?? WebCrossDistribution.cn;
@@ -118,7 +102,7 @@ List<Override> webCrossAppOverrides() => [
     final host = ref.watch(activeHostProvider);
     if (host.kind != HostKind.webrtc) return null;
     final computer = ref.watch(
-      webCrossAccountProvider.select((state) => state.computers.where((item) => item.id == host.id).firstOrNull),
+      webCrossAccountProvider.select((state) => state.selected?.id == host.id ? state.selected : null),
     );
     if (computer == null || !ref.watch(desktopControllerProvider(computer).select((state) => state.relayed))) {
       return null;

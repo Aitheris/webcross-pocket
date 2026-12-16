@@ -27,7 +27,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos', key: '');
+const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos');
 const _previous = '上一个标签页';
 const _next = '下一个标签页';
 
@@ -746,6 +746,7 @@ class _Link extends DesktopLink {
     : super(
         computer: _computer,
         origin: Uri.https('example.org'),
+        phoneKey: 'fixture-key',
         authorize: () async => '',
         sign: (_) async => '',
         verify: (_, _, _) async => true,

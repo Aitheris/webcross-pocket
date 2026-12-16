@@ -6,7 +6,8 @@ import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/android_features.dart' show operatingSystemProvider;
 import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/drawer_destination.dart';
-import 'package:dsh_app/state/hosts_state.dart' show relayBackendProvider, secretStoreProvider;
+import 'package:dsh_app/state/hosts_state.dart'
+    show HostRef, activeHostProvider, relayBackendProvider, secretStoreProvider;
 import 'package:dsh_app/state/quick_panel_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/slim_mode_state.dart';
@@ -36,6 +37,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../phone/support.dart' show FixedActiveHost;
 import '../remote/support/fake_relay.dart';
 import '../shell/golden_harness.dart';
 
@@ -60,7 +62,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(SheetGroup), findsOneWidget);
-    expect(find.text('连接电脑或服务器'), findsOneWidget);
+    expect(find.text('连接电脑'), findsOneWidget);
   });
 
   testWidgets('后台运行仅保留锁定应用指引', (tester) async {
@@ -228,13 +230,19 @@ void main() {
       goldenApp(
         home: const RemoteScreen(),
         brightness: Brightness.light,
-        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('ios')],
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('ios'),
+          activeHostProvider.overrideWith(() => FixedActiveHost(const HostRef.webrtc('pc', name: 'Surface-Air.local'))),
+        ],
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('webcross-account')), findsOneWidget);
     expect(find.text(appL10n.webCrossPairHint), findsOneWidget);
+    expect(find.text('Surface-Air.local'), findsOneWidget);
+    expect(find.text(appL10n.remoteActiveHost('Surface-Air.local')), findsNothing);
     expect(find.text(appL10n.remoteSshHosts), findsNothing);
     expect(find.text(appL10n.remoteAddSshHost), findsNothing);
     expect(find.text(appL10n.remoteSshRequirements), findsNothing);

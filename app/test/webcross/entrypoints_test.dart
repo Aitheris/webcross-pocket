@@ -213,7 +213,7 @@ void main() {
     expect(find.text('登录 WebCross 账号'), findsOneWidget);
     expect(find.text('登录 DSH Remote'), findsNothing);
     expect(find.textContaining('liguobao/ds-harness-remote', findRichText: true), findsNothing);
-    expect(find.text('添加 SSH 主机'), findsOneWidget);
+    expect(find.text('添加 SSH 主机'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('对话备份'), 200);
     expect(find.text('网页版远程控制台'), findsNothing);

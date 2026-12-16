@@ -26,7 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos', key: '');
+const _computer = Computer(id: 'desktop', name: '测试电脑', platform: 'macos');
 
 DesktopSnapshot _emptySnapshot() => const DesktopSnapshot(
   locked: false,
@@ -96,7 +96,7 @@ void main() {
     desktop.update(
       DesktopState(status: LinkStatus.retrying, failure: DesktopLinkFailure.signaling, snapshot: _emptySnapshot()),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expectCentered(find.byType(SegmentedPill<WebCrossDestination>), appL10n.webCrossLinkUnavailable);
   });
 
@@ -134,7 +134,7 @@ void main() {
     desktop.update(
       DesktopState(status: LinkStatus.retrying, failure: DesktopLinkFailure.signaling, snapshot: _emptySnapshot()),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(DesktopConnectionView), findsOneWidget);
     expect(find.text(appL10n.webCrossLinkUnavailable), findsOneWidget);
     expect(find.text(appL10n.remoteReconnecting), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(appL10n.webCrossVerifyFailed), findsOneWidget);
-    expect(find.text(appL10n.webCrossPair), findsOneWidget);
+    expect(find.text(appL10n.commonRetry), findsOneWidget);
     expect(find.byType(TaskList), findsNothing);
 
     desktop.update(DesktopState(status: LinkStatus.online, snapshot: _emptySnapshot()));
@@ -220,7 +220,7 @@ void main() {
     expect(statusLabel('已连接'), findsOneWidget);
 
     desktop.update(desktop.state.copyWith(status: LinkStatus.retrying, path: RemoteTransportMode.lan));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(statusLabel('连接中'), findsOneWidget);
     expect(lan, findsNothing);
   });
@@ -367,7 +367,8 @@ void main() {
       ),
     );
     await tester.tap(find.text('打开网页'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(DesktopConnectionBanner), findsOneWidget);
     expect(find.byType(EmptyView), findsNothing);
@@ -461,6 +462,7 @@ class _Link extends DesktopLink {
     : super(
         computer: _computer,
         origin: Uri.https('example.org'),
+        phoneKey: 'fixture-key',
         authorize: () async => '',
         sign: (_) async => '',
         verify: (_, _, _) async => true,

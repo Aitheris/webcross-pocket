@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/local_footprint.dart' show UnavailableRuntimeStatus;
 import '../../runtime/runtime_state.dart';
+import '../../state/agent_backend_state.dart' show agentBackendChoiceProvider;
 import '../../state/drawer_destination.dart';
 import '../../state/hosts_state.dart';
 import '../../ui/settings/settings_widgets.dart';
@@ -17,9 +18,9 @@ import '../state/account_state.dart';
 import '../state/desktop_controller.dart';
 import '../ui/account/account_error.dart';
 import '../ui/account/account_page.dart';
-import '../ui/account/pairing_page.dart';
 import '../ui/common/widgets.dart' show WebCrossConnectingBadge;
 import '../ui/workspace/workspace.dart';
+import '../ui/workspace/computer_picker.dart';
 
 void _closeDrawerAfterNavigation(BuildContext context, VoidCallback onClose) {
   final motion = AppMotion.of(context, AppMotion.slow);
@@ -32,6 +33,27 @@ void _closeDrawerAfterNavigation(BuildContext context, VoidCallback onClose) {
       if (context.mounted) onClose();
     }),
   );
+}
+
+class WebCrossAssistantTile extends ConsumerWidget {
+  const WebCrossAssistantTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final copy = context.l10n;
+    final selected = ref.watch(agentBackendChoiceProvider) == null;
+    return SettingsTile(
+      icon: AppIcons.askAi,
+      tinted: false,
+      title: copy.webCrossDesktopAssistant,
+      subtitle: selected ? copy.webCrossAssistantSelected : copy.webCrossReturnToAssistant,
+      trailing: selected ? const Icon(AppIcons.selected) : null,
+      onTap: () {
+        if (!selected) unawaited(ref.read(agentBackendChoiceProvider.notifier).select(null));
+        Navigator.of(context).pop();
+      },
+    );
+  }
 }
 
 class WebCrossDrawerLinks extends ConsumerWidget {
@@ -131,13 +153,13 @@ final _activeHostReadyProvider = FutureProvider.autoDispose<void>(
   (ref) => ref.watch(activeHostProvider.notifier).ready,
 );
 
-final _loadBindingsProvider = Provider.autoDispose<void>((ref) {
-  final needsBindings = ref.watch(
+final _loadComputersProvider = Provider.autoDispose<void>((ref) {
+  final needsComputers = ref.watch(
     webCrossAccountProvider.select(
       (state) => state.signedIn && !state.computersLoaded && !state.busy && state.error == null,
     ),
   );
-  if (!needsBindings) return;
+  if (!needsComputers) return;
   unawaited(
     Future<void>.microtask(() async {
       if (ref.mounted) await ref.read(webCrossAccountProvider.notifier).refreshComputers();
@@ -186,10 +208,8 @@ WebCrossEmptyPrompt? watchWebCrossEmptyPrompt(BuildContext context, WidgetRef re
     );
   }
 
-  final computer = host.kind == HostKind.webrtc
-      ? account.computers.where((item) => item.id == host.id).firstOrNull
-      : null;
-  if (!account.computersLoaded) ref.watch(_loadBindingsProvider);
+  final computer = host.kind == HostKind.webrtc && account.selected?.id == host.id ? account.selected : null;
+  if (!account.computersLoaded) ref.watch(_loadComputersProvider);
   if (!account.ready || (computer == null && !account.computersLoaded)) {
     if (account.busy) return loading;
     if (account.error case final error?) {
@@ -243,14 +263,15 @@ WebCrossEmptyPrompt? watchWebCrossEmptyPrompt(BuildContext context, WidgetRef re
   }
 
   return WebCrossEmptyPrompt(
-    AppIcons.qrCode,
+    AppIcons.computer,
     switch (failure) {
       DesktopLinkFailure.verification => copy.webCrossVerifyFailed,
+      _ when account.error != null => accountError(copy, account.error),
       _ when account.computers.isEmpty => copy.webCrossNoComputers,
       _ => copy.webCrossOffline,
     },
-    message: copy.webCrossPairHint,
-    label: copy.webCrossPair,
-    onTap: () => navigate(openWebCrossPairing),
+    message: copy.webCrossIdleHint,
+    label: copy.webCrossComputers,
+    onTap: () => navigate(showWebCrossComputers),
   );
 }

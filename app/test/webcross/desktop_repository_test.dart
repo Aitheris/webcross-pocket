@@ -17,8 +17,9 @@ const _task = 'dsh-1';
 class _RecordingLink extends DesktopLink {
   _RecordingLink(this.responses, {this.binaryResponses = const {}})
     : super(
-        computer: const Computer(id: 'fixture', name: '测试电脑', platform: 'macos', key: ''),
+        computer: const Computer(id: 'fixture', name: '测试电脑', platform: 'macos'),
         origin: Uri.parse('https://example.org'),
+        phoneKey: 'fixture-key',
         authorize: () async => '',
         sign: (_) async => '',
         verify: (_, _, _) async => true,
@@ -170,8 +171,9 @@ void main() {
       return WebSocketTransformer.upgrade(request);
     });
     final link = DesktopLink(
-      computer: const Computer(id: 'fixture', name: 'Test desktop', platform: 'macos', key: ''),
+      computer: const Computer(id: 'fixture', name: 'Test desktop', platform: 'macos'),
       origin: Uri.parse('http://127.0.0.1:${server.port}'),
+      phoneKey: 'fixture-key',
       authorize: () async => 'Bearer test-token',
       sign: (_) async => '',
       verify: (_, _, _) async => true,
@@ -184,13 +186,39 @@ void main() {
 
     socket.add(jsonEncode({'type': 'ready', 'iceServers': []}));
     expect(await replies.moveNext(), isTrue);
-    expect(replies.current, {'type': 'connect', 'bindingId': 'fixture'});
+    expect(replies.current, {'type': 'connect', 'phoneKey': 'fixture-key', 'desktopId': 'fixture'});
     socket.add(jsonEncode({'type': 'heartbeat.ping', 'sequence': 4}));
     expect(await replies.moveNext(), isTrue);
     expect(replies.current, {'type': 'heartbeat.pong', 'sequence': 4});
-    socket.add(jsonEncode({'type': 'offline', 'bindingId': 'fixture'}));
+    socket.add(jsonEncode({'type': 'offline', 'desktopId': 'fixture'}));
 
     await opened;
+  });
+
+  test('接管仅发送用户确认的连接标识，目标变化时停止本次连接', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final accepted = server.first.then(WebSocketTransformer.upgrade);
+    final link = DesktopLink(
+      computer: const Computer(id: 'desktop', name: 'Mac', platform: 'macos'),
+      origin: Uri.http('127.0.0.1:${server.port}'),
+      authorize: () async => 'Bearer test',
+      phoneKey: 'phone',
+      takeover: 'confirmed',
+      sign: (_) async => '',
+      verify: (_, _, _) async => false,
+    );
+    addTearDown(link.close);
+    final opened = expectLater(link.open(), throwsA(DesktopLinkFailure.replaced));
+    final socket = await accepted;
+    final messages = StreamIterator(socket.cast<String>().map(decode));
+    addTearDown(messages.cancel);
+    socket.add(jsonEncode({'type': 'ready', 'iceServers': []}));
+    expect(await messages.moveNext(), isTrue);
+    expect(messages.current, {'type': 'connect', 'desktopId': 'desktop', 'phoneKey': 'phone', 'takeover': 'confirmed'});
+    socket.add(jsonEncode({'type': 'busy', 'desktopId': 'desktop', 'connectionId': 'other'}));
+    await opened;
+    expect(link.isOpen, isFalse);
   });
 
   test('中转未授权时停止连接，不发起直连协商', () async {
@@ -198,8 +226,9 @@ void main() {
     addTearDown(() => server.close(force: true));
     final accepted = server.first.then((request) => WebSocketTransformer.upgrade(request));
     final link = DesktopLink(
-      computer: const Computer(id: 'fixture', name: 'Test desktop', platform: 'macos', key: ''),
+      computer: const Computer(id: 'fixture', name: 'Test desktop', platform: 'macos'),
       origin: Uri.parse('http://127.0.0.1:${server.port}'),
+      phoneKey: 'fixture-key',
       authorize: () async => 'Bearer test-token',
       sign: (_) async => '',
       verify: (_, _, _) async => false,
@@ -212,8 +241,8 @@ void main() {
     final messages = StreamIterator(socket.cast<String>().map(decode));
     addTearDown(messages.cancel);
     expect(await messages.moveNext(), isTrue);
-    expect(messages.current, {'type': 'relay', 'bindingId': 'fixture'});
-    socket.add(jsonEncode({'type': 'relay.disabled', 'bindingId': 'fixture'}));
+    expect(messages.current, {'type': 'relay', 'phoneKey': 'fixture-key', 'desktopId': 'fixture'});
+    socket.add(jsonEncode({'type': 'relay.disabled', 'desktopId': 'fixture'}));
     await opened;
     expect(link.isOpen, isFalse);
   });

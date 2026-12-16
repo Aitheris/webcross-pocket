@@ -372,7 +372,7 @@ class _ActiveCard extends ConsumerWidget {
         defaultHost.isThisComputer || ref.watch(localRuntimeProvider.select((s) => !s.status.runtimeMissing));
     return OverviewCard(
       leading: OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind)),
-      title: Text(l10n.remoteActiveHost(name)),
+      title: Text(name),
       subtitle: InkWell(
         onTap: active.kind == HostKind.relay && status.isConnected
             ? () => showRemoteNetworkDetails(context, active)
