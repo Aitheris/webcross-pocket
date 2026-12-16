@@ -15,6 +15,7 @@ import '../../state/appearance_state.dart' show defaultThemePaletteProvider;
 import '../../state/ask_ai.dart' show guideTargetResolverProvider;
 import '../../state/connection_state.dart'
     show activeConnectionProvider, hostNameProvider, webRtcHostLinkFactoryProvider;
+import '../state/distribution_policy.dart' show DistributionPolicy, distributionPolicyProvider;
 import '../../state/hosts_state.dart' show HostRef, HostKind, activeHostProvider;
 import '../../ui/chat/widgets/attachments.dart' show sessionAttachmentOpenerProvider;
 import '../../state/mention_state.dart' show workflowMentionLookupProvider;
@@ -83,6 +84,10 @@ List<Override> webCrossAppOverrides() => [
     return router;
   }),
   defaultThemePaletteProvider.overrideWithValue(webCrossDefaultPalette),
+  distributionPolicyProvider.overrideWith((ref) {
+    final distribution = ref.watch(webCrossAppConfigProvider)?.distribution ?? WebCrossDistribution.cn;
+    return distribution == WebCrossDistribution.global ? DistributionPolicy.global : DistributionPolicy.cn;
+  }),
   agentBackendsProvider.overrideWith((ref) async => null),
   performanceDefaultsProvider.overrideWith(
     (ref) => PerformanceDefaults.resolve(

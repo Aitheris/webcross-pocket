@@ -5,6 +5,13 @@
 
 import 'package:dsh_client/dsh_client.dart';
 
+import '../webcross/state/distribution_policy.dart';
+
+List<ChannelPreset> channelPresetsFor(DistributionPolicy policy) => [
+  for (final preset in channelPresets)
+    if (policy.allowsAgentChannelPreset(preset.id)) preset,
+];
+
 /// Where a well-known service answers, per protocol, and what its key is to
 /// pi. [models]: what Claude Code is told to ask it for (its own guide's
 /// name, context tag included); the service's other agents know its models.
@@ -59,6 +66,13 @@ const channelPresets = <ChannelPreset>[
     endpoints: {'anthropic': 'https://open.bigmodel.cn/api/anthropic'},
     models: ['glm-5.4[1m]'],
     piProvider: 'zai-coding-cn',
+  ),
+  (
+    id: 'minimax',
+    name: 'MiniMax',
+    endpoints: {'anthropic': 'https://api.minimaxi.com/anthropic', 'openai': 'https://api.minimaxi.com/v1'},
+    models: ['MiniMax-M2.7'],
+    piProvider: 'minimax-cn',
   ),
   (
     id: 'siliconflow',

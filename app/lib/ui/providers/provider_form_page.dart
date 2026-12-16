@@ -2,6 +2,7 @@
 // fetched from the endpoint (`llm/discoverModels`) and picked in a sheet, or
 // added by hand. One pinned 「保存」.
 
+import '../../webcross/state/distribution_policy.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -131,6 +132,7 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
   /// next 「保存」 only retries what is missing.
   late final _owner = ref.read(chatDraftOwnerProvider);
   late CustomProvider? _editing = widget.existing;
+  ModelProviderPreset? _selectedPreset;
 
   bool _obscure = true;
   bool _saving = false;
@@ -238,7 +240,41 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
   @override
   void initState() {
     super.initState();
+    final policy = ref.read(distributionPolicyProvider);
+    if (!policy.allowCustomProviderEndpoint) {
+      if (widget.existing == null) {
+        final preset = policy.providerPresets.first;
+        _selectedPreset = preset;
+        _name.text = preset.name;
+        _api = preset.api;
+        _baseUrl.text = preset.baseUrl;
+      } else {
+        _selectedPreset = policy.providerPresetForBaseUrl(widget.existing!.baseUrl);
+      }
+    }
     _clean = _signature();
+  }
+
+  void _selectPreset(ModelProviderPreset preset) {
+    if (_saving || _discovering) return;
+    final previous = _selectedPreset;
+    setState(() {
+      if (_name.text.trim().isEmpty || _name.text == previous?.name) {
+        _name.text = preset.name;
+      }
+      if (previous?.id != preset.id) {
+        _models = const [];
+      }
+      _selectedPreset = preset;
+      _api = preset.api;
+      _baseUrl.text = preset.baseUrl;
+      _modelsError = null;
+      _baseUrlNote = null;
+      _formError = null;
+      _errors = {..._errors}
+        ..remove(_F.baseUrl)
+        ..remove(_F.models);
+    });
   }
 
   @override
@@ -473,6 +509,8 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final policy = ref.watch(distributionPolicyProvider);
+    final allowCustomEndpoint = policy.allowCustomProviderEndpoint;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = DshColors.of(context);
@@ -503,6 +541,22 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
               children: [
                 FormFieldGroup(
                   children: [
+                    if (!allowCustomEndpoint && !_isEdit)
+                      FormFieldBlock(
+                        label: l10n.webCrossProviderPresetLabel,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final preset in policy.providerPresets)
+                              CapsuleChoiceChip(
+                                label: preset.name,
+                                selected: _selectedPreset?.id == preset.id,
+                                onSelected: () => _selectPreset(preset),
+                              ),
+                          ],
+                        ),
+                      ),
                     FormFieldBlock(
                       label: l10n.commonName,
                       child: TextField(
@@ -513,6 +567,7 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
                         decoration: InputDecoration(hintText: l10n.engineProviderNameHint),
                       ),
                     ),
+                    if (allowCustomEndpoint)
                     FormFieldBlock(
                       label: l10n.engineProviderCompatibleProtocol,
                       child: SegmentedPill<ProviderApi>(
@@ -535,10 +590,11 @@ class _ProviderFormPageState extends ConsumerState<ProviderFormPage> with FieldP
                       error: _errors[_F.baseUrl],
                       label: 'Base URL',
                       helper: _errors[_F.baseUrl] == null
-                          ? (vertex ? l10n.engineProviderVertexHint : _baseUrlNote)
+                          ? (!allowCustomEndpoint ? l10n.webCrossProviderEndpointLocked : (vertex ? l10n.engineProviderVertexHint : _baseUrlNote))
                           : null,
                       child: TextField(
                         controller: _baseUrl,
+                        readOnly: !allowCustomEndpoint,
                         enabled: !_saving,
                         keyboardType: TextInputType.url,
                         autocorrect: false,

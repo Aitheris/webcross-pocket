@@ -38,9 +38,9 @@ class PairDraft {
 }
 
 class ChannelDraft extends ChangeNotifier {
-  ChannelDraft(ModelChannel? channel) {
+  ChannelDraft(ModelChannel? channel, {List<ChannelPreset> presets = channelPresets}) {
     if (channel == null) {
-      fill(channelPresets.first);
+      fill(presets.firstOrNull);
     } else {
       preset = presetOf(channel);
       piProvider = channel.piProvider;
