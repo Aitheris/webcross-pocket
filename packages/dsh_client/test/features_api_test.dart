@@ -336,6 +336,9 @@ void main() {
         'expectedRevision': 1,
       });
       expect(next.revision, 2);
+
+      expect(builtInAgentPresets, containsAll(['standard', 'chat', 'ptc', 'minimal', 'cordis']));
+      expect(await client.agentPresetBundle('chat'), isNull);
     });
   });
 }
