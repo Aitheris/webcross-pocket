@@ -252,6 +252,11 @@ class DesktopController extends Notifier<DesktopState> {
     return _refresh();
   }
 
+  Future<void> refreshBrowsers() {
+    _dirty.add('browsers');
+    return _refresh();
+  }
+
   Future<void> _refresh() async {
     final desktop = _desktop;
     if (desktop == null || state.status != LinkStatus.online || _refreshing || _dirty.isEmpty) return;
@@ -406,16 +411,14 @@ class DesktopController extends Notifier<DesktopState> {
 
   Future<String> createBrowserTab(String fleetId, Uri url) async {
     final pageId = await repository.createBrowserTab(fleetId, url);
-    _dirty.add('browsers');
-    unawaited(_refresh());
+    unawaited(refreshBrowsers());
     return pageId;
   }
 
   Future<BrowserTabCloseOutcome> closeBrowserTab(String fleetId, String pageId) async {
     final result = await repository.closeBrowserTab(fleetId, pageId);
     if (result == BrowserTabCloseOutcome.closed) {
-      _dirty.add('browsers');
-      unawaited(_refresh());
+      unawaited(refreshBrowsers());
     }
     return result;
   }

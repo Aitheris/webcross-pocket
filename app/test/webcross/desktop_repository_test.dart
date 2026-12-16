@@ -4,11 +4,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dsh_app/webcross/account/account_models.dart';
+import 'package:dsh_app/webcross/desktop/browser_models.dart';
 import 'package:dsh_app/webcross/desktop/desktop_link.dart';
 import 'package:dsh_app/webcross/desktop/desktop_repository.dart';
 import 'package:dsh_app/webcross/desktop/task_models.dart';
 import 'package:dsh_app/webcross/protocol/rpc_frames.dart';
 import 'package:dsh_app/webcross/protocol/wire.dart';
+import 'package:dsh_app/webcross/state/browser/preview_media.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _task = 'dsh-1';
@@ -41,6 +43,208 @@ class _RecordingLink extends DesktopLink {
 }
 
 void main() {
+  test('浏览器状态和页面生命周期按桌面格式读取', () {
+    final source = <String, Object?>{
+      'fleetId': 'fleet',
+      'name': 'Browser',
+      'state': 'online',
+      'canOpen': false,
+      'canClose': true,
+      'pagesReady': false,
+      'pages': [
+        {'pageId': 'p', 'title': 'Page', 'url': 'https://example.org', 'active': true, 'lifecycle': 'loading'},
+      ],
+    };
+    final browser = BrowserInstance.fromJson(source);
+    expect(browser.hasLivePages, isFalse);
+    expect(browser.pages.single.lifecycle, BrowserPageLifecycle.loading);
+    for (final key in ['pagesReady', 'canOpen', 'canClose']) {
+      expect(() => BrowserInstance.fromJson({...source}..remove(key)), throwsA(isA<TypeError>()));
+    }
+  });
+
+  test('带宽不足仅提示，持续零解码请求恢复，关闭后忽略迟到的通知', () async {
+    final events = <String>[];
+    final media = PreviewMedia(
+      DesktopRepository(_RecordingLink({})),
+      returnToFrames: false,
+      recovering: true,
+      onLive: () {},
+      onFailure: ({stalled = false}) => events.add(stalled ? 'stalled' : 'failed'),
+      onDisconnect: () {},
+      onControl: (_) => fail('Unexpected control message'),
+      onQuality: (poor) => events.add('quality=$poor'),
+      onVideoStatusChanged: () {},
+      onInputReady: () {},
+      display: () => null,
+    );
+    media.handleMessage('{"fallback":"bandwidth"}');
+    expect(events, ['quality=true']);
+    media.handleMessage('{"fallback":"stalled"}');
+    expect(media.canRetry(stalled: true), isFalse);
+    await media.close();
+    media.handleMessage('{"fallback":"stalled"}');
+    expect(events, ['quality=true', 'stalled']);
+  });
+
+  test('实时操控使用独立输入订阅，撤销输入后只读视频仍可使用', () async {
+    final link = _RecordingLink({
+      'preview.live.acquire': (_) => {'controlId': 'grant'},
+    });
+    final repository = DesktopRepository(link);
+    final media = PreviewMedia(
+      repository,
+      returnToFrames: false,
+      recovering: false,
+      onLive: () {},
+      onFailure: ({stalled = false}) => fail('Video closed unexpectedly'),
+      onDisconnect: () {},
+      onControl: (_) {},
+      onQuality: (_) {},
+      onVideoStatusChanged: () {},
+      onInputReady: () {},
+      display: () => null,
+    );
+    expect(media.canRetry(stalled: true), isTrue);
+    final id = await media.openInput('fleet', 'page');
+    expect(id, isNot(media.id));
+    await repository.acquireControl(id, 'pause');
+    await media.closeInput(release: true);
+    final next = await media.openInput('fleet', 'page');
+    expect(next, isNot(id));
+    await media.closeInput();
+    await media.close();
+    expect(link.requests, [
+      [
+        'preview.live.openInput',
+        {'fleetId': 'fleet', 'pageId': 'page', 'subscriptionId': id},
+      ],
+      [
+        'preview.live.acquire',
+        {'subscriptionId': id, 'pauseId': 'pause'},
+      ],
+      [
+        'preview.live.release',
+        {'subscriptionId': id},
+      ],
+      [
+        'preview.live.close',
+        {'subscriptionId': id},
+      ],
+      [
+        'preview.live.openInput',
+        {'fleetId': 'fleet', 'pageId': 'page', 'subscriptionId': next},
+      ],
+      [
+        'preview.live.close',
+        {'subscriptionId': next},
+      ],
+      [
+        'preview.live.close',
+        {'subscriptionId': media.id},
+      ],
+    ]);
+  });
+
+  test('申请与释放按订阅编号分别提交，重新申请不沿用前次控制编号', () async {
+    var grant = 0;
+    final link = _RecordingLink({
+      'preview.live.acquire': (_) => {'controlId': 'grant-${++grant}'},
+    });
+    final repository = DesktopRepository(link);
+    expect(await repository.acquireControl('view', 'pause'), 'grant-1');
+    await repository.releaseControl('view');
+    expect(await repository.acquireControl('view', null), 'grant-2');
+    expect(link.requests, [
+      [
+        'preview.live.acquire',
+        {'subscriptionId': 'view', 'pauseId': 'pause'},
+      ],
+      [
+        'preview.live.release',
+        {'subscriptionId': 'view'},
+      ],
+      [
+        'preview.live.acquire',
+        {'subscriptionId': 'view'},
+      ],
+    ]);
+  });
+
+  test('浏览历史时新增 31 条操作可分两页取全，同一任务只展示最新动作', () async {
+    Json row(int id, {String? task, int? updated}) => {
+      'executionId': '$id',
+      'method': 'Page.observe',
+      'taskId': task,
+      'status': 'running',
+      'createdAt': id,
+      'updatedAt': updated ?? id,
+    };
+    final link = _RecordingLink({
+      'browser.timeline': (query) {
+        if (query['cursor'] == 'older') {
+          return {
+            'actions': [row(1)],
+            'latestCursor': '2',
+          };
+        }
+        if (query['afterCursor'] == '2') {
+          return {
+            'actions': [for (var i = 3; i <= 32; i++) row(i)],
+            'latestCursor': '33',
+            'nextNewerCursor': '32',
+          };
+        }
+        if (query['afterCursor'] == '32') {
+          return {
+            'actions': [row(33)],
+            'latestCursor': '33',
+          };
+        }
+        return {
+          'actions': [row(2)],
+          'latestCursor': '2',
+          'nextCursor': 'older',
+        };
+      },
+    });
+    final repo = DesktopRepository(link);
+    var view = await repo.browserTimeline('fleet', 'page');
+    view = view.append(await repo.browserTimeline('fleet', 'page', cursor: view.nextCursor), newer: false);
+    final latest = BrowserTimeline.fromJson({
+      'actions': [for (var i = 33; i > 3; i--) row(i)],
+      'latestCursor': '33',
+    });
+    view = view.refresh(latest);
+    expect(view.actions.length, 2);
+    expect(view.hasNewer, isTrue);
+    view = view.append(await repo.browserTimeline('fleet', 'page', afterCursor: view.latestCursor), newer: true);
+    expect(view.nextNewerCursor, '32');
+    expect(view.hasNewer, isTrue);
+    view = view.append(await repo.browserTimeline('fleet', 'page', afterCursor: view.nextNewerCursor), newer: true);
+    expect(view.hasNewer, isFalse);
+    expect(view.actions.map((action) => action.createdAt), [for (var i = 33; i > 0; i--) i]);
+    view = view.append(
+      BrowserTimeline.fromJson({
+        'actions': [row(34, task: 'task'), row(35, task: 'task')],
+      }),
+      newer: true,
+    );
+    view = view.refresh(
+      BrowserTimeline.fromJson({
+        'actions': [row(35, task: 'task', updated: 45)],
+      }),
+    );
+    view = view.refresh(
+      BrowserTimeline.fromJson({
+        'actions': [row(35, task: 'task', updated: 41)],
+      }),
+    );
+    expect(view.actions.singleWhere((action) => action.taskId == 'task').updatedAt, 45);
+    expect(view.actions.first.executionId, '35');
+    expect(view.actions.length, 34);
+  });
+
   test('requests approval without a connection ID and responds to signaling heartbeats', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
