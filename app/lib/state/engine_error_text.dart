@@ -29,6 +29,10 @@ String? engineErrorReason(Object error) => switch (error) {
     appL10n.stateEngineOperationUnavailable,
   DshRemoteException(code: 'gateway/cancelled') => appL10n.commonCancelled,
   DshRemoteException(code: 'gateway/peer-disposed') => appL10n.commonEngineUnreachable,
-  DshRemoteException(code: 'gateway/method-not-found' || 'gateway/not-found') => appL10n.stateEngineUnsupported,
+  DshRemoteException(code: 'gateway/method-not-found' || 'gateway/not-found' || 'METHOD_NOT_ALLOWED') =>
+    appL10n.stateEngineUnsupported,
+  DshRemoteException(code: 'desktop-locked') => appL10n.webCrossLocked,
+  DshRemoteException(code: 'pocket/endpoint-unavailable') => appL10n.webCrossSettingsUnavailable,
+  DshRemoteException(code: 'pocket/settings-not-allowed') => appL10n.stateSettingsReadOnly,
   _ => null,
 };

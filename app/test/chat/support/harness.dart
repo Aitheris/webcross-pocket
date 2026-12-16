@@ -218,7 +218,7 @@ class FakeChatController extends ChatController {
   final commandLines = <String>[];
 
   @override
-  Future<bool> runCommand(String line) async {
+  Future<bool> runCommand(String line, {bool confirmed = false}) async {
     commandLines.add(line);
     return true;
   }

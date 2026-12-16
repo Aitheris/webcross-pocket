@@ -50,7 +50,7 @@ class BrowserInstance {
     this.runtimePhase,
     this.canOpen = false,
     this.canClose = false,
-    this.pagesReady,
+    required this.pagesReady,
   });
 
   factory BrowserInstance.fromJson(Json json) => BrowserInstance(
@@ -59,9 +59,9 @@ class BrowserInstance {
     state: string(json, 'state'),
     pages: rows(json, 'pages', BrowserTab.fromJson),
     runtimePhase: BrowserRuntimePhase.values.asNameMap()[field<String?>(json, 'runtimePhase')],
-    canOpen: field<bool?>(json, 'canOpen') ?? false,
-    canClose: field<bool?>(json, 'canClose') ?? false,
-    pagesReady: field<bool?>(json, 'pagesReady'),
+    canOpen: field<bool>(json, 'canOpen'),
+    canClose: field<bool>(json, 'canClose'),
+    pagesReady: field<bool>(json, 'pagesReady'),
   );
 
   final String fleetId;
@@ -71,44 +71,98 @@ class BrowserInstance {
   final BrowserRuntimePhase? runtimePhase;
   final bool canOpen;
   final bool canClose;
-  final bool? pagesReady;
+  final bool pagesReady;
 
-  bool get hasLivePages => pagesReady ?? state == 'online';
+  bool get hasLivePages => pagesReady;
 }
+
+enum BrowserPageLifecycle { loading, ready, failed, crashed }
 
 enum BrowserTabCloseOutcome { closed, locked, cancelled }
 
 class BrowserTab {
-  const BrowserTab(this.pageId, this.title, this.url, this.active);
+  const BrowserTab(this.pageId, this.title, this.url, this.active, this.lifecycle);
 
   factory BrowserTab.fromJson(Json json) => BrowserTab(
     string(json, 'pageId'),
     string(json, 'title'),
     Uri.parse(string(json, 'url')),
     field<bool>(json, 'active'),
+    BrowserPageLifecycle.values.byName(string(json, 'lifecycle')),
   );
 
   final String pageId;
   final String title;
   final Uri url;
   final bool active;
+  final BrowserPageLifecycle lifecycle;
 }
 
 class BrowserTimeline {
-  const BrowserTimeline({required this.actions, this.nextCursor});
+  const BrowserTimeline({
+    required this.actions,
+    this.nextCursor,
+    this.latestCursor,
+    this.nextNewerCursor,
+    this.browsingHistory = false,
+    this.hasNewer = false,
+  });
 
   factory BrowserTimeline.fromJson(Json json) => BrowserTimeline(
     actions: rows(json, 'actions', BrowserAction.fromJson),
     nextCursor: field<String?>(json, 'nextCursor'),
+    latestCursor: field<String?>(json, 'latestCursor'),
+    nextNewerCursor: field<String?>(json, 'nextNewerCursor'),
   );
 
   final List<BrowserAction> actions;
   final String? nextCursor;
+  final String? latestCursor;
+  final String? nextNewerCursor;
+  final bool browsingHistory;
+  final bool hasNewer;
+
+  BrowserTimeline refresh(BrowserTimeline recent) {
+    if (!browsingHistory) return recent;
+    final updates = {for (final row in recent.actions) row.executionId: row};
+    return BrowserTimeline(
+      actions: [for (final row in actions) row.updated(updates[row.executionId])],
+      browsingHistory: true,
+      hasNewer: hasNewer || recent.latestCursor != latestCursor,
+      nextCursor: nextCursor,
+      latestCursor: latestCursor,
+      nextNewerCursor: nextNewerCursor,
+    );
+  }
+
+  BrowserTimeline append(BrowserTimeline page, {required bool newer}) {
+    final rows = {for (final row in actions) row.identity: row};
+    for (final row in page.actions) {
+      final existing = rows[row.identity];
+      if (existing == null || BrowserAction.newestFirst(row, existing) < 0) {
+        rows[row.identity] = row;
+      } else if (existing.executionId == row.executionId) {
+        rows[row.identity] = existing.updated(row);
+      }
+    }
+    // An ascending page may stop before the server's latest cursor.
+    final boundary = page.nextNewerCursor ?? page.latestCursor ?? latestCursor;
+    return BrowserTimeline(
+      actions: rows.values.toList()..sort(BrowserAction.newestFirst),
+      browsingHistory: true,
+      hasNewer: newer ? page.nextNewerCursor != null : hasNewer || page.latestCursor != latestCursor,
+      nextCursor: newer ? nextCursor : page.nextCursor,
+      latestCursor: newer ? boundary : latestCursor,
+      nextNewerCursor: newer ? page.nextNewerCursor : nextNewerCursor,
+    );
+  }
 }
 
 class BrowserAction {
   BrowserAction.fromJson(Json json)
     : executionId = string(json, 'executionId'),
+      taskId = field<String?>(json, 'taskId'),
+      updatedAt = field<num>(json, 'updatedAt').toInt(),
       method = string(json, 'method'),
       status = string(json, 'status'),
       createdAt = field<num>(json, 'createdAt').toInt(),
@@ -116,6 +170,18 @@ class BrowserAction {
       purpose = field<String?>(json, 'purpose');
 
   final String executionId;
+  final String? taskId;
+  final int updatedAt;
+
+  (String?, String?) get identity => (taskId, taskId == null ? executionId : null);
+
+  BrowserAction updated(BrowserAction? other) => other != null && other.updatedAt >= updatedAt ? other : this;
+
+  static int newestFirst(BrowserAction a, BrowserAction b) {
+    final time = b.createdAt.compareTo(a.createdAt);
+    return time != 0 ? time : b.executionId.compareTo(a.executionId);
+  }
+
   final String method;
   final String status;
   final int createdAt;

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "upstream": {
+    "repository": "ccch1mneyyy/dsh-go",
+    "branch": "main"
+  },
+  "touchpoints": [
+    {
+      "path": "app/lib/l10n/app_en.arb",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
+      "sources": [
+        "app/lib/l10n/parts/webcross_en.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/app_zh.arb",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
+      "sources": [
+        "app/lib/l10n/parts/webcross_zh.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/gen/app_localizations.dart",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
+      "sources": [
+        "app/lib/l10n/parts/webcross_en.arb",
+        "app/lib/l10n/parts/webcross_zh.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/gen/app_localizations_en.dart",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
+      "sources": [
+        "app/lib/l10n/parts/webcross_en.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/gen/app_localizations_zh.dart",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及配对、账号、桌面状态、连接类型、任务动作和权益、局域网及配对确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、权限限制、直连恢复和语音识别提示。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。",
+      "sources": [
+        "app/lib/l10n/parts/webcross_zh.arb"
+      ]
+    },
+    {
+      "path": "app/lib/ui/chat/widgets/attachments.dart",
+      "scope": "ui",
+      "module": "attachments",
+      "reason": "允许注入已发送附件的按需打开入口，中转会话通过桌面核对引用并分块读取，避免自动下载整张图片。",
+      "sources": []
+    },
+    {
+      "path": "app/lib/ui/common/session_navigation.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "集中处理选中会话和返回聊天首页，避免依赖功能组件。",
+      "sources": [
+        "app/lib/webcross/ui/session/session_handoff.dart"
+      ]
+    }
+  ]
+}

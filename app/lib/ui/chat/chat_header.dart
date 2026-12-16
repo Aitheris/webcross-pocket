@@ -352,7 +352,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                       null => null,
                     },
                   ),
-                  // 语音通话, then 新对话: it mirrors the menu key and is gone on
+                  // 新对话 mirrors the menu key and is gone on
                   // the new-chat screen. On a wide window the key that unfolds
                   // 对话详情 follows them.
                   Row(
@@ -360,6 +360,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                     children: [
                       // 蜂巢, always here once there is one: the way back to everybody from any conversation.
                       HeaderHiveKey(style: headerButtonStyle, gap: HeaderTrailingSlot.gap),
+                      /* The Pocket fork hides the header voice call button.
                       SmoothSize(
                         duration: AppMotion.of(context, AppMotion.quick),
                         child: widget.onCall == null
@@ -383,6 +384,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                                 ),
                               ),
                       ),
+                      */
                       SmoothSize(
                         duration: AppMotion.of(context, AppMotion.quick),
                         child: widget.onNewChat == null
