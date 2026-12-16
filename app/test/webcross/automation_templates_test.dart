@@ -18,7 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../shell/golden_harness.dart';
 
 class _FakeAccountController extends WebCrossAccountController {
-  static const _computer = Computer(id: 'mac-1', name: 'Surface-Air.local', key: 'desktop-key', platform: 'macos');
+  static const _computer = Computer(id: 'mac-1', name: 'Surface-Air.local', platform: 'macos');
 
   @override
   WebCrossAccountState build() => const WebCrossAccountState(
@@ -113,7 +113,10 @@ void main() {
           'actionScope': '默认只读和草稿',
           'setupInstruction': 'Confirm before running.',
           'presets': [
-            {'label': '日常巡检', 'modules': ['选题研究']},
+            {
+              'label': '日常巡检',
+              'modules': ['选题研究'],
+            },
           ],
           'groups': [
             {

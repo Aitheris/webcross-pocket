@@ -14,7 +14,6 @@ import '../../../ui/common/list_page_row.dart';
 import '../../../ui/shell/page_frame.dart';
 import '../../../ui/theme/app_icons.dart';
 import '../../../ui/theme/theme.dart';
-import 'account_confirmation_dialog.dart';
 import 'account_error.dart';
 import 'device_name_dialog.dart';
 import '../common/widgets.dart';
@@ -67,15 +66,26 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
           _email.text,
           _password.text,
           deviceName: _deviceName.text,
-          confirmReplacement: (name) async {
-            if (!mounted || ModalRoute.isCurrentOf(context) != true) return false;
-            return confirmWebCross(
+          confirmReplacement: (devices) async {
+            if (!mounted || ModalRoute.isCurrentOf(context) != true) return null;
+            final selected = await showAppDialog<SignedInDevice>(
+              context: context,
+              builder: (dialog) => _SignedInDevicesDialog(
+                devices: devices,
+                title: copy.webCrossReplacePhone,
+                mobile: true,
+                onSelect: (device) => Navigator.of(dialog).pop(device),
+              ),
+            );
+            if (selected == null || !mounted) return null;
+            final approved = await confirmWebCross(
               context,
               title: copy.webCrossReplacePhone,
-              message: copy.webCrossReplacePhoneHint(name),
-              action: copy.webCrossReplacePhone,
+              message: copy.webCrossReplacePhoneHint(selected.name),
+              action: copy.commonSignOut,
               destructive: true,
             );
+            return approved ? selected.id : null;
           },
         );
     if (!mounted || !ref.read(webCrossAccountProvider).signedIn) return;
@@ -96,33 +106,26 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
     if (mounted && !ref.read(webCrossAccountProvider).signedIn) Navigator.of(context).pop();
   }
 
-  Future<void> _manageDesktops() async {
+  Future<void> _showDevices({bool mobile = false}) async {
     final copy = context.l10n;
     final account = ref.read(webCrossAccountProvider.notifier);
-    final devices = await account.signedInDesktops();
+    final devices = await account.signedInDevices(mobile: mobile);
     if (devices == null || !mounted) return;
     if (devices.isEmpty) {
-      showBriefNotice(context, copy.webCrossNoDesktops);
+      showBriefNotice(context, mobile ? copy.webCrossNoPhones : copy.webCrossNoDesktops);
       return;
     }
-    final device = await showAppDialog<SignedInDesktop>(
+    await showAppDialog<void>(
       context: context,
-      builder: (dialog) => _SignedInDesktopsDialog(devices: devices),
-    );
-    if (device == null || !mounted) return;
-    final revoked = await showAppDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AccountConfirmationDialog(
-        title: copy.webCrossRevokeDesktop(device.name),
-        message: copy.webCrossRevokeImpact,
-        action: copy.commonSignOut,
-        submit: (password, {required onError}) => account.revokeDesktop(device.id, password, onError: onError),
+      builder: (_) => _SignedInDevicesDialog(
+        devices: devices,
+        title: mobile ? copy.webCrossPhones : copy.webCrossSignedInDesktops,
+        mobile: mobile,
       ),
     );
-    if (revoked == true && mounted) showBriefNotice(context, copy.webCrossDesktopRevoked);
   }
 
+  /* Account deletion is temporarily hidden in Pocket.
   Future<void> _deleteAccount() async {
     final copy = context.l10n;
     final proceed = await showAppDialog<bool>(
@@ -145,7 +148,7 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
       barrierDismissible: false,
       builder: (_) => AccountConfirmationDialog(
         title: copy.webCrossDeleteConfirmTitle,
-        message: copy.webCrossDeleteScope(options.email, options.desktops, options.bindings),
+        message: copy.webCrossDeleteScope(options.email, options.desktops, options.phones),
         action: copy.webCrossDeleteConfirm,
         submit: ref.read(webCrossAccountProvider.notifier).deleteAccount,
       ),
@@ -154,6 +157,7 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
     showBriefNotice(context, copy.webCrossDeleteSuccess);
     Navigator.of(context).pop();
   }
+  */
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +185,12 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
               ListPageRow(
                 icon: AppIcons.computer,
                 title: copy.webCrossSignedInDesktops,
-                onTap: state.busy ? null : _manageDesktops,
+                onTap: state.busy ? null : _showDevices,
+              ),
+              ListPageRow(
+                icon: AppIcons.thisPhone,
+                title: copy.webCrossPhones,
+                onTap: state.busy ? null : () => _showDevices(mobile: true),
               ),
               ListPageRow(
                 icon: AppIcons.logout,
@@ -191,6 +200,7 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
               ),
             ],
           ),
+          /* Temporarily hide the account deletion entry.
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Align(
@@ -205,6 +215,7 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
               ),
             ),
           ),
+          */
         ] else
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -270,15 +281,21 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
   }
 }
 
-class _SignedInDesktopsDialog extends StatelessWidget {
-  const _SignedInDesktopsDialog({required this.devices});
+class _SignedInDevicesDialog extends StatelessWidget {
+  const _SignedInDevicesDialog({required this.devices, required this.title, this.mobile = false, this.onSelect});
 
-  final List<SignedInDesktop> devices;
+  final String title;
+  final List<SignedInDevice> devices;
+  final bool mobile;
+  final ValueChanged<SignedInDevice>? onSelect;
 
   static String _platformLabel(String raw) => switch (raw.toLowerCase()) {
     'darwin' || 'macos' || 'mac' => 'macOS',
     'linux' => 'Linux',
     'win32' || 'windows' => 'Windows',
+    'ios' => 'iOS',
+    'android' => 'Android',
+    'ohos' => 'HarmonyOS',
     _ => raw,
   };
 
@@ -290,77 +307,60 @@ class _SignedInDesktopsDialog extends StatelessWidget {
     final colors = DshColors.of(context);
     return AlertDialog(
       scrollable: true,
-      title: Text(copy.webCrossSignedInDesktops),
-      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      title: Text(title),
+      contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 280),
+        constraints: const BoxConstraints(minWidth: 260),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
           children: [
-            for (final item in devices)
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: scheme.onSurface.withValues(alpha: 0.04),
-                  shape: AppShape.outlined(scheme.outlineVariant.withValues(alpha: 0.5), radius: AppShape.md, width: 0.5),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: ShapeDecoration(
-                          color: scheme.onSurface.withValues(alpha: 0.06),
-                          shape: const SquircleBorder(borderRadius: AppShape.radiusSm),
+            for (final (index, item) in devices.indexed) ...[
+              if (index > 0) const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 10, 0, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(item.name, style: theme.textTheme.titleSmall?.copyWith(color: scheme.onSurface)),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(mobile ? AppIcons.thisPhone : AppIcons.computer, size: 16, color: colors.textTertiary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            _platformLabel(item.platform),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+                          ),
                         ),
-                        child: Icon(AppIcons.computer, size: 18, color: scheme.onSurfaceVariant),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              item.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
+                        if (onSelect case final select?) ...[
+                          const SizedBox(width: 8),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.danger,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              minimumSize: const Size(0, 36),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _platformLabel(item.platform),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: colors.danger,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          minimumSize: const Size(0, 36),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        onPressed: () => Navigator.of(context).pop(item),
-                        child: Text(copy.commonSignOut),
-                      ),
-                    ],
-                  ),
+                            onPressed: () => select(item),
+                            child: Text(copy.commonSignOut),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
                 ),
               ),
+            ],
           ],
         ),
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(copy.commonClose)),
-      ],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(copy.commonClose))],
     );
   }
 }

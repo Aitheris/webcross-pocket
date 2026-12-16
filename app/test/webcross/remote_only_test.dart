@@ -6,7 +6,8 @@ import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/android_features.dart' show operatingSystemProvider;
 import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/drawer_destination.dart';
-import 'package:dsh_app/state/hosts_state.dart' show relayBackendProvider, secretStoreProvider;
+import 'package:dsh_app/state/hosts_state.dart'
+    show HostRef, activeHostProvider, relayBackendProvider, secretStoreProvider;
 import 'package:dsh_app/state/quick_panel_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/slim_mode_state.dart';
@@ -29,7 +30,11 @@ import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
 import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
 import 'package:dsh_app/ui/web/mode_home.dart';
 import 'package:dsh_app/ui/workshop/workshop_screen.dart' show workshopAvailableProvider;
+import 'package:dsh_app/webcross/account/account_models.dart';
 import 'package:dsh_app/webcross/integration/app_overrides.dart';
+import 'package:dsh_app/webcross/state/account_state.dart';
+import 'package:dsh_app/webcross/state/desktop_controller.dart';
+import 'package:dsh_app/webcross/ui/workspace/computer_picker.dart' show ComputerList;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +42,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../phone/support.dart' show FixedActiveHost;
 import '../remote/support/fake_relay.dart';
 import '../shell/golden_harness.dart';
 
@@ -54,6 +60,7 @@ void main() {
         brightness: Brightness.light,
         overrides: [
           ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('ios'),
           secretStoreProvider.overrideWithValue(MemorySecretStore()),
           relayBackendProvider.overrideWithValue(FakeRelayBackend()),
         ],
@@ -61,7 +68,107 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(SheetGroup), findsOneWidget);
-    expect(find.text('连接电脑或服务器'), findsOneWidget);
+    expect(find.text('连接电脑'), findsOneWidget);
+  });
+
+  testWidgets('已登录时切换主机面板直接平铺 WebCross 电脑并可切换或断开', (tester) async {
+    usePhoneSurface(tester);
+    const primary = Computer(id: 'pc-a', name: '办公室 Mac', platform: 'macos');
+    const secondary = Computer(id: 'pc-b', name: '家里 Windows', platform: 'win32');
+    final account = _FakeWebCrossAccount(
+      const WebCrossAccountState(
+        ready: true,
+        signedIn: true,
+        computersLoaded: true,
+        computers: [primary, secondary],
+        selected: primary,
+      ),
+    );
+    await tester.pumpWidget(
+      goldenApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => HostSheet(onManage: () {}),
+              ),
+              child: const Text('打开切换'),
+            ),
+          ),
+        ),
+        brightness: Brightness.light,
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('ios'),
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
+          relayBackendProvider.overrideWithValue(FakeRelayBackend()),
+          webCrossAccountProvider.overrideWith(() => account),
+          desktopControllerProvider(primary).overrideWith(() => _FakeDesktop(primary, LinkStatus.retrying)),
+          desktopControllerProvider(secondary).overrideWith(() => _FakeDesktop(secondary, LinkStatus.online)),
+        ],
+      ),
+    );
+    await tester.tap(find.text('打开切换'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HostSheet), findsOneWidget);
+    expect(find.byType(ComputerList), findsOneWidget);
+    expect(find.text('办公室 Mac'), findsOneWidget);
+    expect(find.text(appL10n.remoteReconnecting), findsOneWidget);
+    expect(find.text(appL10n.webCrossUseRelay), findsOneWidget);
+    expect(find.text(appL10n.webCrossDisconnectAction), findsOneWidget);
+    expect(find.text('家里 Windows'), findsOneWidget);
+    expect(find.text(appL10n.remoteManageHosts), findsOneWidget);
+    expect(find.text(appL10n.webCrossConnectComputer), findsNothing);
+    expect(account.refreshes, greaterThanOrEqualTo(1));
+
+    await tester.tap(find.text('家里 Windows'));
+    await tester.pumpAndSettle();
+
+    expect(account.chosen, secondary);
+    expect(find.byType(HostSheet), findsNothing);
+  });
+
+  testWidgets('已登录时远程主机页内联展示电脑列表且断开不退出页面', (tester) async {
+    usePhoneSurface(tester);
+    const primary = Computer(id: 'pc-a', name: '办公室 Mac', platform: 'macos');
+    const secondary = Computer(id: 'pc-b', name: '家里 Windows', platform: 'win32');
+    final account = _FakeWebCrossAccount(
+      const WebCrossAccountState(
+        ready: true,
+        signedIn: true,
+        computersLoaded: true,
+        computers: [primary, secondary],
+        selected: primary,
+      ),
+    );
+    await tester.pumpWidget(
+      goldenApp(
+        home: const RemoteScreen(),
+        brightness: Brightness.light,
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('ios'),
+          activeHostProvider.overrideWith(() => FixedActiveHost(const HostRef.webrtc('pc-a', name: '办公室 Mac'))),
+          webCrossAccountProvider.overrideWith(() => account),
+          desktopControllerProvider(primary).overrideWith(() => _FakeDesktop(primary, LinkStatus.retrying)),
+          desktopControllerProvider(secondary).overrideWith(() => _FakeDesktop(secondary, LinkStatus.online)),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ComputerList), findsOneWidget);
+    expect(find.text(appL10n.webCrossComputers), findsOneWidget);
+    expect(find.text(appL10n.remoteReconnecting), findsOneWidget);
+    expect(find.text(appL10n.webCrossDisconnectAction), findsOneWidget);
+
+    await tester.tap(find.text(appL10n.webCrossDisconnectAction));
+    await tester.pumpAndSettle();
+    expect(account.disconnectedReason, 'userDisconnected');
+    expect(find.byType(RemoteScreen), findsOneWidget);
   });
 
   testWidgets('后台运行仅保留锁定应用指引', (tester) async {
@@ -229,13 +336,19 @@ void main() {
       goldenApp(
         home: const RemoteScreen(),
         brightness: Brightness.light,
-        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('ios')],
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('ios'),
+          activeHostProvider.overrideWith(() => FixedActiveHost(const HostRef.webrtc('pc', name: 'Surface-Air.local'))),
+        ],
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('webcross-account')), findsOneWidget);
     expect(find.text(appL10n.webCrossPairHint), findsOneWidget);
+    expect(find.text('Surface-Air.local'), findsOneWidget);
+    expect(find.text(appL10n.remoteActiveHost('Surface-Air.local')), findsNothing);
     expect(find.text(appL10n.remoteSshHosts), findsNothing);
     expect(find.text(appL10n.remoteAddSshHost), findsNothing);
     expect(find.text(appL10n.remoteSshRequirements), findsNothing);
@@ -329,4 +442,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(ListPageRow, appL10n.hubSettingsVisualReplies), findsNothing);
   });
+}
+
+class _FakeWebCrossAccount extends WebCrossAccountController {
+  _FakeWebCrossAccount(this.initial);
+
+  final WebCrossAccountState initial;
+  int refreshes = 0;
+  Computer? chosen;
+  String? disconnectedReason;
+
+  @override
+  WebCrossAccountState build() => initial;
+
+  @override
+  Future<void> refreshComputers() async {
+    refreshes++;
+  }
+
+  @override
+  Future<void> chooseComputer(Computer computer, {String? takeover}) async {
+    chosen = computer;
+    state = state.copyWith(selected: computer);
+  }
+
+  @override
+  Future<void> disconnected(Computer target, String reason) async {
+    disconnectedReason = reason;
+    state = state.copyWith(selected: null);
+  }
+}
+
+class _FakeDesktop extends DesktopController {
+  _FakeDesktop(super.computer, this.initialStatus);
+
+  final LinkStatus initialStatus;
+
+  @override
+  DesktopState build() => DesktopState(status: initialStatus);
 }

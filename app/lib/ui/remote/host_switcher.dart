@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../webcross/integration/entrypoints.dart'
+    show WebCrossAssistantTile, WebCrossHostSheetSection, watchWebCrossSignedIn;
 import '../../desktop/platform.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/local_footprint.dart';
@@ -10,7 +12,6 @@ import '../../runtime/runtime_state.dart';
 import '../../state/computers_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/slim_mode_state.dart';
 import '../../state/unified_hosts.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
@@ -97,7 +98,11 @@ class HostSheet extends ConsumerWidget {
     final account = ref.watch(relayAccountProvider).value;
     final relayHosts = account?.signedIn == true ? account!.hosts : const <RelayHost>[];
     final unmergedRelays = unmergedRelayHosts(relayHosts, computers);
+    final webCrossSignedIn = watchWebCrossSignedIn(ref);
+    final noHosts = ssh.isEmpty && unmergedRelays.isEmpty && computers.isEmpty && !webCrossSignedIn;
+    /* Pocket hides the companion entry.
     final companion = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion)));
+    */
 
     Future<void> pick(HostRef host) async {
       if (host == active) {
@@ -130,6 +135,7 @@ class HostSheet extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SheetTitleBar(l10n.remoteSwitchHost),
+              const WebCrossHostSheetSection(),
               ?(localAvailable || ssh.isNotEmpty || relayHosts.isNotEmpty ? SheetGroup.new : null)?.call(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
@@ -182,11 +188,13 @@ class HostSheet extends ConsumerWidget {
                     ),
                 ],
               ),
+              /* Pocket hides external agent switching.
               const AgentBackendSection(),
               */
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
+                  if (active.kind == HostKind.webrtc) const WebCrossAssistantTile(),
                   // The hive is a tap from the drawer: all the agents of all Hosts, and their rooms.
                   if (!isDesktop) const HiveEntryTile(),
                   /* Pocket 停用伙伴功能。
@@ -206,14 +214,10 @@ class HostSheet extends ConsumerWidget {
                     ),
                   */
                   SettingsTile(
-                    icon: ssh.isEmpty && unmergedRelays.isEmpty && computers.isEmpty ? AppIcons.add : AppIcons.configure,
+                    icon: noHosts ? AppIcons.add : AppIcons.configure,
                     tinted: false,
-                    title: ssh.isEmpty && unmergedRelays.isEmpty && computers.isEmpty
-                        ? l10n.remoteConnectComputer
-                        : l10n.remoteManageHosts,
-                    subtitle: ssh.isEmpty && unmergedRelays.isEmpty && computers.isEmpty
-                        ? l10n.remoteConnectionMethods
-                        : null,
+                    title: noHosts ? l10n.webCrossConnectComputer : l10n.remoteManageHosts,
+                    subtitle: noHosts ? l10n.webCrossConnectMethod : null,
                     onTap: () {
                       Navigator.of(context).pop();
                       onManage();

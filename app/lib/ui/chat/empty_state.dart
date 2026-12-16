@@ -347,8 +347,36 @@ class ChatEmptyState extends StatelessWidget {
     final idleTap = idle?.onTap;
     final Widget? slot = retry != null
         ? EmptyPrimaryPill(key: const ValueKey('reconnect'), label: l10n.viewEmptyReconnect, onTap: retry)
+        : idle != null &&
+              idle.label != null &&
+              idle.onTap != null &&
+              idle.secondaryLabel != null &&
+              idle.onSecondaryTap != null
+        ? Wrap(
+            key: ValueKey('${idle.label}|${idle.secondaryLabel}'),
+            alignment: editorial ? WrapAlignment.start : WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              EmptyPrimaryPill(key: ValueKey(idle.label), label: idle.label!, onTap: idle.onTap!),
+              TextButton(
+                key: ValueKey(idle.secondaryLabel),
+                onPressed: idle.onSecondaryTap,
+                style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+                child: Text(idle.secondaryLabel!),
+              ),
+            ],
+          )
         : idle != null && idle.label != null && idle.onTap != null
         ? EmptyPrimaryPill(key: ValueKey(idle.label), label: idle.label!, onTap: idle.onTap!)
+        : idle != null && idle.secondaryLabel != null && idle.onSecondaryTap != null
+        ? TextButton(
+            key: ValueKey(idle.secondaryLabel),
+            onPressed: idle.onSecondaryTap,
+            style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+            child: Text(idle.secondaryLabel!),
+          )
         : workspace != null && connected
         ? ConstrainedBox(
             key: const ValueKey('workspace'),
@@ -605,11 +633,13 @@ class ChatEmptyState extends StatelessWidget {
 
 /// [ChatEmptyState.idle]: what the subtitle says and the pill under it.
 class ChatIdleAction {
-  const ChatIdleAction({required this.message, this.label, this.onTap});
+  const ChatIdleAction({required this.message, this.label, this.onTap, this.secondaryLabel, this.onSecondaryTap});
 
   final String message;
   final String? label;
   final VoidCallback? onTap;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondaryTap;
 }
 
 class _CollapsibleSuggestions extends StatefulWidget {

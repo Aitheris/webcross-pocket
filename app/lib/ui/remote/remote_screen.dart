@@ -31,7 +31,7 @@ import 'host_key_dialog.dart';
 import 'host_status.dart';
 import 'link_progress.dart';
 import 'network_details_sheet.dart';
-import 'pairing_page.dart';
+import '../../webcross/integration/entrypoints.dart' show WebCrossRemoteComputersSection, WebCrossSettingsEntry;
 import 'relay_credit.dart';
 import 'relay_login_sheet.dart';
 import 'ssh_host_form.dart';
@@ -87,6 +87,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   }
   */
 
+  /* Pocket hides DSH Remote host management.
   Future<void> _use(HostRef host) async {
     final navigator = Navigator.of(context);
     if (ref.read(activeHostProvider) == host) {
@@ -109,7 +110,6 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   /// An offline host may have come online since the list was read: look
   /// again, then connect, or say it is still offline — or that the look
   /// failed (the list then still holds the old entry).
-  // ignore: unused_element
   Future<void> _useOffline(RelayHost host) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     await ref.read(relayAccountProvider.notifier).refresh();
@@ -226,7 +226,11 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
       children: [
         /* Pocket replaces the DSH Remote account section with WebCross sign-in.
         const _AccountCard(),
-        _ActiveCard(active: active),
+        */
+        const WebCrossSettingsEntry(),
+        if (active.kind != HostKind.relay) _ActiveCard(active: active),
+        const WebCrossRemoteComputersSection(),
+        /* Pocket only lists computers linked to the account.
         SettingsSection(
           children: [
             SettingsTile(
@@ -453,7 +457,7 @@ class _ActiveCard extends ConsumerWidget {
         defaultHost.isThisComputer || ref.watch(localRuntimeProvider.select((s) => !s.status.runtimeMissing));
     return OverviewCard(
       leading: OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind)),
-      title: Text(l10n.remoteActiveHost(name)),
+      title: Text(name),
       subtitle: InkWell(
         onTap: active.kind == HostKind.relay && status.isConnected
             ? () => showRemoteNetworkDetails(context, active)
@@ -635,6 +639,7 @@ class _EdgeIconButton extends StatelessWidget {
 }
 
 /// Computers paired by their DSH Go code (unified with matching same-key DSH Remote hosts).
+// ignore: unused_element
 class _ComputersSection extends ConsumerWidget {
   const _ComputersSection({required this.onUse});
 
@@ -971,6 +976,7 @@ class _SshRow extends ConsumerWidget {
 
 /// The signed-in account's hosts not already unified into [_ComputersSection]
 /// (the account itself is [_AccountCard]).
+// ignore: unused_element
 class _RelayHostsSection extends ConsumerWidget {
   const _RelayHostsSection({required this.onUse, required this.onOffline, required this.onRemove});
 

@@ -105,7 +105,7 @@ class WebCrossDshCarrier extends DshCarrier implements SessionUploadCarrier {
 
   @override
   Future<DshMuxLink> openLink(MuxOptions options) async {
-    if (!_link.isOpen) throw const DshTransportException('The paired computer is disconnected');
+    if (!_link.isOpen) throw const DshTransportException('The computer is disconnected');
     return _WebCrossMuxLink(_link, _endpoints);
   }
 
@@ -147,7 +147,7 @@ class _WebCrossMuxLink implements DshMuxLink {
       onDone: () {
         if (_closed) return;
         unawaited(close(1000, 'Computer disconnected'));
-        onLost(const DshCarrierLostException('The paired computer disconnected'), null);
+        onLost(const DshCarrierLostException('The computer disconnected'), null);
       },
     );
   }

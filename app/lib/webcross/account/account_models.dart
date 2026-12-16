@@ -1,21 +1,18 @@
-import '../protocol/pocket_lan.dart';
 import '../protocol/wire.dart';
-
-export '../protocol/pair_invite_payload.dart' show PairInvite;
 
 class AccountDeletionOptions {
   AccountDeletionOptions.fromJson(Json json)
     : email = string(json, 'email'),
       desktops = field<int>(json, 'desktops'),
-      bindings = field<int>(json, 'bindings');
+      phones = field<int>(json, 'phones');
 
   final String email;
   final int desktops;
-  final int bindings;
+  final int phones;
 }
 
-class SignedInDesktop {
-  SignedInDesktop.fromJson(Json json)
+class SignedInDevice {
+  SignedInDevice.fromJson(Json json)
     : id = string(json, 'id'),
       name = string(json, 'name'),
       platform = string(json, 'platform');
@@ -30,51 +27,28 @@ class Computer {
     required this.id,
     required this.name,
     required this.platform,
-    required this.key,
-    this.endpoints = const [],
-    this.desktopId,
-    this.desktopProof,
+    this.online = true,
+    this.occupiedBy,
+    this.connectionId,
   });
-
   factory Computer.fromJson(Json json) => Computer(
     id: string(json, 'id'),
     name: string(json, 'name'),
     platform: string(json, 'platform'),
-    key: string(json, 'desktopKey'),
-    desktopId: json['desktopId'] as String?,
-    desktopProof: json['desktopProof'] as String?,
-    endpoints: objects(json, 'endpoints').map(LanEndpoint.fromJson).toList(),
+    online: field<bool>(json, 'online'),
+    occupiedBy: json.containsKey('connectionId') ? string(json, 'occupiedBy') : null,
+    connectionId: json.containsKey('connectionId') ? string(json, 'connectionId') : null,
   );
-
-  Json get json => {
-    'id': id,
-    'name': name,
-    'platform': platform,
-    'desktopKey': key,
-    'desktopId': desktopId,
-    'desktopProof': desktopProof,
-    'endpoints': endpoints.where((e) => !e.requiresScope).map((endpoint) => endpoint.json).toList(),
-  };
-
   final String id;
   final String name;
   final String platform;
-  final String key;
-  final String? desktopId;
-  final String? desktopProof;
-  final List<LanEndpoint> endpoints;
+  final bool online;
+  final String? occupiedBy;
+  final String? connectionId;
+  bool get available => online && connectionId == null;
 
   @override
-  bool operator ==(Object other) => other is Computer && other.id == id && other.key == key;
-
+  bool operator ==(Object other) => other is Computer && other.id == id;
   @override
-  int get hashCode => Object.hash(id, key);
-}
-
-class PairClaim {
-  const PairClaim.pending(this.id, DateTime deadline) : expiresAt = deadline;
-  const PairClaim.confirmed(this.id) : expiresAt = null;
-
-  final String id;
-  final DateTime? expiresAt;
+  int get hashCode => id.hashCode;
 }
