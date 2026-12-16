@@ -6,12 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../diagnostics/diagnostics_channel.dart';
 import 'runtime_bridge.dart';
 
+final class UnavailableRuntimeStatus extends RuntimeStatus {
+  const UnavailableRuntimeStatus() : super.unknown();
+}
+
 extension RuntimeMissing on RuntimeStatus {
-  /// Android reported no runtime on this phone: never installed, or
-  /// uninstalled. Every real report names the bundled runtime; a status
-  /// without one is no report at all (no native side: tests, other
-  /// platforms) and counts as unknown, not missing.
-  bool get runtimeMissing => phase == RuntimePhase.notInstalled && bundledVersion != null;
+  /// The runtime is explicitly unavailable, or a bundled runtime is not installed.
+  /// A platform report with no bundled version is still unknown.
+  bool get runtimeMissing =>
+      phase == RuntimePhase.notInstalled && (bundledVersion != null || this is UnavailableRuntimeStatus);
 }
 
 /// The phone's memory and free storage, and the bundled runtime's unpacked

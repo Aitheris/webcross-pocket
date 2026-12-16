@@ -10,7 +10,6 @@ import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/star_prompt.dart';
 import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/settings/about_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_app/ui/shell/page_frame.dart';
@@ -20,6 +19,7 @@ import 'package:dsh_app/ui/update/update_tiles.dart';
 import 'package:dsh_app/update/checker.dart';
 import 'package:dsh_app/update/release.dart';
 import 'package:dsh_app/update/version.dart';
+import 'package:dsh_app/webcross/ui/about/about_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -400,7 +400,7 @@ void main() {
     });
   });
 
-  testWidgets('设置 marks 关于 DSH Go; the rows are on that page', (tester) async {
+  testWidgets('关于 WebCross 不显示上游更新提示', (tester) async {
     usePhoneSurface(tester);
     await tester.pumpWidget(
       goldenApp(
@@ -412,14 +412,14 @@ void main() {
     await tester.pump();
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -5000));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.widgetWithText(UpdateBadge, '有新版本'), findsOneWidget);
-    await tester.ensureVisible(find.text('关于 DSH Go'));
+    expect(find.widgetWithText(UpdateBadge, '有新版本'), findsNothing);
+    await tester.ensureVisible(find.text('关于 WebCross'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('关于 DSH Go'));
+    await tester.tap(find.text('关于 WebCross'));
     await tester.pumpAndSettle();
-    expect(find.byType(AboutPage), findsOneWidget);
-    expect(find.byType(AppUpdateTiles), findsOneWidget);
-    expect(find.widgetWithText(UpdateBadge, '新版本 1.2.0'), findsOneWidget);
+    expect(find.byType(WebCrossAboutPage), findsOneWidget);
+    expect(find.byType(AppUpdateTiles), findsNothing);
+    expect(find.widgetWithText(UpdateBadge, '新版本 1.2.0'), findsNothing);
   });
 
   group('launch check', () {

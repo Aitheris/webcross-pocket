@@ -65,6 +65,8 @@ OnboardingStep? initialOnboardingStep({
   // The phone's set-up unpacks a Linux guest and asks for a key; a computer has neither, and
   // its own first run is the desktop app's (docs/design/desktop.md).
   if (isDesktop) return null;
+  if (status is UnavailableRuntimeStatus) return null;
+
   final installedCurrent = status.installedVersion != null && status.installedVersion == status.bundledVersion;
   final needsRuntime = switch (status.phase) {
     RuntimePhase.notInstalled || RuntimePhase.installing => true,

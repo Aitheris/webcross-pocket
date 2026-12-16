@@ -30,6 +30,7 @@ import '../../state/slim_mode_state.dart';
 import '../../state/read_list_cache.dart';
 import '../../state/read_list_identity.dart';
 import '../../state/workspaces_state.dart';
+import '../../webcross/integration/entrypoints.dart' show WebCrossDrawerLinks, watchWebCrossEmptyPrompt;
 import '../bots/bots_page.dart' show BotsPage, UnreadBadge;
 import '../chat/media/media_format.dart' show chatTitleShown;
 import '../companion/companion_drawer_row.dart';
@@ -226,6 +227,7 @@ class SessionsDrawer extends ConsumerWidget {
       ),
       // Whose conversations the list below is.
       AgentEngineBar(onLeave: onClose),
+      if (!selecting) WebCrossDrawerLinks(onOpen: onOpen),
       // 伙伴小屋 has a fixed place here, whatever list or host is showing.
       if (companion)
         CompanionDrawerRow(
@@ -301,7 +303,9 @@ class SessionsDrawer extends ConsumerWidget {
                         excluding: selecting,
                         child: IdentityBar(
                           onHost: () => showHostSheet(context, onManage: () => onOpen(DrawerDestination.remote)),
+                          /* Pocket 抽屉隐藏本机引擎入口。
                           onLocalDetails: () => onOpen(DrawerDestination.engine),
+                          */
                           onFeatures: () => onOpen(DrawerDestination.features),
                           onSettings: () => onOpen(DrawerDestination.settings),
                           onSettingsHold: () => onOpen(DrawerDestination.settingsSearch),
@@ -510,7 +514,7 @@ class DrawerSessionList extends ConsumerWidget {
         return _Centered(child: EmptyView(compact: true, title: l10n.computerNoChatsYet));
       }
       final liveConn = ref.watch(readListLiveConnectionProvider);
-      if (liveConn == null && !sessions.isLoading) return const _EmptyState();
+      if (liveConn == null && !sessions.isLoading) return _EmptyState(onClose: onClose);
       if (sessions.hasError) {
         return _Centered(
           child: EmptyView(
@@ -544,7 +548,7 @@ class DrawerSessionList extends ConsumerWidget {
         // Once the live host confirms zero conversations, settle directly to the
         // empty state: there are no rows that could flash across workspace filters.
         if (sessions.value!.isEmpty && cache.current(sessions.value!, identity, liveConn.client)) {
-          return const _EmptyState();
+          return _EmptyState(onClose: onClose);
         }
       }
       return const _SkeletonList();
@@ -554,8 +558,11 @@ class DrawerSessionList extends ConsumerWidget {
     final botReady = ref.watch(dsBotProvider.select((s) => s.ready));
     final showBots = scope.bots.isNotEmpty || (workspace == null && botReady);
     if (scope.sessions.isEmpty && !showBots && ref.watch(drawerViewProvider).folders.isEmpty) {
-      if (scope.readOnly) return _Centered(child: Text(readListStatusText(scope.status)));
-      return workspace == null ? const _EmptyState() : const _WorkspaceEmptyState();
+      if (scope.readOnly) {
+        final fallback = _Centered(child: Text(readListStatusText(scope.status)));
+        return scope.scoped ? fallback : _EmptyState(onClose: onClose, fallback: fallback);
+      }
+      return workspace == null ? _EmptyState(onClose: onClose) : const _WorkspaceEmptyState();
     }
     return DrawerConversationList(
       now: now,
@@ -913,10 +920,27 @@ class _WorkspaceEmptyState extends ConsumerWidget {
 /// No sessions: either the engine (or remote host) isn't up yet, or there
 /// simply are none.
 class _EmptyState extends ConsumerWidget {
-  const _EmptyState();
+  const _EmptyState({required this.onClose, this.fallback});
+
+  final VoidCallback onClose;
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (watchWebCrossEmptyPrompt(context, ref, onNavigate: onClose) case final prompt?) {
+      return _Centered(
+        child: EmptyView(
+          compact: true,
+          art: prompt.art,
+          icon: prompt.icon,
+          title: prompt.title,
+          message: prompt.message,
+          actionLabel: prompt.label,
+          onAction: prompt.onTap,
+        ),
+      );
+    }
+    if (fallback case final view?) return view;
     final l10n = context.l10n;
     final host = ref.watch(activeHostProvider);
     if (!host.isLocal) return _RemoteEmptyState(host: host);
@@ -1074,7 +1098,7 @@ class IdentityBar extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
     final host = ref.watch(activeHostProvider);
-    final name = ref.watch(hostNameProvider(host)) ?? (host.isLocal ? l10n.commonThisPhone : l10n.commonRemoteHost);
+    final name = ref.watch(hostNameProvider(host)) ?? l10n.commonRemoteHost;
     final view = watchHostStatus(ref, host, showRelayPath: true);
     final statusLabel = view.label;
     final tint = hostKindTint(host.kind);
@@ -1091,7 +1115,7 @@ class IdentityBar extends ConsumerWidget {
               key: const ValueKey('identity-host-controls'),
               children: [
                 const SizedBox(width: 6),
-                IconButton(
+                ?(!host.isLocal || onLocalDetails != null ? IconButton.new : null)?.call(
                   key: const ValueKey('identity-host-details'),
                   tooltip: host.isLocal ? l10n.phoneEngineTitle : l10n.remoteNetworkDetails,
                   onPressed: host.isLocal ? onLocalDetails : () => showRemoteNetworkDetails(context, host),

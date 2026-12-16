@@ -36107,10 +36107,52 @@ class L10nZh extends L10n {
   String get webTargetTabMissing => '没找到这个标签页，可能它的插件没开';
 
   @override
+  String get webCrossBrowserGreeting => '今天想让浏览器帮你做什么？';
+
+  @override
+  String get webCrossSuggestResearch => '搜索资料';
+
+  @override
+  String get webCrossSuggestResearchHint => '搜索并整理信息';
+
+  @override
+  String get webCrossSuggestResearchPrompt => '帮我用浏览器搜索最近一周人工智能领域的重要新闻，整理出 5 条值得关注的消息，附上摘要、发布日期和原文链接。';
+
+  @override
+  String get webCrossSuggestCompare => '商品比价';
+
+  @override
+  String get webCrossSuggestCompareHint => '对比多平台价格';
+
+  @override
+  String get webCrossSuggestComparePrompt => '帮我在京东和淘宝搜索 AirPods Pro 3，对比相同规格商品的价格、店铺和优惠信息，整理成表格并附上商品链接。';
+
+  @override
+  String get webCrossSuggestSummary => '总结网页';
+
+  @override
+  String get webCrossSuggestSummaryHint => '提取文章要点';
+
+  @override
+  String get webCrossSuggestSummaryPrompt => '帮我阅读浏览器当前打开的网页，概括主要内容，提取关键数据和核心观点，并用简洁的中文总结。';
+
+  @override
+  String get webCrossSuggestCollect => '采集数据';
+
+  @override
+  String get webCrossSuggestCollectHint => '整理成表格';
+
+  @override
+  String get webCrossSuggestCollectPrompt => '帮我打开 GitHub Trending，采集今日热门榜单前 10 个项目的名称、简介、编程语言、今日新增星标数和项目链接，整理成表格。';
+
+  @override
   String get webCrossPrivacyPolicy => '隐私政策';
 
   @override
   String get webCrossRelay => '服务器中转';
+
+  @override
+  String get webCrossUseRelay => '通过服务器中转连接';
 
   @override
   String get webCrossRetryDirect => '重新尝试直连';
@@ -36122,7 +36164,43 @@ class L10nZh extends L10n {
   String get webCrossRelayDisabled => '当前账号未开启服务器中转，请尝试直连。';
 
   @override
+  String get webCrossTasks => '任务';
+
+  @override
   String get webCrossBrowser => '网页操控';
+
+  @override
+  String get webCrossPaletteOrange => '暖橙';
+
+  @override
+  String get webCrossAboutTitle => '关于 WebCross';
+
+  @override
+  String get webCrossAboutDescription => '远程查看与操控桌面端任务、网页和会话。';
+
+  @override
+  String get webCrossAboutProjects => '开源致谢';
+
+  @override
+  String get webCrossAboutRepository => '项目仓库';
+
+  @override
+  String get webCrossAboutUpstream => 'DSH Go 源码';
+
+  @override
+  String get webCrossAboutUpstreamHint => '派生自上游开源项目';
+
+  @override
+  String get webCrossAboutAuthor => '原作者';
+
+  @override
+  String get webCrossAboutWebsite => '官方网站';
+
+  @override
+  String get webCrossAboutDisclaimer => '基于开源项目 DSH Go 构建（AGPL-3.0）';
+
+  @override
+  String get webCrossAboutFooter => 'WebCross 开源软件（AGPL-3.0）';
 
   @override
   String get webCrossSignIn => '登录 WebCross 账号';
@@ -36228,6 +36306,12 @@ class L10nZh extends L10n {
   String get webCrossRateLimited => '操作过于频繁，请稍后重试';
 
   @override
+  String get webCrossComputers => '选择电脑';
+
+  @override
+  String get webCrossNoComputers => '还未绑定电脑';
+
+  @override
   String get webCrossPair => '扫码配对';
 
   @override
@@ -36279,6 +36363,21 @@ class L10nZh extends L10n {
   String get webCrossPairWaitingHint => '在 WebCross 桌面端确认这台手机';
 
   @override
+  String get webCrossUnbind => '解除配对';
+
+  @override
+  String get webCrossUnbindHint => '解除后需要重新扫码才能连接这台电脑。';
+
+  @override
+  String get webCrossConnected => '已连接';
+
+  @override
+  String get webCrossLanDirect => '局域网';
+
+  @override
+  String get webCrossDirect => '直连';
+
+  @override
   String get webCrossConnecting => '连接中';
 
   @override
@@ -36316,6 +36415,12 @@ class L10nZh extends L10n {
 
   @override
   String get webCrossWorkflowReviewDescription => '以只读方式审阅已保存的 WebCross 工作流，检查步骤和潜在问题。';
+
+  @override
+  String get webCrossBrowserSearchGuide => '在 WebCross 对话中选择已配对的电脑，然后告诉助手要查什么。例如：「请用浏览器搜索这个产品的官方说明，并附上来源链接。」';
+
+  @override
+  String get webCrossBrowserSearchOpenHint => '查看电脑上的浏览器和搜索进度';
 
   @override
   String get webCrossChatOnDesktop => '请在桌面端处理这条对话';
