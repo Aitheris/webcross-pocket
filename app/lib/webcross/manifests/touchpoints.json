@@ -6,6 +6,26 @@
   },
   "touchpoints": [
     {
+      "path": "app/ios/Runner/DshPlugin.swift",
+      "scope": "ios",
+      "module": "account",
+      "reason": "Retains disabled companion widget channels and adds scoped Pocket Bonjour discovery, cancellation, interface-prefix lookup, and cold and warm pairing link delivery.",
+      "sources": [
+        "app/lib/webcross/protocol/pocket_lan.dart",
+        "app/lib/webcross/ui/account/pairing_page.dart"
+      ]
+    },
+    {
+      "path": "app/ios/Runner/Info.plist",
+      "scope": "ios",
+      "module": "pairing",
+      "reason": "声明 Pocket 配对发现使用的 Bonjour 服务，并说明相机及相册的配对用途。",
+      "sources": [
+        "app/lib/webcross/ui/account/pairing_page.dart",
+        "app/lib/webcross/protocol/pocket_lan.dart"
+      ]
+    },
+    {
       "path": "app/lib/l10n/app_en.arb",
       "scope": "l10n",
       "module": "localization",

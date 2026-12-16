@@ -69736,11 +69736,347 @@ abstract class L10n {
   /// **'没找到这个标签页，可能它的插件没开'**
   String get webTargetTabMissing;
 
+  /// No description provided for @webCrossPrivacyPolicy.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐私政策'**
+  String get webCrossPrivacyPolicy;
+
+  /// No description provided for @webCrossRelayDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前账号未开启服务器中转，请尝试直连。'**
+  String get webCrossRelayDisabled;
+
+  /// No description provided for @webCrossSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录 WebCross 账号'**
+  String get webCrossSignIn;
+
+  /// No description provided for @webCrossAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebCross 账号'**
+  String get webCrossAccount;
+
+  /// No description provided for @webCrossEmail.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱'**
+  String get webCrossEmail;
+
+  /// No description provided for @webCrossPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码'**
+  String get webCrossPassword;
+
+  /// No description provided for @webCrossDeviceName.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机名称（可选）'**
+  String get webCrossDeviceName;
+
+  /// No description provided for @webCrossDeviceNameTooLong.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机名称最多 80 个字符。'**
+  String get webCrossDeviceNameTooLong;
+
+  /// No description provided for @webCrossLocalDeviceName.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机名称'**
+  String get webCrossLocalDeviceName;
+
+  /// No description provided for @webCrossRenameDevice.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改本机名称'**
+  String get webCrossRenameDevice;
+
+  /// No description provided for @webCrossDeviceNameRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入本机名称。'**
+  String get webCrossDeviceNameRequired;
+
+  /// No description provided for @webCrossLogIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录'**
+  String get webCrossLogIn;
+
+  /// No description provided for @webCrossSignInHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后即可连接 WebCross 桌面端'**
+  String get webCrossSignInHint;
+
+  /// No description provided for @webCrossSignOutHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出后可重新登录并连接已绑定的电脑。'**
+  String get webCrossSignOutHint;
+
+  /// No description provided for @webCrossDeleteAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销账号'**
+  String get webCrossDeleteAccount;
+
+  /// No description provided for @webCrossDeleteImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销后，原账号无法恢复，相关权益立即终止。系统会清除账号资料和云端配对，退出所有设备。离线设备联网验证后生效。电脑本地文件和浏览器数据会保留。'**
+  String get webCrossDeleteImpact;
+
+  /// No description provided for @webCrossDeleteScope.
+  ///
+  /// In zh, this message translates to:
+  /// **'即将注销 {email}，涉及 {desktops} 台已登录电脑、{bindings} 个云端配对。诊断文件会另行清理，去标识化的开户统计和操作记录会保留。'**
+  String webCrossDeleteScope(String email, int desktops, int bindings);
+
+  /// No description provided for @webCrossDeleteUnconfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法确认注销结果。请联网后检查账号登录状态。'**
+  String get webCrossDeleteUnconfirmed;
+
+  /// No description provided for @webCrossSignedInDesktops.
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录的电脑'**
+  String get webCrossSignedInDesktops;
+
+  /// No description provided for @webCrossNoDesktops.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有已登录的电脑'**
+  String get webCrossNoDesktops;
+
+  /// No description provided for @webCrossRevokeDesktop.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出“{name}”上的登录？'**
+  String webCrossRevokeDesktop(String name);
+
+  /// No description provided for @webCrossRevokeImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'这台电脑将在下次联网验证时退出 WebCross。配对关系和电脑上的文件会保留。'**
+  String get webCrossRevokeImpact;
+
+  /// No description provided for @webCrossDesktopRevoked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已撤销这台电脑的登录权限'**
+  String get webCrossDesktopRevoked;
+
+  /// No description provided for @webCrossDeleteContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续注销'**
+  String get webCrossDeleteContinue;
+
+  /// No description provided for @webCrossDeleteConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认注销 WebCross 账号'**
+  String get webCrossDeleteConfirmTitle;
+
+  /// No description provided for @webCrossDeleteCurrentPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前密码'**
+  String get webCrossDeleteCurrentPassword;
+
+  /// No description provided for @webCrossDeletePasswordInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前密码错误，请重试'**
+  String get webCrossDeletePasswordInvalid;
+
+  /// No description provided for @webCrossDeleteConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认注销'**
+  String get webCrossDeleteConfirm;
+
+  /// No description provided for @webCrossDeleteSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号已注销'**
+  String get webCrossDeleteSuccess;
+
+  /// No description provided for @webCrossLoginInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱或密码有误'**
+  String get webCrossLoginInvalid;
+
+  /// No description provided for @webCrossPhoneAlreadyRegistered.
+  ///
+  /// In zh, this message translates to:
+  /// **'此账号已登记其他手机，请重新登录并确认换机。'**
+  String get webCrossPhoneAlreadyRegistered;
+
+  /// No description provided for @webCrossSessionExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录已过期，请重新登录'**
+  String get webCrossSessionExpired;
+
+  /// No description provided for @webCrossRequestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求失败，请重试'**
+  String get webCrossRequestFailed;
+
+  /// No description provided for @webCrossConfigInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查 WebCross 环境配置后重新启动应用。'**
+  String get webCrossConfigInvalid;
+
+  /// No description provided for @webCrossRateLimited.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作过于频繁，请稍后重试'**
+  String get webCrossRateLimited;
+
+  /// No description provided for @webCrossPair.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫码配对'**
+  String get webCrossPair;
+
+  /// No description provided for @webCrossPairHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描 WebCross 桌面端显示的配对码'**
+  String get webCrossPairHint;
+
+  /// No description provided for @webCrossPairInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'这不是有效的 WebCross 配对码'**
+  String get webCrossPairInvalid;
+
+  /// No description provided for @webCrossPairEnterLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入配对链接'**
+  String get webCrossPairEnterLink;
+
+  /// No description provided for @webCrossPairLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'配对链接'**
+  String get webCrossPairLink;
+
+  /// No description provided for @webCrossPairConfirmLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅在你刚刚扫描了自己电脑上的配对码时继续。'**
+  String get webCrossPairConfirmLink;
+
+  /// No description provided for @webCrossPairSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始配对'**
+  String get webCrossPairSubmit;
+
+  /// No description provided for @webCrossPairReadClipboard.
+  ///
+  /// In zh, this message translates to:
+  /// **'从剪贴板读取'**
+  String get webCrossPairReadClipboard;
+
+  /// No description provided for @webCrossPairClipboardFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取剪贴板，请重新复制后再试'**
+  String get webCrossPairClipboardFailed;
+
+  /// No description provided for @webCrossPocketDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前账号暂不可使用 WebCross。'**
+  String get webCrossPocketDisabled;
+
+  /// No description provided for @webCrossLanNotDiscovered.
+  ///
+  /// In zh, this message translates to:
+  /// **'未发现电脑，请在电脑上选择“地址直连”并重新扫码。'**
+  String get webCrossLanNotDiscovered;
+
+  /// No description provided for @webCrossLanIdentityRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线配对凭证不可用，请联网后重新扫码。'**
+  String get webCrossLanIdentityRequired;
+
+  /// No description provided for @webCrossLanUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法连接电脑，请检查同一局域网和本地网络权限，或在电脑上切换地址后重新扫码。'**
+  String get webCrossLanUnavailable;
+
+  /// No description provided for @webCrossPairUncertain.
+  ///
+  /// In zh, this message translates to:
+  /// **'未收到配对确认，请在电脑上核对配对结果。'**
+  String get webCrossPairUncertain;
+
+  /// No description provided for @webCrossPairUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'配对邀请不可用，请重新生成配对码'**
+  String get webCrossPairUnavailable;
+
+  /// No description provided for @webCrossPairWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待电脑确认'**
+  String get webCrossPairWaiting;
+
+  /// No description provided for @webCrossPairWaitingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 WebCross 桌面端确认这台手机'**
+  String get webCrossPairWaitingHint;
+
+  /// No description provided for @webCrossConnecting.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接中'**
+  String get webCrossConnecting;
+
+  /// No description provided for @webCrossOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'电脑未连接'**
+  String get webCrossOffline;
+
   /// No description provided for @webCrossLocked.
   ///
   /// In zh, this message translates to:
   /// **'电脑已锁定'**
   String get webCrossLocked;
+
+  /// No description provided for @webCrossVerifyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法验证电脑，请重新配对'**
+  String get webCrossVerifyFailed;
+
+  /// No description provided for @webCrossLinkUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法连接电脑，请检查网络和桌面端状态'**
+  String get webCrossLinkUnavailable;
 
   /// No description provided for @webCrossOpenChat.
   ///
@@ -69784,6 +70120,12 @@ abstract class L10n {
   /// **'请在桌面端处理这条对话'**
   String get webCrossChatOnDesktop;
 
+  /// No description provided for @webCrossMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多'**
+  String get webCrossMore;
+
   /// No description provided for @webCrossStartBrowserChat.
   ///
   /// In zh, this message translates to:
@@ -69807,6 +70149,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'请使用指定标签页执行接下来的任务，浏览器标识为 fleetId={fleetId}，标签页标识为 pageId={pageId}。'**
   String webCrossTabChatPrompt(String fleetId, String pageId);
+
+  /// No description provided for @webCrossReplacePhone.
+  ///
+  /// In zh, this message translates to:
+  /// **'更换手机'**
+  String get webCrossReplacePhone;
+
+  /// No description provided for @webCrossReplacePhoneHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'此账号已登记“{name}”。继续后旧手机将退出登录，原有云端配对将被移除。新手机需要重新配对，电脑上的文件会保留。'**
+  String webCrossReplacePhoneHint(String name);
 
   /// No description provided for @workshopTitle.
   ///
