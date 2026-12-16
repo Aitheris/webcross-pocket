@@ -76,7 +76,9 @@
       "scope": "ui",
       "module": "attachments",
       "reason": "允许注入已发送附件的按需打开入口，中转会话通过桌面核对引用并分块读取，避免自动下载整张图片。",
-      "sources": []
+      "sources": [
+        "app/lib/webcross/ui/tasks/task_file_page.dart"
+      ]
     },
     {
       "path": "app/lib/ui/common/session_navigation.dart",

@@ -34956,7 +34956,31 @@ class L10nZh extends L10n {
   String get webCrossAll => '全部';
 
   @override
+  String get webCrossAttention => '待处理';
+
+  @override
+  String get webCrossRunning => '进行中';
+
+  @override
+  String get webCrossDone => '已结束';
+
+  @override
+  String get webCrossNoTasks => '暂无任务';
+
+  @override
+  String get webCrossTaskDetail => '任务详情';
+
+  @override
+  String get webCrossTaskStatusQueued => '等待中';
+
+  @override
   String get webCrossTaskStatusRunning => '执行中';
+
+  @override
+  String get webCrossTaskStatusPaused => '已暂停';
+
+  @override
+  String get webCrossTaskStatusCancelling => '取消中';
 
   @override
   String get webCrossTaskStatusSucceeded => '已完成';
@@ -34968,10 +34992,40 @@ class L10nZh extends L10n {
   String get webCrossTaskStatusCancelled => '已取消';
 
   @override
+  String get webCrossTaskStatusInterrupted => '已中断';
+
+  @override
+  String get webCrossTaskStatusSuperseded => '已替换';
+
+  @override
+  String get webCrossTaskStatusUnknown => '状态未知';
+
+  @override
+  String get webCrossTaskSteps => '执行记录';
+
+  @override
   String get webCrossNoSteps => '暂无记录';
 
   @override
+  String get webCrossTaskResult => '结果';
+
+  @override
+  String get webCrossTaskFiles => '产物';
+
+  @override
+  String get webCrossFileMissing => '文件已不存在';
+
+  @override
+  String get webCrossFileTooLarge => '文件过大，无法在手机预览';
+
+  @override
+  String get webCrossFileUnavailable => '文件无法预览';
+
+  @override
   String get webCrossMore => '加载更多';
+
+  @override
+  String get webCrossOpenPage => '打开网页';
 
   @override
   String get webCrossBrowserTab => '网页';
@@ -35214,10 +35268,63 @@ class L10nZh extends L10n {
   String get webCrossStatusOpen => '已打开';
 
   @override
+  String get webCrossNoAttention => '没有待处理事项';
+
+  @override
   String get webCrossSearchBrowsers => '搜索浏览器或标签页';
 
   @override
   String get webCrossNoMatchingBrowsers => '没有匹配的浏览器';
+
+  @override
+  String webCrossTaskActionLabel(String action, String fallback) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'system_get_capabilities': '查询 WebCross 能力',
+      'system_register': '连接 WebCross',
+      'system_disconnect': '断开 WebCross 连接',
+      'fleet_create': '创建浏览器',
+      'fleet_list': '查看浏览器列表',
+      'fleet_status': '查询浏览器状态',
+      'fleet_close': '关闭浏览器',
+      'page_create': '打开网页',
+      'page_get_state': '读取页面状态',
+      'page_navigate': '打开指定网址',
+      'page_reload': '刷新网页',
+      'page_close': '关闭网页',
+      'page_list': '查看打开的网页',
+      'page_switch_to': '切换网页标签',
+      'page_go': '跳转历史记录',
+      'page_click': '点击页面元素',
+      'page_screenshot': '截取页面画面',
+      'page_handle_dialog': '处理页面弹窗',
+      'input_click': '点击指定位置',
+      'input_move': '移动鼠标',
+      'input_type': '输入文字',
+      'input_press': '按下按键',
+      'input_scroll': '滚动页面',
+      'input_select': '选择下拉选项',
+      'input_drag': '拖拽',
+      'dom_get_ax_tree': '分析页面结构',
+      'dom_get_details': '查看元素详情',
+      'dom_get_img': '导出网页图片',
+      'dom_inspect_select': '检查下拉选项',
+      'file_write': '保存文件',
+      'file_handle_chooser': '选择上传文件',
+      'download_start': '下载文件',
+      'download_control': '控制下载',
+      'download_list': '查看下载列表',
+      'download_remove': '移除下载记录',
+      'network_set_cookies': '设置网站 Cookie',
+      'network_get_cookies': '读取网站 Cookie',
+      'network_clear_cache': '清除网站缓存',
+      'runtime_evaluate': '执行页面脚本',
+      'hitl_request_pause': '请求人工确认',
+      'hitl_resolve_pause': '提交人工确认结果',
+      'workflow_execute': '执行自动化流程',
+      'other': '$fallback',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get webCrossReplacePhone => '更换手机';
