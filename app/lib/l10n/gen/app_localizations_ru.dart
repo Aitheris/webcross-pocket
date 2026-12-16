@@ -14639,6 +14639,9 @@ class L10nRu extends L10n {
   String get featuresPresetStandard => 'Стандартный режим';
 
   @override
+  String get featuresPresetChat => 'Chat mode';
+
+  @override
   String get featuresPresetPtc => 'Режим PTC';
 
   @override
@@ -14649,6 +14652,9 @@ class L10nRu extends L10n {
 
   @override
   String get featuresPresetStandardDescription => 'Код, файлы и поиск данных — подходит для большинства задач';
+
+  @override
+  String get featuresPresetChatDescription => 'Everyday chat and web search, without file or command tools';
 
   @override
   String get featuresPresetPtcDescription => 'Пакетные вызовы инструментов с фильтрацией, анализом и сводкой';

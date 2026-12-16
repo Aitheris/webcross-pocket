@@ -374,5 +374,7 @@
   "featuresPresetUpdateRequest": "Обнови пресет агента «{name}» ({id}): запиши эти два файла в рабочую область без изменений, сначала удали пакет `{replacing}` через plugin_manager, а затем установи каталог `{directory}` через install_bundle. Больше ничего не делай.\n\n",
   "featuresZoneThisPhone": "{city} · Это устройство",
   "featuresPermissionResetHint": "Разрешения по умолчанию для новых чатов больше не действуют",
-  "featuresPermissionResetDefault": "Сбросить по умолчанию"
+  "featuresPermissionResetDefault": "Сбросить по умолчанию",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }

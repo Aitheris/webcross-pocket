@@ -374,5 +374,7 @@
   "featuresPresetUpdateRequest": "Actualiza el preajuste de agente \"{name}\" ({id}): escribe estos dos archivos textualmente en el espacio de trabajo. Usa plugin_manager para eliminar el paquete `{replacing}` y luego usa install_bundle para instalar el directorio `{directory}`. Haz solo esto.\n\n",
   "featuresZoneThisPhone": "{city} · Este dispositivo",
   "featuresPermissionResetHint": "El permiso por defecto para nuevos chats ya no es válido",
-  "featuresPermissionResetDefault": "Restablecer valor por defecto"
+  "featuresPermissionResetDefault": "Restablecer valor por defecto",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }
