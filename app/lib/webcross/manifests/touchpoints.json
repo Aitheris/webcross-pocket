@@ -1143,7 +1143,7 @@
       "path": "README.md",
       "scope": "assets",
       "module": "docs",
-      "reason": "改写为 WebCross Pocket 中文主页说明，介绍桌面配对、浏览器操控、任务监控及源码构建方式。",
+      "reason": "改写为 WebCross Pocket 中文主页说明，介绍账号互联、浏览器操控、任务监控及源码构建方式。",
       "sources": [
         "app/tool/webcross/README.md",
         "app/lib/webcross/ui/about/about_page.dart"
