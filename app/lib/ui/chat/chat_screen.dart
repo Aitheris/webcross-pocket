@@ -2241,6 +2241,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                 edges: _edges,
                 veiled: sessionId != null && !idleBlank,
                 aside: typing,
+                keyboardUp: MediaQuery.viewInsetsOf(context).bottom > 0,
                 body: sessionId == null || idleBlank
                     ? Padding(
                         padding: EdgeInsets.only(top: headerHeight, bottom: ChatLayout.overlap),
@@ -2279,7 +2280,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                           onSecondaryTap: webCrossPrompt.onSecondaryTap,
                                         ),
                                   onReconnect:
-                                      webCrossPrompt == null && connAsync.hasError && !connAsync.isLoading && !failureCard
+                                      webCrossPrompt == null &&
+                                          connAsync.hasError &&
+                                          !connAsync.isLoading &&
+                                          !failureCard
                                       ? _reconnect
                                       : null,
                                   onSuggestion: _onSuggestion,

@@ -51,12 +51,13 @@ class ChatViewport extends InheritedWidget {
 /// [body] 铺满输入条上沿往下 [ChatLayout.overlap] 以上的区域(列表自己按
 /// [headerHeightOf] 和 [ChatLayout.overlap] 留出顶栏和输入条);[composer] 是
 /// 输入条那一列(横幅、停靠条、输入条),[palette] 贴在它上沿。
-class ChatChrome extends StatelessWidget {
+class ChatChrome extends StatefulWidget {
   const ChatChrome({
     super.key,
     required this.edges,
     required this.veiled,
     required this.aside,
+    this.keyboardUp,
     required this.body,
     this.pluginOverlay = const SizedBox.shrink(),
     required this.header,
@@ -75,6 +76,10 @@ class ChatChrome extends StatelessWidget {
 
   /// A phone on its side is typing ([typingOf]): the header steps aside.
   final bool aside;
+
+  /// Whether the software keyboard is currently open, read above [Scaffold]
+  /// (which strips `viewInsets.bottom` from its body). Falls back to `View`.
+  final bool? keyboardUp;
 
   final Widget body;
 
@@ -109,12 +114,83 @@ class ChatChrome extends StatelessWidget {
       : ChatHeader.heightOf(context);
 
   @override
+  State<ChatChrome> createState() => _ChatChromeState();
+}
+
+class _ChatBodyScope extends InheritedWidget {
+  const _ChatBodyScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_ChatBodyScope oldWidget) => false;
+}
+
+class _ChatChromeState extends State<ChatChrome> with WidgetsBindingObserver {
+  bool _inlineEditing = false;
+  bool _viewKeyboardUp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _inlineEditing = _isInlineEditorFocused();
+    FocusManager.instance.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _viewKeyboardUp = (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (widget.keyboardUp != null || !mounted) return;
+    final next = (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+    if (next != _viewKeyboardUp) setState(() => _viewKeyboardUp = next);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    FocusManager.instance.removeListener(_onFocusChanged);
+    super.dispose();
+  }
+
+  bool _isInlineEditorFocused() {
+    final focus = FocusManager.instance.primaryFocus;
+    final ctx = focus?.context;
+    if (ctx == null || !ctx.mounted) return false;
+    if (ctx.getInheritedWidgetOfExactType<_ChatBodyScope>() == null) return false;
+    final editor = ctx.findAncestorStateOfType<EditableTextState>();
+    return editor != null && !editor.widget.readOnly && identical(editor.widget.focusNode, focus);
+  }
+
+  void _onFocusChanged() {
+    final next = _isInlineEditorFocused();
+    if (next == _inlineEditing || !mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final current = _isInlineEditorFocused();
+        if (current != _inlineEditing) setState(() => _inlineEditing = current);
+      });
+    } else {
+      setState(() => _inlineEditing = next);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final keyboardUp = widget.keyboardUp ?? _viewKeyboardUp;
+    final composerAside = _inlineEditing && keyboardUp;
     return CustomMultiChildLayout(
-      delegate: ChatLayout(edges.veilHeight, desktop: isDesktop && !aside),
+      delegate: ChatLayout(widget.edges.veilHeight, desktop: isDesktop && !widget.aside),
       children: [
-        LayoutId(id: _Slot.body, child: RepaintBoundary(child: body)),
-        LayoutId(id: _Slot.pluginOverlay, child: pluginOverlay),
+        LayoutId(
+          id: _Slot.body,
+          child: _ChatBodyScope(child: RepaintBoundary(child: widget.body)),
+        ),
+        LayoutId(id: _Slot.pluginOverlay, child: widget.pluginOverlay),
         // Progressive blur aligned 1:1 with the bottom veil's dynamic feather
         // band (+6dp tucked behind the solid composer veil), positioned
         // synchronously by [ChatLayout] so dynamic composer growth never
@@ -122,10 +198,10 @@ class ChatChrome extends StatelessWidget {
         LayoutId(
           id: _Slot.veilBlur,
           child: IgnorePointer(
-            child: !veiled
+            child: !widget.veiled || composerAside
                 ? const SizedBox.shrink()
                 : ValueListenableBuilder<double>(
-                    valueListenable: edges.bottomScrolled,
+                    valueListenable: widget.edges.bottomScrolled,
                     builder: (context, t, _) {
                       if (t <= 0) return const SizedBox.shrink();
                       final currentFeather = lerpDouble(ChatLayout.bottomRestFeather, ChatLayout.bottomFeather, t)!;
@@ -155,46 +231,54 @@ class ChatChrome extends StatelessWidget {
         // scrolled.
         LayoutId(
           id: _Slot.veil,
-          child: !veiled
+          child: !widget.veiled
               ? const SizedBox.shrink()
-              : BackdropVeil(
-                  solidHeight: edges.veilHeight,
-                  featherListenable: BackdropVeil.lerpFeather(
-                    edges.bottomScrolled,
-                    ChatLayout.bottomRestFeather,
-                    ChatLayout.bottomFeather,
+              : AnimatedOpacity(
+                  opacity: composerAside ? 0 : 1,
+                  duration: AppMotion.of(context, AppMotion.standard),
+                  curve: AppMotion.std,
+                  child: BackdropVeil(
+                    solidHeight: widget.edges.veilHeight,
+                    featherListenable: BackdropVeil.lerpFeather(
+                      widget.edges.bottomScrolled,
+                      ChatLayout.bottomRestFeather,
+                      ChatLayout.bottomFeather,
+                    ),
                   ),
                 ),
         ),
         LayoutId(
           id: _Slot.header,
-          child: _HeaderAside(aside: aside, child: header),
+          child: _HeaderAside(aside: widget.aside, child: widget.header),
         ),
         LayoutId(
           id: _Slot.palette,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppSpace.floatingWidth),
-              child: palette,
+              child: widget.palette,
             ),
           ),
         ),
         LayoutId(
           id: _Slot.composer,
-          child: SafeArea(
-            top: false,
-            minimum: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              // A little air above the (transparent) gesture bar;
-              // 12 at the sides like the header's keys above.
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: AppSpace.floatingWidth),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: composer,
+          child: DockAside(
+            aside: composerAside,
+            child: SafeArea(
+              top: false,
+              minimum: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                // A little air above the (transparent) gesture bar;
+                // 12 at the sides like the header's keys above.
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AppSpace.floatingWidth),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: widget.composer,
+                    ),
                   ),
                 ),
               ),
