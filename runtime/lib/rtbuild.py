@@ -13,6 +13,7 @@ import json
 import lzma
 import os
 import posixpath
+import re
 import shutil
 import stat
 import struct
@@ -897,6 +898,18 @@ ANDROID_DESKTOP_PACKAGES = {
     "@deepseek-ai/dsh-cua-animations", "@deepseek-ai/dsh-cua-macos",
     "@deepseek-ai/dsh-cua-mcp", "@deepseek-ai/dsh-cua-windows",
 }
+WEB_CUA_PATCH = "node_modules/@deepseek-ai/dsh-web-app/cua.patch.yml"
+
+
+def prune_android_cua_patch(data):
+    # Keep the upstream patch's JavaScript tags and the surviving rows verbatim.
+    packages = "|".join(re.escape(name) for name in sorted(ANDROID_DESKTOP_PACKAGES))
+    desktop_row = (
+        rb"^(?P<indent> +)- (?:id:[^\n]*\n(?P=indent)  )?"
+        rb"name: ['\"]?(?:" + packages.encode() + rb")['\"]?[ \t]*(?:\n|$)"
+        rb"(?:(?P=indent) [^\n]*(?:\n|$))*"
+    )
+    return re.sub(desktop_row, b"", data, flags=re.MULTILINE)
 
 
 def dsh_drop_reason(rel, abi, prune_dev):
@@ -1607,7 +1620,10 @@ def cmd_assemble(args):
                     drop("special-file", rel, 0)
                     continue
                 data = None
-                if name == "package.json":
+                if rel == WEB_CUA_PATCH:
+                    with open(full, "rb") as fh:
+                        data = prune_android_cua_patch(fh.read())
+                elif name == "package.json":
                     try:
                         with open(full, "rb") as fh:
                             meta = json.loads(fh.read())
