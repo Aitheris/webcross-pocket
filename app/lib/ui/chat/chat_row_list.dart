@@ -271,7 +271,7 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
     return LayoutBuilder(
       builder: (context, constraints) {
         final viewport = constraints.maxHeight;
-        if (_lastViewport != null && _lastViewport != viewport && _pinned) _follow();
+        _onViewportChanged(_lastViewport, viewport);
         // The last line stops clear of the composer, and of a pet standing on it.
         final bottomPad = widget.bottomInset + AppSpace.sm + headroom;
         final anchor = viewport <= 0 ? 1.0 : ((viewport - bottomPad) / viewport).clamp(0.0, 1.0);
@@ -357,7 +357,7 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
       buildRow: widget.buildRow,
       gapBefore: (r, previous) => _ChatListState._gapBefore(r, previous, shapes),
     ),
-    QuestionRow() => _InlineEditorReveal(onShow: _revealInlineEditor, child: widget.buildRow(row)),
+    AssistantRow() || QuestionRow() => _InlineEditorReveal(onShow: _revealInlineEditor, child: widget.buildRow(row)),
     _ => widget.buildRow(row),
   };
 }
