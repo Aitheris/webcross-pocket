@@ -476,7 +476,10 @@ void main() {
     expect(find.text('报名表单'), findsOneWidget);
     expect(find.text('已校验'), findsOneWidget);
     expect(find.text('嵌套卡片内容'), findsOneWidget);
-    expect(find.byIcon(AppIcons.done), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) => widget is Icon && widget.icon == AppIcons.done && widget.size == 14),
+      findsOneWidget,
+    );
     expect(find.byIcon(AppIcons.checkboxOff), findsOneWidget);
     expect(find.byIcon(AppIcons.radioOn), findsOneWidget);
     expect(find.byIcon(AppIcons.calendar), findsOneWidget);

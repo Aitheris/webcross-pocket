@@ -252,6 +252,32 @@
       "reason": "精简模式和插件管理的搜索词只索引 Pocket 仍提供的功能。"
     },
     {
+      "path": "app/lib/l10n/parts/features_en.arb",
+      "scope": "l10n",
+      "module": "presets",
+      "reason": "补齐 Pocket 内置聊天预设的名称和说明。"
+    },
+    {
+      "path": "app/lib/l10n/parts/features_zh.arb",
+      "scope": "l10n",
+      "module": "presets",
+      "reason": "补齐 Pocket 内置聊天预设的名称和说明。"
+    },
+    {
+      "path": "app/assets/skills/dsh-go-guide/en-14-all-features.md",
+      "scope": "assets",
+      "module": "guide",
+      "reason": "从指南生成，移除 Pocket 未开放的社区深链接。",
+      "sources": ["docs/guide/en/14-all-features.md"]
+    },
+    {
+      "path": "app/assets/skills/dsh-go-guide/zh-14-all-features.md",
+      "scope": "assets",
+      "module": "guide",
+      "reason": "从指南生成，移除 Pocket 未开放的社区深链接。",
+      "sources": ["docs/guide/zh/14-all-features.md"]
+    },
+    {
       "path": "app/lib/l10n/app_en.arb",
       "scope": "l10n",
       "module": "localization",
@@ -633,7 +659,7 @@
       "path": "app/lib/ui/companion/companion_voice_page.dart",
       "scope": "ui",
       "module": "account",
-      "reason": "朗读设置和试听失败时不再引导登录 DeepSeek。优先展示手机自带声音，说明无需配置密钥。中国大陆分发策略下隐藏 OpenAI 语音预设与 OpenAI 兼容入口。",
+      "reason": "朗读设置和试听失败时不再引导登录 DeepSeek。优先展示手机自带声音，说明无需配置密钥。中国大陆分发策略下隐藏 OpenAI 语音预设与 OpenAI 兼容入口。离开页面时仅保存已排队的用户编辑。",
       "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb", "app/lib/webcross/state/distribution_policy.dart"]
     },
     {
