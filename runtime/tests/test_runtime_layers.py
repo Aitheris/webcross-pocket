@@ -182,6 +182,32 @@ class LayerPackaging(unittest.TestCase):
         manifest = packages / 'dsh/package.json'
         manifest.parent.mkdir()
         manifest.write_text(json.dumps({'dependencies': {**dependencies, **kept_dependencies}}))
+        patch = packages / 'dsh-web-app/cua.patch.yml'
+        patch.parent.mkdir()
+        group = """- insert:
+    - id: cua-runtime
+      name: '@deepseek-ai/dsh-cua/runtime-group'
+      group: true
+      config:
+        - id: cua-provider-registry
+          name: '@deepseek-ai/dsh-computer-use'
+"""
+        kept_row = """        - id: app-cast
+          name: '@deepseek-ai/dsh-app-cast'
+          inject: [cuaEnabled]
+"""
+        removed_rows = {
+            name: f"""        - id: {name}
+          name: '{name}'
+          disabled: !!js process.platform !== 'darwin'
+          config:
+            agentPreset: ptc
+"""
+            for name in sorted(dependencies)
+        }
+        source = (group + removed_rows.pop('@deepseek-ai/dsh-cua-macos')
+                  + kept_row + ''.join(removed_rows.values()))
+        patch.write_text(source)
         for abi, cpu in (('arm64-v8a', 'arm64'), ('x86_64', 'x64')):
             with self.subTest(abi=abi):
                 out, _ = self.build('android-packages-' + cpu, abi=abi)
@@ -198,6 +224,8 @@ class LayerPackaging(unittest.TestCase):
                                  kept_dependencies)
                 self.assertEqual(json.loads(manifest.read_text())['dependencies'],
                                  {**dependencies, **kept_dependencies})
+                self.assertEqual(contents[prefix + 'dsh-web-app/cua.patch.yml'][3], (group + kept_row).encode())
+                self.assertEqual(patch.read_text(), source)
 
     def test_assembly_without_file_digest_keeps_archives_and_report(self):
         # Simulate the missing Python 3.11 API, not a different interpreter.
