@@ -1,6 +1,7 @@
 import 'package:dsh_app/state/hosts_state.dart' show relayBackendProvider, HostRef, activeHostProvider;
 import 'package:dsh_app/state/sessions_state.dart' show currentSessionProvider;
 import 'package:dsh_app/state/agent_backend_state.dart';
+import 'package:dsh_app/ui/remote/agent_engine_bar.dart' show AgentEngineBar;
 import 'package:dsh_app/ui/remote/host_switcher.dart' show HostSheet;
 import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
 import 'package:dsh_app/webcross/integration/app_overrides.dart';
@@ -76,7 +77,8 @@ void main() {
       ),
     );
     await settle(tester);
-    expect(find.text('DSH'), findsNothing);
+    expect(find.byType(AgentEngineBar), findsNothing);
+    await tester.pumpWidget(const SizedBox());
 
     await tester.pumpWidget(
       goldenApp(

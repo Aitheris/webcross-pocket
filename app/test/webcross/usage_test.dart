@@ -87,10 +87,16 @@ void main() {
     await server.close(force: true);
   });
 
-  test('旧偏好不授权，关闭时不记录，安装和模型事件不进入上游', () async {
-    final usage = container.read(usageStatsProvider.notifier);
+  test('默认开启，关闭后重启仍关闭，安装和模型事件不进入上游', () async {
+    var usage = container.read(usageStatsProvider.notifier);
     expect(usage, isA<PocketUsageController>());
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(usageStatsProvider).collecting, isTrue);
     await usage.setEnabled(false);
+    container.dispose();
+    container = scope('android');
+    usage = container.read(usageStatsProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
     await usage.markNoticed();
     usage.count(UsageCount.turns);
     usage.tokens(1, 2);
