@@ -977,9 +977,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       child: LayoutBuilder(
         builder: (context, constraints) {
           final viewport = constraints.maxHeight;
-          if (_lastViewport != null && _lastViewport != viewport && _pinned) {
-            _follow();
-          }
+          _onViewportChanged(_lastViewport, viewport);
           // The chat page's pet stands over the composer: the last line
           // stops clear of it (0 without a pet).
           final bottomPad = widget.bottomInset + AppSpace.sm + headroom;
@@ -1640,7 +1638,10 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         },
       ),
       PendingRow(:final prompt) => _pendingBubble(prompt),
-      AssistantRow(:final item, :final showActions, :final footnote) => _reply(item, showActions, footnote),
+      AssistantRow(:final item, :final showActions, :final footnote) => _InlineEditorReveal(
+        onShow: _revealInlineEditor,
+        child: _reply(item, showActions, footnote),
+      ),
       TurnFootnoteRow(:final trace) => Bleed(
         horizontal: 8,
         child: Align(alignment: Alignment.centerLeft, child: _footnote(trace)),
