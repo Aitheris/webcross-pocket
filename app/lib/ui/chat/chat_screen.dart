@@ -2555,6 +2555,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                 composerFocus: _focus,
                 veiled: sessionId != null && !idleBlank,
                 aside: typing,
+                keyboardUp: MediaQuery.viewInsetsOf(context).bottom > 0,
                 body: sessionId == null || idleBlank
                     ? Padding(
                         padding: EdgeInsets.only(top: headerHeight, bottom: ChatLayout.overlap),

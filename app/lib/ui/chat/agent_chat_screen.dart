@@ -1139,6 +1139,7 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
             composerFocus: _focus,
             veiled: !empty,
             aside: typing,
+            keyboardUp: MediaQuery.viewInsetsOf(context).bottom > 0,
             body: awaited
                 ? _ConversationLoading(top: headerHeight, loading: view.loading)
                 : empty

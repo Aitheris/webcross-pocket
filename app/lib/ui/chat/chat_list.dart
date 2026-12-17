@@ -1190,9 +1190,7 @@ class _ChatListState extends ConsumerState<ChatList>
       child: LayoutBuilder(
         builder: (context, constraints) {
           final viewport = constraints.maxHeight;
-          if (_lastViewport != null && _lastViewport != viewport && _pinned) {
-            _follow();
-          }
+          _onViewportChanged(_lastViewport, viewport);
           // The chat page's pet stands over the composer: the last line
           // stops clear of it (0 without a pet).
           final bottomPad = widget.bottomInset + AppSpace.sm + headroom;

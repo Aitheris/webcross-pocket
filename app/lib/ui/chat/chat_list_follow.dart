@@ -316,6 +316,7 @@ mixin _Following<T extends StatefulWidget> on State<T>, TickerProvider, WidgetsB
 
   void _applyMetrics(ScrollMetrics metrics) {
     _reportScrolledUnder(metrics);
+    if (_focusedInlineEditor() != null) return;
     // The reveal grows the reply between state updates.
     if (_glidable && _pinned && !_held && _scroll.hasClients && !_atBottom(0.5) && _atBottom(_glideReach)) {
       if (_userHasList) {
@@ -394,6 +395,37 @@ mixin _Following<T extends StatefulWidget> on State<T>, TickerProvider, WidgetsB
     _maybeLoadOlder(metrics);
   }
 
+  EditableTextState? _focusedInlineEditor() {
+    final focus = FocusManager.instance.primaryFocus?.context;
+    if (focus == null || !focus.mounted || focus.findAncestorStateOfType<_Following>() != this) return null;
+    final editor = focus.findAncestorStateOfType<EditableTextState>();
+    if (editor == null || editor.widget.readOnly) return null;
+    return editor;
+  }
+
+  /// Keeps an active inline editor visible above the composer when the viewport
+  /// shrinks for the soft keyboard, instead of jumping to the bottom of the list.
+  void _onViewportChanged(double? previous, double current) {
+    if (previous == null || previous == current) return;
+    if (_focusedInlineEditor() != null) {
+      _afterFrame(_revealFocusedInlineEditor);
+    } else if (_pinned) {
+      _follow();
+    }
+  }
+
+  void _revealFocusedInlineEditor() {
+    final editor = _focusedInlineEditor();
+    if (editor == null || !_scroll.hasClients) return;
+    final target = editor.renderEditable;
+    if (!target.attached || !target.hasSize) return;
+    final extent = editor.textEditingValue.selection.extent;
+    final pos = extent.offset < 0 ? const TextPosition(offset: 0) : extent;
+    final caret = target.getLocalRectForCaret(pos);
+    final rect = editor.widget.scrollPadding.inflateRect(caret);
+    _revealInlineEditor(target, rect, Duration.zero, Curves.linear);
+  }
+
   /// EditableText's reveal request includes its caret padding. The centered
   /// viewport's getOffsetToReveal omits the anchor, so use the actual rectangle
   /// in this viewport instead. Other reveal requests keep Flutter's behavior.
@@ -422,8 +454,13 @@ mixin _Following<T extends StatefulWidget> on State<T>, TickerProvider, WidgetsB
     // it, neither edge is preferable (the same rule as showInViewport).
     if (leading < 0 && trailing > 0) return true;
     final shift = trailing > 0 ? trailing : math.min(0.0, leading);
-    if (shift.abs() > precisionErrorTolerance) {
-      unawaited(position.moveTo(position.pixels + shift, duration: duration, curve: curve));
+    final targetPixels = (position.pixels + shift).clamp(position.minScrollExtent, position.maxScrollExtent);
+    if ((targetPixels - position.pixels).abs() > precisionErrorTolerance) {
+      if (duration == Duration.zero) {
+        position.jumpTo(targetPixels);
+      } else {
+        unawaited(position.moveTo(targetPixels, duration: duration, curve: curve));
+      }
     }
     return true;
   }

@@ -53,12 +53,13 @@ class ChatViewport extends InheritedWidget {
 /// [body] 铺满输入条上沿往下 [ChatLayout.overlap] 以上的区域(列表自己按
 /// [headerHeightOf] 和 [ChatLayout.overlap] 留出顶栏和输入条);[composer] 是
 /// 输入条那一列(横幅、停靠条、输入条),[palette] 贴在它上沿。
-class ChatChrome extends StatelessWidget {
+class ChatChrome extends StatefulWidget {
   const ChatChrome({
     super.key,
     required this.edges,
     required this.veiled,
     required this.aside,
+    this.keyboardUp,
     required this.body,
     this.composerFocus,
     this.pluginOverlay = const SizedBox.shrink(),
@@ -79,6 +80,10 @@ class ChatChrome extends StatelessWidget {
 
   /// A phone on its side is typing ([typingOf]): the header steps aside.
   final bool aside;
+
+  /// Whether the software keyboard is currently open, read above [Scaffold]
+  /// (which strips `viewInsets.bottom` from its body). Falls back to `View`.
+  final bool? keyboardUp;
 
   final Widget body;
   final FocusNode? composerFocus;
@@ -116,21 +121,88 @@ class ChatChrome extends StatelessWidget {
       : ChatHeader.heightOf(context);
 
   @override
+  State<ChatChrome> createState() => _ChatChromeState();
+}
+
+class _ChatBodyScope extends InheritedWidget {
+  const _ChatBodyScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_ChatBodyScope oldWidget) => false;
+}
+
+class _ChatChromeState extends State<ChatChrome> with WidgetsBindingObserver {
+  bool _inlineEditing = false;
+  bool _viewKeyboardUp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _inlineEditing = _isInlineEditorFocused();
+    FocusManager.instance.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _viewKeyboardUp = (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (widget.keyboardUp != null || !mounted) return;
+    final next = (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+    if (next != _viewKeyboardUp) setState(() => _viewKeyboardUp = next);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    FocusManager.instance.removeListener(_onFocusChanged);
+    super.dispose();
+  }
+
+  bool _isInlineEditorFocused() {
+    final focus = FocusManager.instance.primaryFocus;
+    final ctx = focus?.context;
+    if (ctx == null || !ctx.mounted) return false;
+    if (ctx.getInheritedWidgetOfExactType<_ChatBodyScope>() == null) return false;
+    final editor = ctx.findAncestorStateOfType<EditableTextState>();
+    return editor != null && !editor.widget.readOnly && identical(editor.widget.focusNode, focus);
+  }
+
+  void _onFocusChanged() {
+    final next = _isInlineEditorFocused();
+    if (next == _inlineEditing || !mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final current = _isInlineEditorFocused();
+        if (current != _inlineEditing) setState(() => _inlineEditing = current);
+      });
+    } else {
+      setState(() => _inlineEditing = next);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ChatColumn(followWindow: followWindow, child: _pane(context));
+    return ChatColumn(followWindow: widget.followWindow, child: _pane(context));
   }
 
   Widget _pane(BuildContext context) {
-    final floating = BoxConstraints(maxWidth: followWindow ? double.infinity : AppSpace.floatingWidth);
+    final composerAside = widget.aside || (_inlineEditing && (widget.keyboardUp ?? _viewKeyboardUp));
+    final floating = BoxConstraints(maxWidth: widget.followWindow ? double.infinity : AppSpace.floatingWidth);
     return CustomMultiChildLayout(
       delegate: ChatLayout(
-        edges.veilHeight,
-        desktop: isDesktop && !aside,
-        asideTop: aside ? headerHeightOf(context, typing: true) : null,
+        widget.edges.veilHeight,
+        desktop: isDesktop && !widget.aside,
+        asideTop: widget.aside ? ChatChrome.headerHeightOf(context, typing: true) : null,
       ),
       children: [
         // A short conversation cannot be dragged to dismiss an iPhone
-        // keyboard. Only unclaimed taps in the chat body go to the composer.
+        // keyboard. Only unclaimed taps in the chat widget.body go to the widget.composer.
         LayoutId(
           id: _Slot.body,
           child: RepaintBoundary(
@@ -138,24 +210,24 @@ class ChatChrome extends StatelessWidget {
                 ? GestureDetector(
                     behavior: HitTestBehavior.translucent,
                     excludeFromSemantics: true,
-                    onTap: composerFocus?.unfocus,
-                    child: body,
+                    onTap: widget.composerFocus?.unfocus,
+                    child: _ChatBodyScope(child: widget.body),
                   )
-                : body,
+                : _ChatBodyScope(child: widget.body),
           ),
         ),
-        LayoutId(id: _Slot.pluginOverlay, child: pluginOverlay),
+        LayoutId(id: _Slot.pluginOverlay, child: widget.pluginOverlay),
         // Progressive blur aligned 1:1 with the bottom veil's dynamic feather
-        // band (+6dp tucked behind the solid composer veil), positioned
-        // synchronously by [ChatLayout] so dynamic composer growth never
+        // band (+6dp tucked behind the solid widget.composer veil), positioned
+        // synchronously by [ChatLayout] so dynamic widget.composer growth never
         // triggers a mid-layout rebuild.
         LayoutId(
           id: _Slot.veilBlur,
           child: IgnorePointer(
-            child: !veiled
+            child: !widget.veiled || composerAside
                 ? const SizedBox.shrink()
                 : ValueListenableBuilder<double>(
-                    valueListenable: edges.bottomScrolled,
+                    valueListenable: widget.edges.bottomScrolled,
                     builder: (context, t, _) {
                       if (t <= 0) return const SizedBox.shrink();
                       final currentFeather = lerpDouble(ChatLayout.bottomRestFeather, ChatLayout.bottomFeather, t)!;
@@ -177,34 +249,39 @@ class ChatChrome extends StatelessWidget {
                   ),
           ),
         ),
-        // The page's own backdrop again under the composer area: content
-        // scrolled behind the composer and strip fades into it, so the
+        // The page's own backdrop again under the widget.composer area: content
+        // scrolled behind the widget.composer and strip fades into it, so the
         // gaps between them show the background, never a sliver of text.
         // In a conversation, the 20dp rest fade stops inside the list's 8dp
         // bottom padding and widens to 44dp with progressive blur while
         // scrolled.
         LayoutId(
           id: _Slot.veil,
-          child: !veiled
+          child: !widget.veiled
               ? const SizedBox.shrink()
-              : BackdropVeil(
-                  solidHeight: edges.veilHeight,
-                  featherListenable: BackdropVeil.lerpFeather(
-                    edges.bottomScrolled,
-                    ChatLayout.bottomRestFeather,
-                    ChatLayout.bottomFeather,
+              : AnimatedOpacity(
+                  opacity: composerAside ? 0 : 1,
+                  duration: AppMotion.of(context, AppMotion.standard),
+                  curve: AppMotion.std,
+                  child: BackdropVeil(
+                    solidHeight: widget.edges.veilHeight,
+                    featherListenable: BackdropVeil.lerpFeather(
+                      widget.edges.bottomScrolled,
+                      ChatLayout.bottomRestFeather,
+                      ChatLayout.bottomFeather,
+                    ),
                   ),
                 ),
         ),
         LayoutId(
           id: _Slot.header,
-          child: _HeaderAside(aside: aside, child: header),
+          child: _HeaderAside(aside: widget.aside, child: widget.header),
         ),
         LayoutId(
           id: _Slot.palette,
           child: Center(
             heightFactor: 1,
-            child: ConstrainedBox(constraints: floating, child: palette),
+            child: ConstrainedBox(constraints: floating, child: widget.palette),
           ),
         ),
         LayoutId(
@@ -226,7 +303,7 @@ class ChatChrome extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: composer,
+                      children: widget.composer,
                     ),
                   ),
                 ),
@@ -240,7 +317,7 @@ class ChatChrome extends StatelessWidget {
 }
 
 /// How far a chat list runs on past the page's glass, for the glass over it:
-/// under the header ([scrolledUnder]), under the composer ([bottomScrolled]),
+/// under the header ([scrolledUnder]), under the widget.composer ([bottomScrolled]),
 /// and the bottom veil's solid height ([veilHeight], written by [ChatLayout]).
 ///
 /// Report the list's own metrics (depth 0) from its scroll notifications; a
