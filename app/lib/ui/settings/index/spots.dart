@@ -1469,7 +1469,9 @@ final _rows = <SettingSpot>[
   /* Pocket hides upstream workshop row.
   Spots.workshop,
   */
+  /* Pocket 未提供精简模式选项。
   Spots.slimMode,
+  */
   /* Pocket 不索引已隐藏的 DSH 网页模式。
   Spots.uiMode,
   */
