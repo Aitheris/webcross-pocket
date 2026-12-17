@@ -216,7 +216,6 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   onTap: () => _push(context, const SystemActionsPage()),
                 ),
-                ),
             SettingsTile(
               icon: AppIcons.webSearch,
               tint: SettingsHues.abilities,
