@@ -6,6 +6,15 @@
   },
   "touchpoints": [
     {
+      "path": "app/lib/ui/update/update_tiles.dart",
+      "scope": "ui",
+      "module": "update",
+      "reason": "检查更新行直接显示版本文字，更新徽标使用静态金属样式。",
+      "sources": [
+        "app/lib/webcross/ui/about/about_page.dart"
+      ]
+    },
+    {
       "path": "app/lib/ui/chat/render/markdown_body.dart",
       "scope": "ui",
       "module": "session",
@@ -15,13 +24,28 @@
       ]
     },
     {
-      "path": "app/lib/ui/update/update_tiles.dart",
+      "path": "app/lib/ui/chat/agent_chat_screen.dart",
       "scope": "ui",
-      "module": "update",
-      "reason": "检查更新行直接显示版本文字，更新徽标使用静态金属样式。",
-      "sources": [
-        "app/lib/webcross/ui/about/about_page.dart"
-      ]
+      "module": "session",
+      "reason": "从聊天页面读取软键盘状态，供内联编辑时调整布局。"
+    },
+    {
+      "path": "app/lib/ui/chat/chat_chrome.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "内联编辑且软键盘打开时收起底部输入区，并保留消息区域的可用空间。"
+    },
+    {
+      "path": "app/lib/ui/chat/chat_list_follow.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "内联编辑时滚动显示光标，并按视口变化更新跟随位置。"
+    },
+    {
+      "path": "app/lib/ui/chat/chat_row_list.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "为助手回复和提问的内联编辑接入光标显示，并同步视口跟随。"
     },
     {
       "path": "app/lib/update/update_http.dart",
@@ -455,7 +479,7 @@
       "path": "app/lib/ui/chat/chat_list.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "向正文图片传递已写入历史的消息序号，按消息序号挂载 Lens 原生界面。",
+      "reason": "向正文图片传递已写入历史的消息序号，按消息序号挂载 Lens 原生界面。内联编辑时跟随助手回复的编辑光标。",
       "sources": ["app/lib/ui/chat/render/markdown_image.dart", "app/lib/webcross/ui/lens/lens_reply.dart"]
     },
     {
@@ -626,7 +650,7 @@
       "path": "app/lib/ui/chat/chat_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "空白或空闲会话接入 WebCross 引导。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。",
+      "reason": "空白或空闲会话接入 WebCross 引导。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。传递软键盘状态并配合内联编辑布局。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/browser_suggestions.dart",
