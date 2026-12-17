@@ -22,6 +22,7 @@ import 'package:dsh_app/webcross/ui/tasks/task_page.dart';
 import 'package:dsh_app/webcross/ui/workspace/workspace.dart';
 import 'package:dsh_remote/dsh_remote.dart' show RemoteTransportMode;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -452,7 +453,7 @@ Future<void> _pumpApp(
       ],
       child: MaterialApp(
         locale: const Locale('zh'),
-        localizationsDelegates: L10n.localizationsDelegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         supportedLocales: L10n.supportedLocales,
         theme: buildLightTheme(),
         home: Scaffold(body: home),

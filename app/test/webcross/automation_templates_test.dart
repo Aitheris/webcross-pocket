@@ -8,6 +8,7 @@ import 'package:dsh_app/webcross/account/account_repository.dart';
 import 'package:dsh_app/webcross/state/account_state.dart';
 import 'package:dsh_app/webcross/ui/automation_templates.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -200,7 +201,7 @@ void main() {
           theme: buildLightTheme(),
           locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
-          localizationsDelegates: L10n.localizationsDelegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: const Scaffold(body: SingleChildScrollView(child: AutomationTemplates())),
         ),
       ),

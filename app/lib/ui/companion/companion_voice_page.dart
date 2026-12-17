@@ -81,6 +81,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
   }
 
   CompanionVoiceSettings? _seen;
+  late List<CompanionVoicePreset> _presets;
 
   @override
   void initState() {
@@ -116,9 +117,9 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
 
   @override
   void dispose() {
+    final pending = _saveTimer?.isActive == true ? _pending() : null;
     _saveTimer?.cancel();
     // Providers can't change while the tree is being torn down: right after.
-    final pending = _pending();
     if (pending != null) scheduleMicrotask(() => unawaited(_store.update(pending)));
     for (final c in _all) {
       c.dispose();
@@ -127,10 +128,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
   }
 
   String _effectivePresetId(CompanionVoiceSettings s) {
-    final presets = visibleCompanionVoicePresets(
-      allowForeign: ref.read(distributionPolicyProvider).allowForeignVoicePresets,
-    );
-    return presets.any((p) => p.id == s.preset) ? s.preset : presets.first.id;
+    return _presets.any((p) => p.id == s.preset) ? s.preset : _presets.first.id;
   }
 
   void _fill(CompanionVoiceSettings s) {
@@ -369,7 +367,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
     // (companionEffectiveVoiceProvider).
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';
     final policy = ref.watch(distributionPolicyProvider);
-    final presets = visibleCompanionVoicePresets(allowForeign: policy.allowForeignVoicePresets);
+    final presets = _presets = visibleCompanionVoicePresets(allowForeign: policy.allowForeignVoicePresets);
     final activePreset = presets.where((p) => p.id == s.preset).firstOrNull ?? presets.first;
     final room = ohos && !widget.shared;
     final following = !room && !widget.shared && s.follow;

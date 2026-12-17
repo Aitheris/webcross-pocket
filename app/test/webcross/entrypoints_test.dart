@@ -218,7 +218,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('对话备份'), 200);
     expect(find.text('网页版远程控制台'), findsNothing);
 
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('webcross-account')), -200);
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('webcross-account')));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, '邮箱'), findsOneWidget);
