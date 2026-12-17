@@ -221,7 +221,7 @@ void main() {
     expect(find.byKey(const ValueKey('webcross-account')), findsOneWidget);
     expect(find.text(appL10n.remoteAddSshHost), findsOneWidget);
     expect(find.text(appL10n.remoteRelaySignInTitle), findsNothing);
-    expect(find.text(appL10n.remotePairEntry), findsNothing);
+    expect(find.text(appL10n.computerPairEntry), findsOneWidget);
     expect(find.text(appL10n.remoteWebConsole), findsNothing);
   });
 

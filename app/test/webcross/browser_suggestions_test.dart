@@ -8,6 +8,7 @@ import 'package:dsh_app/ui/theme/app_theme.dart';
 import 'package:dsh_app/webcross/integration/app_overrides.dart';
 import 'package:dsh_app/webcross/ui/browser_suggestions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +25,7 @@ void main() {
         child: MaterialApp(
           theme: buildDarkTheme(),
           locale: Locale(language),
-          localizationsDelegates: L10n.localizationsDelegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: L10n.supportedLocales,
           home: Scaffold(
             body: SizedBox(
@@ -71,7 +72,7 @@ void main() {
         child: MaterialApp(
           theme: buildDarkTheme(),
           locale: const Locale('zh'),
-          localizationsDelegates: L10n.localizationsDelegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: L10n.supportedLocales,
           home: const CompanionVoicePage(shared: true),
         ),

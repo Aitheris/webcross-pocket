@@ -23,6 +23,7 @@ import 'package:dsh_app/webcross/ui/browser/browser_page.dart';
 import 'package:dsh_app/webcross/ui/browser/browser_keyboard_bar.dart';
 import 'package:dsh_app/webcross/ui/browser/browser_keyboard_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -213,7 +214,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('zh'),
-        localizationsDelegates: L10n.localizationsDelegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         supportedLocales: L10n.supportedLocales,
         home: Scaffold(
           body: Center(
@@ -672,7 +673,7 @@ Future<_Link> _openPage(
       ],
       child: MaterialApp(
         locale: const Locale('zh'),
-        localizationsDelegates: L10n.localizationsDelegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         supportedLocales: L10n.supportedLocales,
         theme: theme ?? buildLightTheme(),
         builder: (context, child) => MediaQuery(

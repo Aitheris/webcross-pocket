@@ -33,6 +33,7 @@ class PocketMarketController extends MarketEngagementController {
 
 class PocketUsageController extends UsageStatsController {
   static const storageKey = 'webcross.usage.daily';
+  static const _enabledKey = 'webcross.usage.enabled';
   late Future<void> _ready;
   SharedPreferences? _storage;
   PocketLedger? _active;
@@ -51,8 +52,10 @@ class PocketUsageController extends UsageStatsController {
       final storage = await SharedPreferences.getInstance();
       if (!ref.mounted) return;
       _storage = storage;
-      final saved = storage.getString(storageKey);
-      if (saved != null) _active = PocketLedger.parse(saved);
+      if (storage.getBool(_enabledKey) ?? true) {
+        final saved = storage.getString(storageKey);
+        _active = saved == null ? PocketLedger() : PocketLedger.parse(saved);
+      }
     } on Object {
       // Storage failure must never opt an installation into collection.
       _active = null;
@@ -68,11 +71,15 @@ class PocketUsageController extends UsageStatsController {
     if (!ref.mounted || _storage == null || enabled == state.enabled) return;
     _active = enabled ? PocketLedger() : null;
     state = state.copyWith(enabled: enabled);
+    final saved = _storage!.setBool(_enabledKey, enabled);
     if (enabled) {
+      await saved;
       await foreground();
     } else {
       _osVersion = null;
-      await _storage!.remove(storageKey);
+      final removed = _storage!.remove(storageKey);
+      await saved;
+      await removed;
     }
   }
 

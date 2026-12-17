@@ -45,7 +45,7 @@ iOS 归档成功但未导出 IPA 时，命令返回失败，并在对应区域�
 
 ```bash
 ./app/tool/webcross/build/build-pocket.sh --region cn
-./app/tool/webcross/release/publish-pocket.sh 1.0.0 --region cn
+./app/tool/webcross/release/publish-pocket.sh 2.1.0 --region cn
 ```
 
 国内同时上传 COS 和国内 R2，海外只上传海外 R2。沿用桌面端的 `installers/` 前缀，归档路径为 `installers/pocket/releases/<区域>/android/<版本号>/`。脚本先核对各节点的既有对象，再补传缺失对象，确认所有节点安装包就绪后再写入清单。部分上传失败时使用原归档重试，不要重建。同路径不同内容会拒绝覆盖。

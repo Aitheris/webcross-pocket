@@ -11,7 +11,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /* Pocket 隐藏外部 Agent 入口。
-import '../remote/agent_engine_bar.dart';
 */
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
@@ -230,8 +229,10 @@ class SessionsDrawer extends ConsumerWidget {
         trailing: switcher ? null : _ViewOptionsKey(onClose: onClose, besideSearch: true),
       ),
       /* Pocket 隐藏外部 Agent 入口。
+      /* Pocket 隐藏外部 Agent 入口。
       // Whose conversations the list below is.
       AgentEngineBar(onLeave: onClose),
+      */
       */
       if (!selecting) WebCrossDrawerLinks(onOpen: onOpen),
       // 伙伴小屋 has a fixed place here, whatever list or host is showing.
