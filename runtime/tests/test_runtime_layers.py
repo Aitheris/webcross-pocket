@@ -250,6 +250,8 @@ class LayerPackaging(unittest.TestCase):
                                  kept_dependencies)
                 self.assertEqual(json.loads(manifest.read_text())['dependencies'],
                                  {**dependencies, **kept_dependencies})
+                self.assertEqual(contents[prefix + 'dsh-web-app/cua.patch.yml'][3], (group + kept_row).encode())
+                self.assertEqual(patch.read_text(), source)
 
     def test_assembly_without_file_digest_keeps_archives_and_report(self):
         # Simulate the missing Python 3.11 API, not a different interpreter.
