@@ -274,6 +274,12 @@
       "sources": ["app/lib/webcross/integration/app_overrides.dart"]
     },
     {
+      "path": "runtime/lib/rtbuild.py",
+      "scope": "build",
+      "module": "local-runtime",
+      "reason": "安卓运行时裁剪桌面插件包时同步移除网页版配置中的对应组件声明，避免插件清单列出已裁剪的组件。"
+    },
+    {
       "path": "app/lib/runtime/local_footprint.dart",
       "scope": "runtime",
       "module": "local-runtime",
