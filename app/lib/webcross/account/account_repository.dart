@@ -50,6 +50,7 @@ class WebCrossAccountRepository {
   DateTime? _expires;
   Future<void>? _refreshing;
   String? accountId;
+  bool mfaEnabled = false;
 
   String _key(String name) => 'webcross.$name';
   String _accountKey(String name) => _key('account.$accountId.$name');
@@ -75,6 +76,7 @@ class WebCrossAccountRepository {
     _refreshToken = refresh;
     if (refresh != null) {
       accountId = await _storage.read(key: _key('account-id'));
+      mfaEnabled = await _storage.read(key: _key('mfa-enabled')) == 'true';
     }
   }
 
@@ -97,6 +99,7 @@ class WebCrossAccountRepository {
     String email,
     String password, {
     String? deviceName,
+    Future<String?> Function()? requestFactor,
     Future<String?> Function(List<SignedInDevice>)? confirmReplacement,
   }) async {
     final phone = _phone(deviceName);
@@ -104,6 +107,18 @@ class WebCrossAccountRepository {
     Json session;
     try {
       session = await _request('POST', '$_pocket/auth/login', data: data);
+      if (session['status'] == 'mfa-required') {
+        if (requestFactor == null) throw const RemoteError('mfa-required');
+        final factor = await requestFactor();
+        if (factor == null) return;
+        final verified = await _request(
+          'POST',
+          '$_pocket/auth/mfa/verify',
+          data: {'challengeToken': string(session, 'challengeToken'), 'factor': factor},
+        );
+        data['grant'] = string(verified, 'grant');
+        session = await _request('POST', '$_pocket/auth/login', data: data);
+      }
     } on _DeviceLimit catch (existing) {
       if (confirmReplacement == null || existing.devices.isEmpty || existing.devices.length > existing.limit) rethrow;
       final replacement = await confirmReplacement(existing.devices);
@@ -130,10 +145,15 @@ class WebCrossAccountRepository {
     ).where((row) => row['id'] != response['current']).map(SignedInDevice.fromJson).toList(growable: false);
   }
 
-  Future<void> deleteAccount(String password) async {
+  Future<void> deleteAccount(String password, {String? factor}) async {
     final auth = await authorization();
     try {
-      final response = await _request('DELETE', '$_pocket/account', authorization: auth, data: {'password': password});
+      final response = await _request(
+        'DELETE',
+        '$_pocket/account',
+        authorization: auth,
+        data: {'password': password, 'factor': ?factor},
+      );
       if (response['deleted'] != true) throw const FormatException('Expected account deletion confirmation');
     } on Exception catch (error) {
       if (error is RemoteError && (error.status ?? 0) < 500) rethrow;
@@ -183,6 +203,8 @@ class WebCrossAccountRepository {
     _refreshToken = refresh;
     _accessToken = access;
     _expires = DateTime.now().add(Duration(seconds: expires));
+    mfaEnabled = object(response['account'])['mfaEnabled'] == true;
+    await _storage.write(key: _key('mfa-enabled'), value: mfaEnabled.toString());
     accountId = identity;
     await _storage.write(key: _key('account-id'), value: identity);
   }
@@ -215,6 +237,8 @@ class WebCrossAccountRepository {
     _refreshToken = null;
     _expires = null;
     accountId = null;
+    mfaEnabled = false;
+    await _storage.delete(key: _key('mfa-enabled'));
     await _storage.delete(key: _key('refresh'));
     await _storage.delete(key: _key('account-id'));
   }

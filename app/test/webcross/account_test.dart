@@ -445,6 +445,57 @@ void main() {
     expect(remainingKeys['webcross.account.other.selected'], 'retained');
   });
 
+  test('requires a factor before replacement and reuses the verified grant', () async {
+    var proofs = 0;
+    final repository = WebCrossAccountRepository(
+      origin: _accountOrigin,
+      os: 'ios',
+      language: () => 'en',
+      storage: const AppSecureStorage(FlutterSecureStorage()),
+      client: MockClient((request) async {
+        final data = decode(request.body);
+        if (request.url.path == '$_prefix/auth/mfa/verify') {
+          proofs++;
+          expect(data, {'challengeToken': 'challenge', 'factor': '123456'});
+          return _json({'grant': 'verified'});
+        }
+        expect(request.url.path, '$_prefix/auth/login');
+        if (!data.containsKey('grant')) return _json({'status': 'mfa-required', 'challengeToken': 'challenge'});
+        expect(data['grant'], 'verified');
+        if (!data.containsKey('replacePhoneId')) {
+          return _json({
+            'code': 'device-limit',
+            'details': {
+              'deviceLimit': 1,
+              'devices': [
+                {'id': _deviceId, 'name': 'Old phone', 'platform': 'ios'},
+              ],
+            },
+          }, 409);
+        }
+        expect(data['replacePhoneId'], _deviceId);
+        return _json({
+          'accessToken': 'access',
+          'refreshToken': 'refresh',
+          'expiresIn': 3600,
+          'account': {'id': 'owner', 'mfaEnabled': true},
+        });
+      }),
+    );
+    await repository.initialize();
+    await repository.login('person@example.org', 'password', requestFactor: () async => null);
+    expect(repository.signedIn, isFalse);
+    await repository.login(
+      'person@example.org',
+      'password',
+      requestFactor: () async => '123456',
+      confirmReplacement: (devices) async => devices.single.id,
+    );
+    expect(proofs, 1);
+    expect(repository.mfaEnabled, isTrue);
+    expect(repository.signedIn, isTrue);
+  });
+
   test('换机确认后才提交旧手机标识，远程撤销后清除本机登录', () async {
     const storage = AppSecureStorage(FlutterSecureStorage());
     var replacements = 0;
