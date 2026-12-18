@@ -125,9 +125,16 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
     String email,
     String password, {
     String? deviceName,
+    Future<String?> Function()? requestFactor,
     Future<String?> Function(List<SignedInDevice>)? confirmReplacement,
   }) => _run(
-    () => _account.login(email.trim(), password, deviceName: deviceName, confirmReplacement: confirmReplacement),
+    () => _account.login(
+      email.trim(),
+      password,
+      deviceName: deviceName,
+      requestFactor: requestFactor,
+      confirmReplacement: confirmReplacement,
+    ),
   );
 
   Future<bool> renameDevice(String name, {required void Function(String) onError}) async {
@@ -159,12 +166,12 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
     return devices;
   }
 
-  Future<bool> deleteAccount(String password, {required void Function(String) onError}) async {
+  Future<bool> deleteAccount(String password, {String? factor, required void Function(String) onError}) async {
     var deleted = false;
     await _run(() async {
       final owner = _account.accountId;
       if (owner == null) throw const RemoteError('login-required');
-      await _account.deleteAccount(password);
+      await _account.deleteAccount(password, factor: factor);
       deleted = true;
       try {
         await _account.forgetDeletedAccount(owner);

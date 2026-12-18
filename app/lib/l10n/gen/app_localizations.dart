@@ -68068,6 +68068,42 @@ abstract class L10n {
   /// **'没找到这个标签页，可能它的插件没开'**
   String get webTargetTabMissing;
 
+  /// No description provided for @webCrossFactorTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'两步验证'**
+  String get webCrossFactorTitle;
+
+  /// No description provided for @webCrossFactorCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'动态验证码或恢复码'**
+  String get webCrossFactorCode;
+
+  /// No description provided for @webCrossFactorOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启，请在桌面端管理。'**
+  String get webCrossFactorOn;
+
+  /// No description provided for @webCrossFactorOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'未开启，可在桌面端开启。'**
+  String get webCrossFactorOff;
+
+  /// No description provided for @webCrossFactorInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码无效或已使用'**
+  String get webCrossFactorInvalid;
+
+  /// No description provided for @webCrossFactorExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证已过期，请重新登录。'**
+  String get webCrossFactorExpired;
+
   /// No description provided for @webCrossOpenAppStore.
   ///
   /// In zh, this message translates to:
