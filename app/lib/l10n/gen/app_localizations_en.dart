@@ -40232,6 +40232,24 @@ class L10nEn extends L10n {
   String get webTargetTabMissing => 'Couldn’t find this tab. Its plugin may be off.';
 
   @override
+  String get webCrossFactorTitle => 'Two-step verification';
+
+  @override
+  String get webCrossFactorCode => 'Authenticator or recovery code';
+
+  @override
+  String get webCrossFactorOn => 'On. Manage on desktop.';
+
+  @override
+  String get webCrossFactorOff => 'Off. Enable on desktop.';
+
+  @override
+  String get webCrossFactorInvalid => 'Invalid or already used code';
+
+  @override
+  String get webCrossFactorExpired => 'Verification expired. Sign in again.';
+
+  @override
   String get webCrossOpenAppStore => 'Go to the App Store';
 
   @override

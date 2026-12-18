@@ -24416,6 +24416,12 @@
     }
   },
   "webTargetTabMissing": "没找到这个标签页，可能它的插件没开",
+  "webCrossFactorTitle": "两步验证",
+  "webCrossFactorCode": "动态验证码或恢复码",
+  "webCrossFactorOn": "已开启，请在桌面端管理。",
+  "webCrossFactorOff": "未开启，可在桌面端开启。",
+  "webCrossFactorInvalid": "验证码无效或已使用",
+  "webCrossFactorExpired": "验证已过期，请重新登录。",
   "webCrossOpenAppStore": "前往 App Store",
   "webCrossTakeoverHint": "“{name}”正在使用这台电脑。继续将断开它的连接，电脑上的任务会继续运行。",
   "@webCrossTakeoverHint": {
