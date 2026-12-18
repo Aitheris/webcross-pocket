@@ -422,6 +422,7 @@ class _Account extends WebCrossAccountController {
     String email,
     String password, {
     String? deviceName,
+    Future<String?> Function()? requestFactor,
     Future<String?> Function(List<SignedInDevice>)? confirmReplacement,
   }) async {
     this.deviceName = deviceName;

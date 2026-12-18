@@ -40321,6 +40321,24 @@ class L10nJa extends L10n {
   String get webSidebarBrowserHint => 'サイドバーの URL をアプリ内で開きます（アカウント認証を除く）';
 
   @override
+  String get webCrossFactorTitle => 'Two-step verification';
+
+  @override
+  String get webCrossFactorCode => 'Authenticator or recovery code';
+
+  @override
+  String get webCrossFactorOn => 'On. Manage on desktop.';
+
+  @override
+  String get webCrossFactorOff => 'Off. Enable on desktop.';
+
+  @override
+  String get webCrossFactorInvalid => 'Invalid or already used code';
+
+  @override
+  String get webCrossFactorExpired => 'Verification expired. Sign in again.';
+
+  @override
   String get webCrossOpenAppStore => 'Go to the App Store';
 
   @override

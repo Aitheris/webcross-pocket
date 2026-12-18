@@ -40274,6 +40274,24 @@ class L10nZh extends L10n {
   String get webSidebarBrowserHint => '侧栏里的网址在应用内打开，账号授权除外';
 
   @override
+  String get webCrossFactorTitle => '两步验证';
+
+  @override
+  String get webCrossFactorCode => '动态验证码或恢复码';
+
+  @override
+  String get webCrossFactorOn => '已开启，请在桌面端管理。';
+
+  @override
+  String get webCrossFactorOff => '未开启，可在桌面端开启。';
+
+  @override
+  String get webCrossFactorInvalid => '验证码无效或已使用';
+
+  @override
+  String get webCrossFactorExpired => '验证已过期，请重新登录。';
+
+  @override
   String get webCrossOpenAppStore => '前往 App Store';
 
   @override

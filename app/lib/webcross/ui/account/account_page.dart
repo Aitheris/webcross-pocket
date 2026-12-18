@@ -66,6 +66,10 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
           _email.text,
           _password.text,
           deviceName: _deviceName.text,
+          requestFactor: () async {
+            if (!mounted || ModalRoute.isCurrentOf(context) != true) return null;
+            return showAppDialog<String>(context: context, builder: (_) => const _FactorDialog());
+          },
           confirmReplacement: (devices) async {
             if (!mounted || ModalRoute.isCurrentOf(context) != true) return null;
             final selected = await showAppDialog<SignedInDevice>(
@@ -191,6 +195,13 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
                 icon: AppIcons.thisPhone,
                 title: copy.webCrossPhones,
                 onTap: state.busy ? null : () => _showDevices(mobile: true),
+              ),
+              ListPageRow(
+                icon: Icons.security_outlined,
+                title: copy.webCrossFactorTitle,
+                subtitle: ref.read(webCrossAccountRepositoryProvider).mfaEnabled
+                    ? copy.webCrossFactorOn
+                    : copy.webCrossFactorOff,
               ),
               ListPageRow(
                 icon: AppIcons.logout,
@@ -361,6 +372,58 @@ class _SignedInDevicesDialog extends StatelessWidget {
         ),
       ),
       actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(copy.commonClose))],
+    );
+  }
+}
+
+class _FactorDialog extends StatefulWidget {
+  const _FactorDialog();
+
+  @override
+  State<_FactorDialog> createState() => _FactorDialogState();
+}
+
+class _FactorDialogState extends State<_FactorDialog> {
+  final _code = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final code = _code.text.replaceAll(RegExp(r'[-\s]'), '').toUpperCase();
+    if (!RegExp(r'^(?:\d{6}|[A-F0-9]{32})$').hasMatch(code)) {
+      setState(() => _invalid = true);
+      return;
+    }
+    Navigator.of(context).pop(code);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = context.l10n;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(copy.webCrossFactorTitle),
+      content: TextField(
+        controller: _code,
+        autofocus: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          labelText: copy.webCrossFactorCode,
+          errorText: _invalid ? copy.webCrossFactorInvalid : null,
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(copy.commonCancel)),
+        FilledButton(onPressed: _submit, child: Text(copy.commonConfirm)),
+      ],
     );
   }
 }
