@@ -436,7 +436,7 @@
       "path": "app/lib/ui/remote/remote_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "在原位置注释隐藏 DSH Remote 账号区、主机列表、刷新按钮和第三方控制台，接入 WebCross 登录并保留 SSH 主机管理与上游设备入口。",
+      "reason": "在原位置注释隐藏 DSH Remote 账号区、主机列表、刷新按钮、扫码配对区和第三方控制台，隐藏 SSH 主机管理区，展示 WebCross 账号关联电脑说明并保留设备入口。",
       "sources": ["app/lib/webcross/integration/entrypoints.dart"]
     },
     {
@@ -597,7 +597,7 @@
       "path": "app/lib/ui/settings/index/spots.dart",
       "scope": "ui",
       "module": "dsh-web",
-      "reason": "从设置搜索移除已隐藏的网页、本机账号、本机引擎、宠物、社区、插件市场、创意工坊及手机操控入口及其子项，保留账号和引擎的页面元数据。关于页索引分别定位 Pocket 仓库和上游源码，星标关键词定位 Pocket 仓库，并移除搜索密钥及上游发布源的更新搜索项。增加官网隐私政策的搜索定位，隐藏配置分享和对话日志上传搜索项，保留独立的已分享链接页面。同时移除 Pocket 隐藏的外部 Agent 设置搜索入口。 同时从设置搜索移除诊断入口。",
+      "reason": "从设置搜索移除已隐藏的网页、本机账号、本机引擎、宠物、社区、插件市场、创意工坊及手机操控入口及其子项，保留账号和引擎的页面元数据。关于页索引分别定位 Pocket 仓库和上游源码，星标关键词定位 Pocket 仓库，并移除搜索密钥及上游发布源的更新搜索项。增加官网隐私政策的搜索定位，隐藏配置分享和对话日志上传搜索项，保留独立的已分享链接页面。同时移除 Pocket 隐藏的外部 Agent 设置搜索入口。 同时从设置搜索移除诊断、扫码配对和添加 SSH 主机入口。",
       "sources": [
         "app/lib/webcross/integration/app_overrides.dart",
         "app/lib/webcross/ui/about/about_page.dart",
@@ -910,10 +910,18 @@
       ]
     },
     {
-      "path": "app/ios/Runner.xcodeproj/project.pbxproj",
-      "scope": "ios",
-      "module": "build",
-      "reason": "工程文件调整对象顺序，将对象版本从 54 更新为 60，并为伴侣小组件产物显式声明扩展类型。移除伙伴小组件的构建依赖与嵌入配置。"
+      "path": "tooling/build_number.py",
+      "scope": "build",
+      "module": "android",
+      "reason": "兼容支持 HTTPS 的系统 Python 3.9，使 Pocket 安卓构建可生成分钟编码构建号。",
+      "sources": ["app/tool/webcross/build/build-pocket.sh"]
+    },
+    {
+      "path": "app/tool/make_replay_viewer.py",
+      "scope": "build",
+      "module": "share",
+      "reason": "兼容 Xcode 自带的 Python 3.9，在构建准备阶段为回放查看器产物写入固定的换行格式。",
+      "sources": ["app/tool/webcross/build/app_links.py"]
     },
     {
       "path": "app/pubspec.lock",
@@ -1127,15 +1135,6 @@
       ]
     },
     {
-      "path": "app/lib/state/model_channels_state.dart",
-      "scope": "state",
-      "module": "distribution",
-      "reason": "补充 MiniMax 渠道预设并提供按分发策略过滤的渠道列表。",
-      "sources": [
-        "app/lib/webcross/state/distribution_policy.dart"
-      ]
-    },
-    {
       "path": "app/lib/ui/remote/model_channel_page.dart",
       "scope": "ui",
       "module": "distribution",
@@ -1190,6 +1189,113 @@
       "sources": [
         "README.md",
         "app/tool/webcross/README.md"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/app_es.arb",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_es.arb",
+        "app/lib/l10n/parts/webcross_es.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/gen/app_localizations_es.dart",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_es.arb",
+        "app/lib/l10n/parts/webcross_es.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/app_ja.arb",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_ja.arb",
+        "app/lib/l10n/parts/webcross_ja.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/gen/app_localizations_ja.dart",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_ja.arb",
+        "app/lib/l10n/parts/webcross_ja.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/app_ko.arb",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_ko.arb",
+        "app/lib/l10n/parts/webcross_ko.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/gen/app_localizations_ko.dart",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_ko.arb",
+        "app/lib/l10n/parts/webcross_ko.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/app_ru.arb",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_ru.arb",
+        "app/lib/l10n/parts/webcross_ru.arb"
+      ]
+    },
+    {
+      "path": "app/lib/l10n/gen/app_localizations_ru.dart",
+      "scope": "l10n",
+      "module": "localization",
+      "reason": "按上游语言生成流程为 Pocket 专属文案保留英文回退。",
+      "sources": [
+        "app/lib/l10n/parts/features_ru.arb",
+        "app/lib/l10n/parts/webcross_ru.arb"
+      ]
+    },
+    {
+      "path": "app/lib/state/model_channel_presets.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "在上游新版渠道表单中按 Pocket 区域策略筛选预设。",
+      "sources": [
+        "app/lib/webcross/state/distribution_policy.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/remote/channels/channel_draft.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "在上游新版渠道表单中按 Pocket 区域策略筛选预设。",
+      "sources": [
+        "app/lib/ui/remote/model_channel_page.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/remote/channels/channel_form_basics.dart",
+      "scope": "ui",
+      "module": "distribution",
+      "reason": "在上游新版渠道表单中按 Pocket 区域策略筛选预设。",
+      "sources": [
+        "app/lib/ui/remote/model_channel_page.dart"
       ]
     }
   ]

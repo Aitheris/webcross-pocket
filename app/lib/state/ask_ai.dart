@@ -166,12 +166,12 @@ Future<ComposeRequest> askAiQuestionRequest(
     case GuideRoute.attachment:
       final target = (resolveTarget ?? defaultGuideTarget)(
         guidePage,
-        english: english ?? AppLocale.isEnglish,
+        english: english ?? AppLocale.usesEnglishFallback,
         topic: topic,
       );
       final String page;
       try {
-        page = await read(guidePageAsset(guidePage, english: english ?? AppLocale.usesEnglishFallback));
+        page = await read(target.asset);
       } catch (_) {
         return fallback;
       }

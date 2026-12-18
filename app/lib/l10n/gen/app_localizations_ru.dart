@@ -42357,6 +42357,27 @@ class L10nRu extends L10n {
       'Эта вкладка не найдена — возможно, её плагин выключен.';
 
   @override
+  String get webCrossFactorTitle => 'Two-step verification';
+
+  @override
+  String get webCrossFactorCode => 'Authenticator or recovery code';
+
+  @override
+  String get webCrossFactorOn => 'On. Manage on desktop.';
+
+  @override
+  String get webCrossFactorOff => 'Off. Enable on desktop.';
+
+  @override
+  String get webCrossFactorInvalid => 'Invalid or already used code';
+
+  @override
+  String get webCrossFactorExpired => 'Verification expired. Sign in again.';
+
+  @override
+  String get webCrossOpenAppStore => 'Go to the App Store';
+
+  @override
   String webCrossTakeoverHint(String name) {
     return '“$name” is using this computer. Continuing disconnects it without stopping desktop tasks.';
   }

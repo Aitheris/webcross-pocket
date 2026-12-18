@@ -6,7 +6,7 @@ import subprocess
 CONFIG_PATH = "app/tool/webcross/config/ios_signing.local.json"
 EXAMPLE_PATH = "app/tool/webcross/config/ios_signing.example.json"
 PROJECT_PATH = "app/ios/Runner.xcodeproj/project.pbxproj"
-SIGNING_TARGETS = ("Runner", "ShareExtension")
+SIGNING_TARGETS = ("Runner", "ShareExtension", "CompanionWidget")
 
 
 def load_team_id(root):

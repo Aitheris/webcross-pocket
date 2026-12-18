@@ -374,5 +374,7 @@
   "featuresPresetUpdateRequest": "에이전트 프리셋 '{name}' ({id})을(를) 업데이트해 주세요. 워크스페이스에 아래 두 파일을 내용 그대로 작성한 뒤 plugin_manager로 번들 `{replacing}`을(를) 먼저 제거하고 install_bundle로 `{directory}` 디렉터리를 설치해 주세요. 이 작업만 수행해 주세요.\n\n",
   "featuresZoneThisPhone": "{city} · 이 기기",
   "featuresPermissionResetHint": "새 채팅의 기본 권한이 더 이상 유효하지 않아요",
-  "featuresPermissionResetDefault": "기본값 복원"
+  "featuresPermissionResetDefault": "기본값 복원",
+  "featuresPresetChat": "Chat mode",
+  "featuresPresetChatDescription": "Everyday chat and web search, without file or command tools"
 }

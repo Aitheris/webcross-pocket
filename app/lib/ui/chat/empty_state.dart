@@ -8,8 +8,9 @@ import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../pets/pet_signals.dart' show petTakesWhaleProvider;
-import '../../state/slim_mode_state.dart' show SlimFeature;
+import '../../state/slim_mode_state.dart' show SlimFeature, availableSlimFeatures;
 import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
+import '../../webcross/ui/common/webcross_hero_mark.dart';
 import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
 import '../common/pressable.dart';
@@ -17,6 +18,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'empty_actions.dart';
 import 'widgets/stream_row.dart' show StreamChevron;
+import 'widgets/whale_tail.dart';
 
 /// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条。
 class ChatSuggestion {
@@ -402,6 +404,7 @@ class ChatEmptyState extends StatelessWidget {
                                 emptySpec,
                                 compact: compact,
                                 hideWhaleTail: hideWhaleTail,
+                                editorial: editorial,
                               ),
                             ),
                           ),
@@ -490,6 +493,7 @@ class ChatEmptyState extends StatelessWidget {
     ThemeEmptyStateSpec emptySpec, {
     bool compact = false,
     bool hideWhaleTail = false,
+    bool editorial = false,
   }) {
     final scheme = theme.colorScheme;
     final scale = emptySpec.heroScale;

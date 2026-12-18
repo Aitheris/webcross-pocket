@@ -148,7 +148,7 @@ def _inject_flutter_names(app: Path) -> list[Path]:
     paths = [app_info, share, artifacts]
     parts = app / "lib/l10n/parts"
     load_arb = runpy.run_path(str(app / "tool/l10n_merge.py"))["load"]
-    for locale in ("zh", "en"):
+    for locale in ("zh", "en", "ja", "ru", "es", "ko"):
         for path in sorted(parts.glob(f"*_{locale}.arb")):
             # 星标入口和发布纪念对应上游仓库。
             if path.name == f"star_{locale}.arb" or path.name.startswith("._"):
