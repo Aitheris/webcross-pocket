@@ -41671,6 +41671,18 @@ class L10nRu extends L10n {
   String get webCrossAssistantSelected => 'Сейчас выбран';
 
   @override
+  String get webCrossHiveLoading => 'Загрузка агентов';
+
+  @override
+  String get webCrossHiveFailed => 'Не удалось загрузить агентов';
+
+  @override
+  String get webCrossHiveNoModel => 'Нет доступных моделей';
+
+  @override
+  String get webCrossHiveEmpty => 'Проверьте настройки агентов на компьютере.';
+
+  @override
   String get webCrossSettingsUnavailable => 'This feature is unavailable on the current connection';
 
   @override

@@ -38011,6 +38011,18 @@ class L10nKo extends L10n {
   String get webCrossAssistantSelected => '사용 중';
 
   @override
+  String get webCrossHiveLoading => '에이전트를 불러오는 중';
+
+  @override
+  String get webCrossHiveFailed => '에이전트를 불러올 수 없습니다';
+
+  @override
+  String get webCrossHiveNoModel => '사용 가능한 모델 없음';
+
+  @override
+  String get webCrossHiveEmpty => '컴퓨터에서 에이전트 설정을 확인하세요.';
+
+  @override
   String get webCrossSettingsUnavailable => 'This feature is unavailable on the current connection';
 
   @override

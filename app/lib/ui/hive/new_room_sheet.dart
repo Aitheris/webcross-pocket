@@ -119,8 +119,11 @@ class _NewRoomSheetState extends ConsumerState<_NewRoomSheet> {
     final preferred = devices.isEmpty
         ? null
         : devices.reduce((a, b) => b.view.agents.length >= a.view.agents.length ? b : a);
-    final wanted = _picked ?? (preferred == null ? const <_Pick>[] : all.where((pick) => pick.device == preferred).take(3));
-    final picked = [for (final pick in wanted) ?all.where((each) => same(each, pick)).firstOrNull];
+    final hint = ref.watch(hiveDshHintProvider);
+    bool available(_Pick pick) => pick.agent.id != 'dsh' || hint == null;
+    final eligible = all.where(available);
+    final wanted = _picked ?? eligible.where((pick) => pick.device == preferred).take(3);
+    final picked = [for (final pick in wanted) ?eligible.where((each) => same(each, pick)).firstOrNull];
     void toggle(_Pick pick) => setState(() {
       final on = picked.any((each) => same(each, pick));
       _picked = [
@@ -222,13 +225,16 @@ class _NewRoomSheetState extends ConsumerState<_NewRoomSheet> {
                           runSpacing: 8,
                           children: [
                             for (final pick in all.where((each) => each.device == device))
-                              HiveKey(
-                                label: hiveAgentName(pick.agent.id, pick.agent.label),
-                                leading: HiveMark(pick.agent.id, name: pick.agent.label),
-                                on: picked.any((each) => same(each, pick)),
-                                height: 36,
-                                onTap: () => toggle(pick),
-                              ),
+                              if (!available(pick))
+                                Text('${named(pick)} · $hint', style: quiet)
+                              else
+                                HiveKey(
+                                  label: named(pick),
+                                  leading: HiveMark(pick.agent.id, name: pick.agent.label),
+                                  on: picked.any((each) => same(each, pick)),
+                                  height: 36,
+                                  onTap: () => toggle(pick),
+                                ),
                           ],
                         ),
                       ),

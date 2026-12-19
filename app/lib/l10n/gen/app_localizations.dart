@@ -68800,6 +68800,30 @@ abstract class L10n {
   /// **'当前使用'**
   String get webCrossAssistantSelected;
 
+  /// No description provided for @webCrossHiveLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在获取智能体'**
+  String get webCrossHiveLoading;
+
+  /// No description provided for @webCrossHiveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法获取智能体'**
+  String get webCrossHiveFailed;
+
+  /// No description provided for @webCrossHiveNoModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无可用模型'**
+  String get webCrossHiveNoModel;
+
+  /// No description provided for @webCrossHiveEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查电脑上的智能体配置。'**
+  String get webCrossHiveEmpty;
+
   /// No description provided for @webCrossSettingsUnavailable.
   ///
   /// In zh, this message translates to:

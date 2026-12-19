@@ -284,7 +284,7 @@ class _HivePageState extends ConsumerState<HivePage> {
             if (listed.isEmpty && model.rooms.isEmpty)
               SliverToBoxAdapter(
                 child: live.agents == 0
-                    ? EmptyView(compact: true, title: l10n.hiveNoAgents, message: l10n.hiveNoAgentsText)
+                    ? _noAgents()
                     : EmptyView(
                         compact: true,
                         title: l10n.hiveEmptyTitle,
@@ -323,6 +323,18 @@ class _HivePageState extends ConsumerState<HivePage> {
     );
   }
 
+  Widget _noAgents() {
+    final l10n = context.l10n;
+    final notice = ref.watch(hiveNoticeProvider);
+    return EmptyView(
+      compact: true,
+      title: notice?.message ?? l10n.hiveNoAgents,
+      message: notice == null ? l10n.hiveNoAgentsText : null,
+      actionLabel: notice?.retry == null ? null : l10n.commonRetry,
+      onAction: notice?.retry,
+    );
+  }
+
   /// A wide window: the rooms on the left, the map and the hour under it in the middle,
   /// what was said on the right, all at once.
   Widget _wide(
@@ -353,11 +365,9 @@ class _HivePageState extends ConsumerState<HivePage> {
     final rooms = model.rooms.isEmpty
         ? Column(
             children: [
-              EmptyView(
-                compact: true,
-                title: live.agents == 0 ? l10n.hiveNoAgents : l10n.hiveEmptyTitle,
-                message: live.agents == 0 ? l10n.hiveNoAgentsText : l10n.hiveEmptyText,
-              ),
+              live.agents == 0
+                  ? _noAgents()
+                  : EmptyView(compact: true, title: l10n.hiveEmptyTitle, message: l10n.hiveEmptyText),
               ?newRoom,
             ],
           )
