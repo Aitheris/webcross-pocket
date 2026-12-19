@@ -2,6 +2,7 @@
 // 「测试连接」: the endpoint's model listing with the stored key), its models, edit
 // and delete.
 
+import '../../webcross/ui/session/provider_key.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -275,6 +276,12 @@ class _ProviderDetailPageState extends ConsumerState<ProviderDetailPage> {
             ),
             if (!provider.editable) FeatureNote(l10n.engineProviderWebConfigured),
             gap,
+            if (keyStored && !_deleting)
+              WebCrossDeleteKey(
+                snapshot: snapshot,
+                provider: provider,
+                onDeleted: () => setState(() => _probe = null),
+              ),
             Center(
               child: TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: colors.danger),
