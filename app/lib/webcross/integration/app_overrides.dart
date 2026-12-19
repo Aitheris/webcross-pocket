@@ -1,4 +1,4 @@
-import 'package:dsh_client/dsh_client.dart' show LocalizedText, MarketIndex;
+import 'package:dsh_client/dsh_client.dart' show AgentBackendsApi, LocalizedText, MarketIndex;
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +15,9 @@ import '../../state/ask_ai.dart' show guideTargetResolverProvider;
 import '../../state/connection_state.dart'
     show activeConnectionProvider, hostNameProvider, webRtcHostLinkFactoryProvider;
 import '../state/distribution_policy.dart' show DistributionPolicy, distributionPolicyProvider;
+import '../../l10n/l10n.dart';
+import '../../state/hive_state.dart';
+import '../../state/models_state.dart' show modelCatalogProvider;
 import '../../state/hosts_state.dart' show HostRef, HostKind, activeHostProvider;
 import '../../ui/chat/widgets/attachments.dart' show sessionAttachmentOpenerProvider;
 import '../../state/mention_state.dart' show workflowMentionLookupProvider;
@@ -81,6 +84,29 @@ List<Override> webCrossAppOverrides() => [
     return distribution == WebCrossDistribution.global ? DistributionPolicy.global : DistributionPolicy.cn;
   }),
   agentBackendsProvider.overrideWith((ref) async => null),
+  hiveDshHintProvider.overrideWith((ref) {
+    final catalog = ref.watch(modelCatalogProvider);
+    if (catalog.isLoading) return appL10n.remoteConnecting;
+    if (catalog.hasError) return appL10n.webCrossRequestFailed;
+    return catalog.value?.models.isNotEmpty == true ? null : appL10n.webCrossHiveNoModel;
+  }),
+  hiveNoticeProvider.overrideWith((ref) {
+    final connection = ref.watch(activeConnectionProvider);
+    final client = connection.value?.client;
+    if (connection.isLoading) return (message: appL10n.remoteConnecting, retry: null);
+    if (client == null) {
+      final selected = ref.watch(webCrossAccountProvider.select((state) => state.selected));
+      final online = selected != null && ref.watch(desktopControllerProvider(selected)).status == LinkStatus.online;
+      return (message: online ? appL10n.webCrossAssistantUnavailable : appL10n.webCrossLinkUnavailable, retry: null);
+    }
+    if (!client.canReachAgentBackends) return (message: appL10n.webCrossSettingsUnavailable, retry: null);
+    final view = ref.watch(hiveViewProvider(client));
+    if (view.hasError) {
+      return (message: appL10n.webCrossRequestFailed, retry: () => ref.invalidate(hiveWatchProvider(client)));
+    }
+    final waiting = view.value?.id.isEmpty ?? true;
+    return (message: waiting ? appL10n.remoteConnecting : appL10n.webCrossHiveEmpty, retry: null);
+  }),
   performanceDefaultsProvider.overrideWith(
     (ref) => PerformanceDefaults.resolve(
       ref.watch(performanceProvider),

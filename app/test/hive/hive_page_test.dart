@@ -168,6 +168,35 @@ void main() {
     await run(tester, 300);
   }
 
+  testWidgets('an unavailable built-in model leaves external members usable', (tester) async {
+    const view = HiveHostView(
+      id: 'desk',
+      name: 'Desktop',
+      agents: [(id: 'dsh', label: 'WebCross'), (id: 'codex', label: 'Codex')],
+      sessions: [],
+      rooms: {},
+      talk: [],
+    );
+    final watch = _Watch(initial: view);
+    final source = HiveSource(
+      host: const HostRef.computer('desk'),
+      name: view.name,
+      phone: false,
+      view: view,
+      watch: watch,
+    );
+    await open(tester, const HivePage(), sources: [source], more: [hiveDshHintProvider.overrideWithValue('暂无可用模型')]);
+    await tester.tap(find.byTooltip('拉一个群'));
+    await run(tester, 600);
+    expect(joins('WebCross · 暂无可用模型'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '检查日志');
+    await run(tester, 250);
+    await tester.ensureVisible(find.text('开始'));
+    await tester.tap(find.text('开始'));
+    await run(tester, 500);
+    expect(watch.opened.single.$1, ['codex']);
+  });
+
   testWidgets('a hive at rest draws nothing more', (tester) async {
     await open(tester, const HivePage(), quiet: true);
     await run(tester, 2000);

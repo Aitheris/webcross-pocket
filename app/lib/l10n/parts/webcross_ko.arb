@@ -121,6 +121,8 @@
   "webCrossLinkUnavailable": "Could not connect. Check the network and WebCross on your computer",
   "webCrossOpenChat": "Open chat",
   "webCrossAssistantUnavailable": "The assistant on this computer is unavailable",
+  "webCrossHiveNoModel": "사용 가능한 모델 없음",
+  "webCrossHiveEmpty": "컴퓨터에서 에이전트 설정을 확인하세요.",
   "webCrossSettingsUnavailable": "This feature is unavailable on this desktop version",
   "webCrossProviderManaged": "Change this in the WebCross model settings on this computer",
   "webCrossWorkflowReviewPreset": "Workflow Review",
