@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show RoomMemberSpec;
+import 'package:dsh_client/dsh_client.dart' show HiveHostView, RoomMemberSpec;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -293,9 +293,35 @@ class _NewRoomSheetState extends ConsumerState<_NewRoomSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n, theme = Theme.of(context), scheme = theme.colorScheme;
     final dsh = DshColors.of(context);
+    final hint = ref.watch(hiveDshHintProvider);
     final devices = [
       for (final device in ref.watch(hiveSourcesProvider))
-        if (device.watch != null && device.view.agents.isNotEmpty) device,
+        if (device.watch != null && device.view.agents.isNotEmpty)
+          if (hint == null || !device.view.agents.any((agent) => agent.id == 'dsh'))
+            device
+          else if (device.view.agents.any((agent) => agent.id != 'dsh'))
+            HiveSource(
+              host: device.host,
+              name: device.name,
+              phone: device.phone,
+              view: HiveHostView(
+                id: device.view.id,
+                name: device.view.name,
+                agents: device.view.agents.where((agent) => agent.id != 'dsh').toList(),
+                sessions: device.view.sessions,
+                rooms: device.view.rooms,
+                talk: device.view.talk,
+                attachments: device.view.attachments,
+                isPhone: device.view.isPhone,
+                neighbours: device.view.neighbours,
+                deletedRooms: device.view.deletedRooms,
+              ),
+              client: device.client,
+              watch: device.watch,
+              defaultModes: device.defaultModes,
+              direct: device.direct,
+              mobileDevice: device.mobileDevice,
+            ),
     ];
     final across = ref.watch(settingsProvider.select((settings) => settings.hiveAcross));
     final all = [
@@ -414,6 +440,7 @@ class _NewRoomSheetState extends ConsumerState<_NewRoomSheet> {
                 padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 20, SheetTitleBar.inset, 2),
                 child: Text(l10n.hiveNewRoomWho, style: head),
               ),
+              if (hint != null) Text(hint, style: theme.textTheme.labelMedium),
               NewRoomWho(
                 key: const ValueKey('new-room-who'),
                 devices: devices,

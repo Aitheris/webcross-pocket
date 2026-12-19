@@ -38745,6 +38745,18 @@ class L10nZh extends L10n {
   String get webCrossAssistantSelected => '当前使用';
 
   @override
+  String get webCrossHiveLoading => '正在获取智能体';
+
+  @override
+  String get webCrossHiveFailed => '无法获取智能体';
+
+  @override
+  String get webCrossHiveNoModel => '暂无可用模型';
+
+  @override
+  String get webCrossHiveEmpty => '请检查电脑上的智能体配置。';
+
+  @override
   String get webCrossSettingsUnavailable => '当前连接暂不支持此功能';
 
   @override
