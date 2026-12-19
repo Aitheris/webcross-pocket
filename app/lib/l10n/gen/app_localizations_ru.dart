@@ -42554,6 +42554,12 @@ class L10nRu extends L10n {
   String get webCrossConnectMethod => 'Connect with your WebCross account';
 
   @override
+  String get webCrossDeleteKey => 'Delete API key';
+
+  @override
+  String get webCrossDeleteKeyBody => 'The channel will be kept. Enter a new API key to use it again.';
+
+  @override
   String get webCrossPairHint =>
       'Sign in to the same account on your computer, then turn on “Allow mobile access” under “WebCross Mobile”.';
 
