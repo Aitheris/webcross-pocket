@@ -38694,6 +38694,12 @@ class L10nZh extends L10n {
   String get webCrossConnectMethod => '通过 WebCross 账号连接';
 
   @override
+  String get webCrossDeleteKey => '删除密钥';
+
+  @override
+  String get webCrossDeleteKeyBody => '渠道配置将保留。重新填写密钥后才能使用该渠道。';
+
+  @override
   String get webCrossPairHint => '在电脑端登录同一账号，然后在「WebCross 手机端」中开启「允许移动设备访问」。';
 
   @override

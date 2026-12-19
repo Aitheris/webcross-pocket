@@ -112,6 +112,8 @@
   "webCrossConnectToSend": "Connect to a computer to send messages",
   "webCrossConnectComputer": "Connect a computer",
   "webCrossConnectMethod": "Connect with your WebCross account",
+  "webCrossDeleteKey": "Delete API key",
+  "webCrossDeleteKeyBody": "The channel will be kept. Enter a new API key to use it again.",
   "webCrossPairHint": "Sign in to the same account on your computer, then turn on “Allow mobile access” under “WebCross Mobile”.",
   "webCrossPocketDisabled": "WebCross is currently unavailable for this account.",
   "webCrossConnected": "Connected",

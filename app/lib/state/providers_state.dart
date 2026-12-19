@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import '../phone/operator/phone_operator_credentials.dart';
+import '../webcross/session/dsh_carrier.dart';
 import 'read_list_cache.dart';
 import 'read_list_identity.dart';
 import 'read_list_epoch.dart';
@@ -696,7 +697,9 @@ class ProviderActions {
     await backend.remove(provider.id, expectedRevision: snapshot?.revision);
     final ref = provider.apiKeyEnv;
     final shared = snapshot?.providers.any((p) => p.id != provider.id && p.apiKeyEnv == ref) ?? false;
-    if (ref != null && !shared && snapshot?.credentials[ref]?.writable != false) {
+    // Pocket checks the remaining references on the desktop after removing the route.
+    final managedByDesktop = backend is ClientProviderBackend && backend.client.carrier is WebCrossDshCarrier;
+    if (!managedByDesktop && ref != null && !shared && snapshot?.credentials[ref]?.writable != false) {
       try {
         await backend.clearKey(ref);
       } catch (_) {
