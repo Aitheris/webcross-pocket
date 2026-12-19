@@ -7,13 +7,7 @@
   "webCrossFactorExpired": "Verification expired. Sign in again.",
   "webCrossOpenAppStore": "Go to the App Store",
   "webCrossTakeoverHint": "“{name}” is using this computer. Continuing disconnects it without stopping desktop tasks.",
-  "@webCrossTakeoverHint": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@webCrossTakeoverHint": {"placeholders":{"name":{"type":"String"}}},
   "webCrossDisconnectAction": "Disconnect",
   "webCrossTakeover": "Take over",
   "webCrossDisconnected": "Disconnected.",
@@ -129,6 +123,10 @@
   "webCrossDesktopAssistant": "Desktop AI assistant",
   "webCrossReturnToAssistant": "Return to the WebCross AI assistant",
   "webCrossAssistantSelected": "Currently selected",
+  "webCrossHiveLoading": "Loading agents",
+  "webCrossHiveFailed": "Could not load agents",
+  "webCrossHiveNoModel": "No available model",
+  "webCrossHiveEmpty": "Check the agent settings on this computer.",
   "webCrossSettingsUnavailable": "This feature is unavailable on the current connection",
   "webCrossProviderManaged": "Change this in the WebCross model settings on this computer",
   "webCrossWorkflowReviewPreset": "Workflow Review",

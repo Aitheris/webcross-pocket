@@ -1,3 +1,6 @@
+import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/state/connection_state.dart';
+import 'package:dsh_app/state/hive_state.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -148,6 +151,36 @@ class _AssistantLink extends DesktopLink {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Hive times out without a snapshot and retries on the same desktop', (tester) async {
+    final link = _AssistantLink();
+    final client = DshClient.withCarrier(
+      WebCrossDshCarrier(link, {r'$events', 'agentBackends/call', 'agentBackends/watch'}),
+    );
+    final scope = ProviderContainer(
+      overrides: [
+        ...webCrossAppOverrides(),
+        activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: client, isLocal: false))),
+        hiveViewProvider(client).overrideWith((ref) {
+          ref.watch(hiveWatchProvider(client));
+          return Stream.value(HiveHostView.empty);
+        }),
+      ],
+    );
+    final notice = scope.listen(hiveNoticeProvider, (_, _) {});
+    await tester.pump();
+    final first = scope.read(hiveWatchProvider(client));
+    expect(notice.read()?.message, appL10n.webCrossHiveLoading);
+    await tester.pump(const Duration(seconds: 21));
+    expect(notice.read()?.message, appL10n.webCrossHiveFailed);
+    notice.read()!.retry!();
+    await tester.pump();
+    expect(scope.read(hiveWatchProvider(client)), isNot(same(first)));
+    expect(notice.read()?.message, appL10n.webCrossHiveLoading);
+    scope.dispose();
+    await client.close();
+    await link.frames.close();
+  });
 
   test('桌面权限选择和普通命令使用同一接口，只在确认后发送确认参数', () async {
     final link = _AssistantLink(
