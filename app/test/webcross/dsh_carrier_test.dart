@@ -1,6 +1,3 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hive_state.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -9,9 +6,13 @@ import 'dart:typed_data';
 import 'package:dsh_app/state/artifact_files.dart';
 import 'package:dsh_app/state/artifacts.dart';
 import 'package:dsh_app/state/chat_state.dart';
+import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/state/connection_state.dart';
+import 'package:dsh_app/state/hive_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/image_snapshots.dart';
 import 'package:dsh_app/state/mention_state.dart';
+import 'package:dsh_app/state/providers_state.dart';
 import 'package:dsh_app/state/workspace_state.dart';
 import 'package:dsh_app/ui/chat/mention/mention_controller.dart';
 import 'package:dsh_app/ui/chat/mention/mention_syntax.dart';
@@ -29,6 +30,8 @@ import 'package:dsh_app/webcross/session/workflow_mentions.dart';
 import 'package:dsh_app/webcross/state/account_state.dart';
 import 'package:dsh_app/webcross/state/desktop_controller.dart';
 import 'package:dsh_client/dsh_client.dart';
+import 'package:dsh_app/webcross/ui/session/provider_key.dart';
+import 'package:flutter/material.dart' show Brightness, Scaffold;
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +40,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart' show tinyPng;
 import '../chat/support/session_sync_host.dart' show waitSync;
 import '../phone/support.dart' show FixedActiveHost;
+import '../shell/golden_harness.dart' show goldenApp;
 
 const _pairedComputer = Computer(id: 'paired', name: 'Test computer', platform: 'macos');
 
@@ -180,6 +184,85 @@ void main() {
     scope.dispose();
     await client.close();
     await link.frames.close();
+  });
+
+  test('删除桌面渠道时由电脑清理密钥，手机不重复请求删除', () async {
+    final link = _AssistantLink(
+      onDshCall: (_) => {
+        'ok': true,
+        'value': {'ns': 'llm-pi-ai', 'revision': 2, 'value': <String, Object?>{}},
+      },
+    );
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {'settings/mutate', 'credentials/unset'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+    const route = CustomProvider(id: 'custom-one', displayName: 'One', apiKeyEnv: 'ONE_KEY');
+    final container = ProviderContainer(
+      overrides: [
+        providerBackendProvider.overrideWithValue(ClientProviderBackend(client, isLocal: false, hostLabel: 'Desktop')),
+        customProvidersProvider.overrideWith(
+          (ref) async => const ProvidersSnapshot(supported: true, revision: 1, providers: [route]),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(customProvidersProvider.future);
+    await container.read(providerActionsProvider).delete(route);
+    expect(link.requests.single.$2['endpoint'], 'settings/mutate');
+  });
+
+  testWidgets('渠道仅允许确认后单独删除可写的独占密钥，兼容旧桌面端', (tester) async {
+    final link = _AssistantLink();
+    addTearDown(link.frames.close);
+    const provider = CustomProvider(id: 'custom-one', displayName: 'One', apiKeyEnv: 'ONE_KEY');
+    const other = CustomProvider(id: 'custom-two', displayName: 'Two', apiKeyEnv: 'ONE_KEY');
+    var deleted = false;
+    Future<void> show({bool shared = false, bool supported = true, bool writable = true}) async {
+      final carrier = WebCrossDshCarrier(link, {if (supported) 'credentials/unset'});
+      final client = DshClient.withCarrier(carrier);
+      addTearDown(client.close);
+      final backend = ClientProviderBackend(client, isLocal: false, hostLabel: 'Desktop');
+      await tester.pumpWidget(
+        goldenApp(
+          home: Scaffold(
+            body: WebCrossDeleteKey(
+              provider: provider,
+              snapshot: ProvidersSnapshot(
+                supported: true,
+                providers: [provider, if (shared) other],
+                credentials: {'ONE_KEY': CredentialStatus(configured: true, writable: writable)},
+              ),
+              onDeleted: () => deleted = true,
+            ),
+          ),
+          brightness: Brightness.light,
+          overrides: [providerBackendProvider.overrideWithValue(backend)],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await show(supported: false);
+    expect(find.text('删除密钥'), findsNothing);
+    await show(shared: true);
+    expect(find.text('删除密钥'), findsNothing);
+    await show(writable: false);
+    expect(find.text('删除密钥'), findsNothing);
+    await show();
+    await tester.tap(find.text('删除密钥'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(link.requests, isEmpty);
+    await tester.tap(find.text('删除密钥'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('删除'));
+    await tester.pumpAndSettle();
+    expect(deleted, isTrue);
+    expect(link.requests.single.$2, {
+      'endpoint': 'credentials/unset',
+      'args': {'ref': 'ONE_KEY'},
+    });
   });
 
   test('桌面权限选择和普通命令使用同一接口，只在确认后发送确认参数', () async {

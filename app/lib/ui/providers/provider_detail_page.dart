@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/providers_state.dart';
+import '../../webcross/ui/session/provider_key.dart';
 import '../common/app_dialog.dart';
 import '../common/expand_reveal.dart';
 import '../common/list_page_row.dart';
@@ -263,6 +264,12 @@ class _ProviderDetailPageState extends ConsumerState<ProviderDetailPage> {
             ),
             if (!provider.editable) FeatureNote(l10n.engineProviderWebConfigured),
             gap,
+            if (keyStored && !_deleting)
+              WebCrossDeleteKey(
+                snapshot: snapshot,
+                provider: provider,
+                onDeleted: () => setState(() => _probe = null),
+              ),
             Center(
               child: TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: colors.danger),
