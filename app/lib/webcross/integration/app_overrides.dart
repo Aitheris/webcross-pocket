@@ -1,4 +1,6 @@
-import 'package:dsh_client/dsh_client.dart' show LocalizedText, MarketIndex;
+import 'dart:async';
+
+import 'package:dsh_client/dsh_client.dart' show AgentBackendsApi, HiveWatch, LocalizedText, MarketIndex;
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +17,9 @@ import '../../state/ask_ai.dart' show guideTargetResolverProvider;
 import '../../state/connection_state.dart'
     show activeConnectionProvider, hostNameProvider, webRtcHostLinkFactoryProvider;
 import '../state/distribution_policy.dart' show DistributionPolicy, distributionPolicyProvider;
+import '../../l10n/l10n.dart';
+import '../../state/hive_state.dart';
+import '../../state/models_state.dart' show modelCatalogProvider;
 import '../../state/hosts_state.dart' show HostRef, HostKind, activeHostProvider;
 import '../../ui/chat/widgets/attachments.dart' show sessionAttachmentOpenerProvider;
 import '../../state/mention_state.dart' show workflowMentionLookupProvider;
@@ -70,6 +75,14 @@ void registerWebCrossPageLinks() {
   registerPageLink('web-search', () => const WebCrossBrowserSearchPage());
 }
 
+// HiveWatch may report support before the desktop publishes its first snapshot.
+final _hiveDeadline = FutureProvider.autoDispose.family<void, HiveWatch>((ref, watch) {
+  final deadline = Completer<void>();
+  final timer = Timer(const Duration(seconds: 20), deadline.complete);
+  ref.onDispose(timer.cancel);
+  return deadline.future;
+});
+
 List<Override> webCrossAppOverrides() => [
   managedUpdatesProvider.overrideWith(
     (ref) => PocketUpdateClient(ref.watch(webCrossAppConfigProvider), ref.watch(operatingSystemProvider)),
@@ -81,6 +94,36 @@ List<Override> webCrossAppOverrides() => [
     return distribution == WebCrossDistribution.global ? DistributionPolicy.global : DistributionPolicy.cn;
   }),
   agentBackendsProvider.overrideWith((ref) async => null),
+  hiveDshHintProvider.overrideWith((ref) {
+    final catalog = ref.watch(modelCatalogProvider);
+    if (catalog.isLoading) return appL10n.remoteConnecting;
+    if (catalog.hasError) return appL10n.webCrossRequestFailed;
+    return catalog.value?.models.isNotEmpty == true ? null : appL10n.webCrossHiveNoModel;
+  }),
+  hiveNoticeProvider.overrideWith((ref) {
+    final connection = ref.watch(activeConnectionProvider);
+    final client = connection.value?.client;
+    if (connection.isLoading) return (message: appL10n.remoteConnecting, retry: null);
+    if (client == null) {
+      final selected = ref.watch(webCrossAccountProvider.select((state) => state.selected));
+      if (selected == null) return (message: appL10n.webCrossLinkUnavailable, retry: null);
+      final desktop = desktopControllerProvider(selected);
+      final status = ref.watch(desktop.select((state) => state.status));
+      if (status == LinkStatus.online) return (message: appL10n.webCrossAssistantUnavailable, retry: null);
+      if (status == LinkStatus.connecting || status == LinkStatus.retrying) {
+        return (message: appL10n.remoteConnecting, retry: null);
+      }
+      return (message: appL10n.webCrossLinkUnavailable, retry: () => ref.read(desktop.notifier).connect());
+    }
+    if (!client.canReachAgentBackends) return (message: appL10n.webCrossSettingsUnavailable, retry: null);
+    final view = ref.watch(hiveViewProvider(client));
+    if (!view.hasError) {
+      if (view.value?.id.isNotEmpty == true) return (message: appL10n.webCrossHiveEmpty, retry: null);
+      final watch = ref.watch(hiveWatchProvider(client));
+      if (ref.watch(_hiveDeadline(watch)).isLoading) return (message: appL10n.webCrossHiveLoading, retry: null);
+    }
+    return (message: appL10n.webCrossHiveFailed, retry: () => ref.invalidate(hiveWatchProvider(client)));
+  }),
   performanceDefaultsProvider.overrideWith(
     (ref) => PerformanceDefaults.resolve(
       ref.watch(performanceProvider),

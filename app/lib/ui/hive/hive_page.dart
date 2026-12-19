@@ -34,6 +34,7 @@ import 'hive_map.dart';
 import 'hive_news.dart';
 import 'hive_panel.dart';
 import 'hive_question.dart';
+import '../common/empty_view.dart';
 import 'hive_rooms.dart';
 import 'hive_timeline.dart';
 import 'new_room_sheet.dart';
@@ -343,7 +344,7 @@ class _HivePageState extends ConsumerState<HivePage> {
             ],
             if (news.isEmpty && model.rooms.isEmpty)
               SliverToBoxAdapter(
-                child: HiveFirstRoom(
+                child: _firstRoom(
                   nobody: live.agents == 0,
                   onNew: live.agents == 0 ? null : () => unawaited(_newRoom()),
                 ),
@@ -367,6 +368,17 @@ class _HivePageState extends ConsumerState<HivePage> {
         ),
         _panel(model, picked, device, now),
       ],
+    );
+  }
+
+  Widget _firstRoom({required bool nobody, VoidCallback? onNew}) {
+    final notice = nobody ? ref.watch(hiveNoticeProvider) : null;
+    if (notice == null) return HiveFirstRoom(nobody: nobody, onNew: onNew);
+    return EmptyView(
+      compact: true,
+      title: notice.message,
+      actionLabel: notice.retry == null ? null : context.l10n.commonRetry,
+      onAction: notice.retry,
     );
   }
 
@@ -416,7 +428,7 @@ class _HivePageState extends ConsumerState<HivePage> {
             padding: const EdgeInsets.only(bottom: 10),
             child: HiveRoomCard(room: room, model: model, now: now, onTap: () => _open(room.id)),
           ),
-        if (model.rooms.isEmpty) HiveFirstRoom(nobody: live.agents == 0),
+        if (model.rooms.isEmpty) _firstRoom(nobody: live.agents == 0),
         ?newRoom,
       ],
     );

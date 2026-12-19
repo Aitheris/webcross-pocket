@@ -42,7 +42,12 @@ final hiveWatchProvider = Provider.autoDispose.family<HiveWatch, DshClient>((ref
   return watch;
 });
 
-final _hiveViewProvider = StreamProvider.autoDispose.family<HiveHostView, DshClient>((ref, client) {
+final hiveDshHintProvider = Provider.autoDispose<String?>((ref) => null);
+
+typedef HiveNotice = ({String message, VoidCallback? retry});
+final hiveNoticeProvider = Provider.autoDispose<HiveNotice?>((ref) => null);
+
+final hiveViewProvider = StreamProvider.autoDispose.family<HiveHostView, DshClient>((ref, client) {
   final watch = ref.watch(hiveWatchProvider(client));
   final changes = StreamController<HiveHostView>();
   changes.add(watch.view);
@@ -51,8 +56,15 @@ final _hiveViewProvider = StreamProvider.autoDispose.family<HiveHostView, DshCli
     unawaited(heard.cancel());
     unawaited(changes.close());
   });
-  // Older Hosts keep no rooms: their device stays empty.
-  unawaited(watch.start().then((_) {}, onError: (Object _) {}));
+  void failed(Object error) {
+    if (!changes.isClosed) changes.addError(error);
+  }
+
+  unawaited(
+    watch.start().then((supported) {
+      if (!supported) failed(UnsupportedError('hive'));
+    }, onError: failed),
+  );
   return changes.stream;
 });
 
@@ -63,7 +75,7 @@ typedef _HiveHostClient = ({HostRef host, DshClient client});
 /// start the same way, and again whenever a pick changes.
 final _hiveDefaultsProvider = Provider.autoDispose.family<void, _HiveHostClient>((ref, target) {
   final agents = ref.watch(
-    _hiveViewProvider(target.client).select((view) => [...?view.value?.agents.map((agent) => agent.id)].join('\n')),
+    hiveViewProvider(target.client).select((view) => [...?view.value?.agents.map((agent) => agent.id)].join('\n')),
   );
   if (agents.isEmpty) return;
   final defaults = <String, ({String? model, String? mode, String? effort})>{};
@@ -113,10 +125,10 @@ final hiveAcrossBridgeProvider = Provider.autoDispose<void>((ref) {
     return;
   }
   // Listen (not watch) so view ticks do not rebuild the shell or bridge provider.
-  ref.listen(_hiveViewProvider(remote), (_, _) {});
+  ref.listen(hiveViewProvider(remote), (_, _) {});
   final local = ref.watch(localConnectionProvider.select((c) => c.value?.client));
   if (local != null && local.canReachAgentBackends) {
-    ref.listen(_hiveViewProvider(local), (_, _) {});
+    ref.listen(hiveViewProvider(local), (_, _) {});
   }
 });
 
@@ -340,7 +352,7 @@ List<HiveSource> _hiveSources(Ref ref, {required bool across}) {
   HiveSource source(HostRef host, HostConnection? connection, {required bool phone}) {
     final client = connection?.client, reach = client != null && client.canReachAgentBackends;
     if (reach) ref.watch(_hiveDefaultsProvider((host: host, client: client)));
-    final view = reach ? ref.watch(_hiveViewProvider(client)).value : null;
+    final view = reach ? ref.watch(hiveViewProvider(client)).value : null;
     final defaultModes = <String, String>{
       for (final agent in view?.agents ?? const <({String id, String label})>[])
         agent.id: ?ref.watch(agentHostDefaultsProvider((host: host, backend: agent.id)).select((d) => d.mode)),
@@ -1111,6 +1123,7 @@ String hiveSeatName(RoomSeat seat) => seat.name.isEmpty ? hiveAgentName(seat.age
 
 /// What people call an agent.
 String hiveAgentName(String id, String label) => switch (id) {
+  'dsh' when label.isNotEmpty && !label.toLowerCase().startsWith('dsh') => label,
   'dsh' || 'acp:dsh' => 'DSH',
   'claude' => 'Claude',
   'codex' => 'Codex',

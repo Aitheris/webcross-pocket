@@ -185,7 +185,6 @@ void main() {
     expect(find.text(appL10n.pluginsKeepEngineNotification), findsNothing);
   });
 
-
   for (final phase in ['notInstalled', 'installed']) {
     testWidgets('本机能力关闭时 $phase 直接进入主界面且不启动本机引擎', (tester) async {
       const channel = MethodChannel('dsh/runtime');
