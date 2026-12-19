@@ -37283,6 +37283,18 @@ class L10nJa extends L10n {
   String get webCrossAssistantSelected => '使用中';
 
   @override
+  String get webCrossHiveLoading => 'エージェントを取得中';
+
+  @override
+  String get webCrossHiveFailed => 'エージェントを取得できませんでした';
+
+  @override
+  String get webCrossHiveNoModel => '利用可能なモデルがありません';
+
+  @override
+  String get webCrossHiveEmpty => 'パソコンのエージェント設定を確認してください。';
+
+  @override
   String get webCrossSettingsUnavailable => 'This feature is unavailable on the current connection';
 
   @override
