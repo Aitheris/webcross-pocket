@@ -20,7 +20,12 @@ export class PeerServer {
   #listening;
   #dir;
 
-  constructor(peers, dataRoot) {
+  #command;
+  #script;
+
+  constructor(peers, dataRoot, command = process.execPath, script = MCP_SCRIPT) {
+    this.#command = command;
+    this.#script = script;
     this.#peers = peers;
     this.#dir = join(dataRoot, 'peers');
   }
@@ -40,7 +45,7 @@ export class PeerServer {
     await writeFile(file, JSON.stringify({ url, token }), { mode: 0o600, flag: 'wx' });
     this.#callers.set(token, caller);
     return {
-      server: { name: 'peers', command: process.execPath, args: [MCP_SCRIPT, file], trusted: true },
+      server: { name: 'peers', command: this.#command, args: [this.#script, file], trusted: true },
       bind: key => { caller.key = key; },
       end: () => {
         this.#callers.delete(token);
