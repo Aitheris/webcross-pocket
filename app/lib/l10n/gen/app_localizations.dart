@@ -68698,6 +68698,18 @@ abstract class L10n {
   /// **'通过 WebCross 账号连接'**
   String get webCrossConnectMethod;
 
+  /// No description provided for @webCrossDeleteKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除密钥'**
+  String get webCrossDeleteKey;
+
+  /// No description provided for @webCrossDeleteKeyBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'渠道配置将保留。重新填写密钥后才能使用该渠道。'**
+  String get webCrossDeleteKeyBody;
+
   /// No description provided for @webCrossPairHint.
   ///
   /// In zh, this message translates to:
