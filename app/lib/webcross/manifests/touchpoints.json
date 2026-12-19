@@ -749,7 +749,7 @@
       "path": "app/lib/ui/chat/chat_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "空白或空闲会话接入 WebCross 引导（含连接中/重连中的选择电脑次操作）。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。传递软键盘状态并配合内联编辑布局。",
+      "reason": "空白或空闲会话接入 WebCross 引导（含连接中/重连中的选择电脑次操作）。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。传递软键盘状态并配合内联编辑布局。桌面重连及自动同步期间隐藏中断提示，失败后显示手动入口。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/browser_suggestions.dart",
@@ -1376,7 +1376,7 @@
       "path": "app/lib/ui/chat/composer.dart",
       "scope": "ui",
       "module": "chat",
-      "reason": "未连接时提示连接电脑后即可发送。",
+      "reason": "未连接时提示连接电脑后即可发送，区分同步失败和正在同步。",
       "sources": [
         "app/lib/l10n/parts/webcross_zh.arb"
       ]

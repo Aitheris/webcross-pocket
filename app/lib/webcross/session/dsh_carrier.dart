@@ -87,6 +87,8 @@ class WebCrossDshCarrier extends DshCarrier implements SessionUploadCarrier {
           ? _readWorkspaceBytes(input)
           : _link.call('dsh.call', input);
       result = await (timeout == null ? request : request.timeout(timeout));
+    } on RemoteError catch (error) {
+      return RpcError(DshRemoteException(error.code, error.message, error.details));
     } on Object catch (error) {
       throw DshTransportException('WebCross assistant request failed', error);
     }
@@ -120,7 +122,7 @@ class _WebCrossMuxLink implements DshMuxLink {
 
   final DesktopLink _link;
   final Set<String> _endpoints;
-  final _streams = <String>{};
+  final _streams = <String, Timer?>{};
   StreamSubscription<DesktopLinkEvent>? _events;
   DshMuxFrameHandler? _onFrame;
   bool _closed = false;
@@ -133,10 +135,7 @@ class _WebCrossMuxLink implements DshMuxLink {
         if (_closed) return;
         switch (event) {
           case DesktopDshFrame(:final frame):
-            final id = frame['streamId'] as String;
-            if (!_streams.contains(id)) return;
-            if (frame['type'] != 'item') _streams.remove(id);
-            onFrame(frame);
+            _deliver(frame);
           case DesktopDshClosed() || DesktopDisconnected():
             unawaited(close(1000, 'Assistant connection closed'));
             onLost(const DshCarrierLostException('WebCross assistant connection closed'), null);
@@ -155,7 +154,20 @@ class _WebCrossMuxLink implements DshMuxLink {
   @override
   void open(String streamId, String endpoint, Json payload) {
     if (_closed) return;
-    _streams.add(streamId);
+    // Opening a follow only acknowledges the request. The snapshot arrives separately.
+    Timer? firstFrame;
+    if (endpoint == 'session/follow') {
+      firstFrame = Timer(const Duration(seconds: 10), () {
+        unawaited(_cancel(streamId));
+        _failStream(
+          streamId,
+          'pocket/session-snapshot-timeout',
+          'The session snapshot timed out',
+          details: const {'retryable': true},
+        );
+      });
+    }
+    _streams[streamId] = firstFrame;
     unawaited(_open(streamId, endpoint, object(payload['args'])));
   }
 
@@ -166,23 +178,45 @@ class _WebCrossMuxLink implements DshMuxLink {
     }
     try {
       await _link.call('dsh.stream.open', {'streamId': streamId, 'endpoint': endpoint, 'args': args});
-    } on Object {
-      _failStream(streamId, 'assistant-unavailable', 'The assistant stream could not open');
+    } on Object catch (error) {
+      if (!_streams.containsKey(streamId) || _streams[streamId]?.isActive == false) return;
+      if (error is RemoteError) {
+        _failStream(streamId, error.code, error.message, details: error.details);
+      } else if (error is TimeoutException) {
+        unawaited(_cancel(streamId));
+        _failStream(
+          streamId,
+          'pocket/stream-open-timeout',
+          'The assistant stream timed out',
+          details: const {'retryable': true},
+        );
+      } else {
+        _failStream(streamId, 'pocket/stream-open-failed', 'The assistant stream could not open');
+      }
     }
   }
 
-  void _failStream(String streamId, String code, String message) {
-    if (!_streams.remove(streamId)) return;
-    _onFrame?.call({
+  void _failStream(String streamId, String code, String message, {Json details = const {}}) {
+    _deliver({
       'streamId': streamId,
       'type': 'error',
-      'error': {'code': code, 'message': message},
+      'error': {'code': code, 'message': message, 'details': details},
     });
+  }
+
+  void _deliver(Json frame) {
+    final id = frame['streamId'] as String;
+    if (!_streams.containsKey(id)) return;
+    _streams[id]?.cancel();
+    if (frame['type'] != 'item') _streams.remove(id);
+    _onFrame?.call(frame);
   }
 
   @override
   void cancel(String streamId) {
-    if (_streams.remove(streamId)) unawaited(_cancel(streamId));
+    if (!_streams.containsKey(streamId)) return;
+    _streams.remove(streamId)?.cancel();
+    unawaited(_cancel(streamId));
   }
 
   Future<void> _cancel(String streamId) async {
@@ -201,11 +235,11 @@ class _WebCrossMuxLink implements DshMuxLink {
   void endUplink(String streamId) => unawaited(_send(streamId, done: true));
 
   Future<void> _send(String streamId, {required bool done, Object? value}) async {
-    if (!_streams.contains(streamId)) return;
+    if (!_streams.containsKey(streamId)) return;
     try {
       await _link.call('dsh.stream.send', {'streamId': streamId, 'done': done, if (!done) 'value': value});
     } on Object {
-      if (!_streams.contains(streamId)) return;
+      if (!_streams.containsKey(streamId)) return;
       unawaited(_cancel(streamId));
       _failStream(streamId, 'terminal/unavailable', 'The terminal attachment closed');
     }
@@ -215,8 +249,11 @@ class _WebCrossMuxLink implements DshMuxLink {
   Future<void> close(int code, String reason) async {
     if (_closed) return;
     _closed = true;
+    for (final timer in _streams.values) {
+      timer?.cancel();
+    }
     await _events?.cancel();
-    final ids = _streams.toList(growable: false);
+    final ids = _streams.keys.toList(growable: false);
     _streams.clear();
     await Future.wait(ids.map(_cancel));
   }
