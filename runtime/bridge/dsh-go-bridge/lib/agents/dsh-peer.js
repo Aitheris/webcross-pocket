@@ -9,9 +9,8 @@ const CALLS = 8;
 const textOf = content => (Array.isArray(content) ? content : []).filter(part => part.type === 'text').map(part => part.text).join('');
 
 /** `getPeers` may open the hub; `wanted()` says whether there is anybody else to talk to. */
-export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerDefaults, agentId = 'dsh' }) {
+export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerDefaults, agentId = 'dsh', label = agentId === 'dsh-desktop' ? 'DSH Desktop' : 'DSH' }) {
   const PREFIX = agentId + '/';
-  const label = agentId === 'dsh-desktop' ? 'DSH Desktop' : 'DSH';
   const keyOf = session => PREFIX + session.id;
   let peers, numbered = 0;
   const asked = new Map(); // session key -> what it waits for the person to decide (asks.js)
@@ -24,8 +23,11 @@ export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerD
   const defaultsOf = () => (typeof peerDefaults === 'function' ? peerDefaults() : peerDefaults);
   const asksOf = key => asked.get(key) ?? asked.set(key, new Asks(() => peers?.asking())).get(key);
   const agents = () => ctx.get('agents'), controller = () => ctx.get('sessionController');
-  const liveAgent = key => agents()?.get(key.slice(PREFIX.length));
   const belongs = agent => agent.session.header.origin !== 'subagent' && !skips(agent);
+  const liveAgent = key => {
+    const agent = agents()?.get(key.slice(PREFIX.length));
+    return agent && belongs(agent) ? agent : undefined;
+  };
 
   const ensureAgent = async key => {
     const existing = liveAgent(key);
