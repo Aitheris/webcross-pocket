@@ -41288,6 +41288,18 @@ class L10nEs extends L10n {
   String get webCrossAssistantSelected => 'En uso';
 
   @override
+  String get webCrossHiveLoading => 'Cargando agentes';
+
+  @override
+  String get webCrossHiveFailed => 'No se pudieron cargar los agentes';
+
+  @override
+  String get webCrossHiveNoModel => 'Sin modelos disponibles';
+
+  @override
+  String get webCrossHiveEmpty => 'Revisa la configuración de los agentes en el ordenador.';
+
+  @override
   String get webCrossSettingsUnavailable => 'This feature is unavailable on the current connection';
 
   @override
