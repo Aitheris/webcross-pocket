@@ -1994,6 +1994,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final remoteStatus = local ? null : watchHostStatus(ref, host, showRelayPath: true);
     // The link and the conversation recover separately, even on the same client.
     final linkReady = remoteStatus?.tone == StatusTone.ok;
+    final pocket = host.kind == HostKind.webrtc;
+    final syncFailed = chat?.streamLost == true && chat?.resyncing != true;
+    final showSyncBanner = connected && chat?.controlReady == false && (!pocket || linkReady && syncFailed);
     // The live region reads out what is waiting, or how the turn ended.
     final spoken = approval != null
         ? approvalText(approval)
@@ -2104,6 +2107,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final modelDefaultWarning = sessionId != null && chat?.error == null && (chat?.defaultModelSaveFailed ?? false);
     final error = sessionId == null
         ? _localError?.text
+        : pocket && chat?.syncError != null && chat?.error == chat?.syncError
+        ? null
         : chat?.error ?? (modelDefaultWarning ? l10n.engineModelDefaultSaveFailed : null);
     final errorDetail = sessionId == null ? _localError?.detail : chat?.errorDetail;
     // An error wins the slot; a notice shows when there is none.
@@ -2339,7 +2344,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                       duration: AppMotion.of(context, AppMotion.standard),
                       curve: AppMotion.std,
                       alignment: Alignment.bottomCenter,
-                      child: connected && sessionId != null && !(chat?.controlReady ?? true)
+                      child: showSyncBanner && sessionId != null
                           ? Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: ErrorBanner(
@@ -2553,7 +2558,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           // The page's context: Scaffold drops the keyboard inset below.
                           maxLines: Composer.linesFor(context),
                           focusNode: _focus,
-                          connected: connected,
+                          connected: connected && (!pocket || linkReady),
+                          syncFailed: pocket && syncFailed,
                           running: chat?.running ?? false,
                           stopping: chat?.stopping ?? false,
                           sessionReady: chat?.controlReady ?? true,
