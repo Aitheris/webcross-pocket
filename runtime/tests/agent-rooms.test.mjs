@@ -1648,7 +1648,9 @@ test('session deletion hook and forgetDshSession clear hive seat handles in memo
   });
   const fakeCtx = { on() {}, get() {}, provide() {}, inject() {}, effect() {}, logger: { warn() {} } };
   const host = mountAgentHost(fakeCtx);
+  assert.equal(host.peekHub(), undefined);
   assert.equal(await host.forgetDshSession('any-session'), 0);
+  assert.equal(host.peekHub(), undefined);
   assert.equal(existsSync(join(emptyHome, 'dsh-go', 'agents', 'hive', 'rooms.jsonl')), false);
 });
 
