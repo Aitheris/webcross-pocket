@@ -311,6 +311,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     sessionId: () => ref.read(currentSessionProvider),
     localSessions: () => ref.read(sessionsProvider.future),
     recents: ref.read(mentionRecentsProvider),
+    workflowLookup: () async => await ref.read(workflowMentionLookupProvider)?.call() ?? const [],
     backend: () => 'dsh',
     pluginSources: () => ref.read(nativeComposerMentionsProvider('dsh')),
     pluginTitleOf: (pkg) => ref.read(nativePluginTitleProvider(pkg)),
@@ -2314,7 +2315,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       if (next != null) scheduleMicrotask(_takeCompose);
     });
     if (sessionId != null) {
-      ref.listen(chatProvider(sessionId).select((s) => s.controlReady && !s.resyncing), (_, ready) {
+      ref.listen(chatProvider(sessionId).select((s) => s.controlReady && !s.syncing), (_, ready) {
         if (!ready) _readAfter = null;
       });
       ref.listen(chatProvider(sessionId).select((s) => s.running), (previous, running) {
@@ -2370,6 +2371,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final retryRemote = sessionId != null && !idleBlank && watchHostRetry(ref, host);
     // The link and the conversation recover separately, even on the same client.
     final linkReady = remoteStatus?.tone == StatusTone.ok;
+    final pocket = host.kind == HostKind.webrtc;
+    final resyncing = sessionId != null && ref.watch(chatProvider(sessionId).select((s) => s.resyncing));
+    final syncFailed = chat?.streamLost == true && !resyncing;
+    final showSyncBanner = connected && chat?.controlReady == false && (!pocket || linkReady && syncFailed);
     // The live region reads out what is waiting, or how the turn ended.
     final spoken = approval != null
         ? approvalText(approval)
@@ -2575,7 +2580,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                       ? mergedEmptyStateSuggestions(
                                           context,
                                           ref,
-                                          defaults: defaultSuggestions,
+                                          defaults: webCrossSuggestions(l10n),
                                           backend: 'dsh',
                                           sessionId: sessionId,
                                         )
@@ -2755,7 +2760,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                       duration: AppMotion.of(context, AppMotion.standard),
                       curve: AppMotion.std,
                       alignment: Alignment.bottomCenter,
-                      child: sessionId != null && (retryRemote || connected && !(chat?.controlReady ?? true))
+                      child: sessionId != null && (retryRemote || showSyncBanner)
                           ? Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: ChatSyncBanner(
@@ -3004,7 +3009,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           controller: _input,
                           groupId: _composerGroup,
                           focusNode: _focus,
-                          connected: connected,
+                          connected: connected && (!pocket || linkReady),
+                          syncFailed: pocket && syncFailed,
                           running: chat?.running ?? false,
                           runningHint: queueDuringTurn ? l10n.agentRunningHintQueue : null,
                           stopping: chat?.stopping ?? false,

@@ -538,7 +538,7 @@ class DesktopLink {
       if (frame['ok'] == true) {
         request.complete((value: object(frame['value']), bytes: packet.bytes));
       } else {
-        request.completeError(RemoteError(string(frame, 'code')));
+        request.completeError(RemoteError.fromFrame(frame));
       }
     } catch (_) {
       _end(DesktopLinkFailure.synchronization);
@@ -553,7 +553,7 @@ class DesktopLink {
 
   Future<PocketPacket> callBinary(String method, [Json input = const {}, Uint8List? bytes]) async {
     if (!isOpen || (!relay && _rpc?.state != RTCDataChannelState.RTCDataChannelOpen)) {
-      throw const RemoteError('desktop-disconnected');
+      throw const RemoteError.disconnected();
     }
     final id = newWireId();
     final args = input['args'];
@@ -580,7 +580,7 @@ class DesktopLink {
   }
 
   Future<void> _sendRequest(Json payload, Uint8List? bytes) async {
-    if (_closed) throw const RemoteError('desktop-disconnected');
+    if (_closed) throw const RemoteError.disconnected();
     for (final frame in _outgoing.encode(payload, bytes)) {
       if (relay) {
         _relay!.send(frame);
@@ -618,7 +618,7 @@ class DesktopLink {
     _signalWatchdog?.cancel();
     if (!_connected.isCompleted) _connected.complete();
     for (final request in _requests.values) {
-      request.completeError(const RemoteError('desktop-disconnected'));
+      request.completeError(const RemoteError.disconnected());
     }
     _requests.clear();
     _incoming.reset();

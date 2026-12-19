@@ -74,6 +74,7 @@ class Composer extends StatefulWidget {
     this.busy = false,
     this.stopping = false,
     this.sessionReady = true,
+    this.syncFailed = false,
     this.accessory,
     this.leading,
     this.tray,
@@ -123,6 +124,7 @@ class Composer extends StatefulWidget {
 
   /// Ordinary send/stop controls require an applied session snapshot.
   final bool sessionReady;
+  final bool syncFailed;
   final VoidCallback onSend;
   final VoidCallback onStop;
 
@@ -674,6 +676,8 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
               _ =>
                 !widget.connected
                     ? l10n.webCrossConnectToSend
+                    : widget.syncFailed
+                    ? l10n.stateChatSyncRequired
                     : !widget.sessionReady
                     ? widget.placeholder ?? themeHint ?? l10n.chatComposerHint
                     : widget.waitHint ??
