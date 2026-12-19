@@ -42,7 +42,22 @@ T field<T>(Json json, String key) => json[key] as T;
 List<T> rows<T>(Json json, String key, T Function(Json) parse) => List.unmodifiable(objects(json, key).map(parse));
 
 class RemoteError implements Exception {
-  const RemoteError(this.code, [this.status]);
+  const RemoteError(this.code, [this.status]) : message = code, details = const {};
+
+  const RemoteError.disconnected()
+    : code = 'desktop-disconnected',
+      status = null,
+      message = 'The computer is disconnected',
+      details = const {'retryable': true};
+
+  RemoteError.fromFrame(Json frame)
+    : code = string(frame, 'code'),
+      status = null,
+      message = frame['message'] == null ? string(frame, 'code') : string(frame, 'message'),
+      details = frame['details'] == null ? const {} : object(frame['details']);
+
+  final String message;
+  final Json details;
 
   final String code;
   final int? status;

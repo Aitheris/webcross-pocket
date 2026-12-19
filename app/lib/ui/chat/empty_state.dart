@@ -343,8 +343,6 @@ class ChatEmptyState extends StatelessWidget {
 
     // One slot under the subtitle: the primary pill or the workspace chip,
     // the same height, swapped in place.
-    final idleLabel = idle?.label;
-    final idleTap = idle?.onTap;
     final Widget? slot = retry != null
         ? EmptyPrimaryPill(key: const ValueKey('reconnect'), label: l10n.viewEmptyReconnect, onTap: retry)
         : idle != null &&

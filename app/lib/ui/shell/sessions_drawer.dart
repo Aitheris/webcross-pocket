@@ -233,10 +233,8 @@ class SessionsDrawer extends ConsumerWidget {
         trailing: switcher ? null : _ViewOptionsKey(onClose: onClose, besideSearch: true),
       ),
       /* Pocket 隐藏外部 Agent 入口。
-      /* Pocket 隐藏外部 Agent 入口。
       // Whose conversations the list below is.
       AgentEngineBar(onLeave: onClose),
-      */
       */
       if (!selecting) WebCrossDrawerLinks(onOpen: onOpen),
       // 伙伴小屋 has a fixed place here, whatever list or host is showing.
@@ -249,6 +247,7 @@ class SessionsDrawer extends ConsumerWidget {
             Future<void>.delayed(AppMotion.slow, onClose);
           },
         ),
+      */
       if (!selecting) NativeDrawerShortcuts(onClose: onClose),
       // The workspace switcher (once the host's workspace list has
       // arrived) and the list's options, then the status filters. With no
