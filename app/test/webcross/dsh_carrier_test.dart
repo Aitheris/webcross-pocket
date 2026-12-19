@@ -38,7 +38,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../chat/support/harness.dart' show tinyPng;
-import '../chat/support/session_sync_host.dart' show waitSync;
+import '../chat/support/session_sync_host.dart' show syncSnapshot, waitSync;
 import '../phone/support.dart' show FixedActiveHost;
 import '../shell/golden_harness.dart' show goldenApp;
 
@@ -150,6 +150,35 @@ class _AssistantLink extends DesktopLink {
       };
     }
     return {};
+  }
+}
+
+class _InterruptedLink extends _AssistantLink {
+  _InterruptedLink(this.failure, {this.failAt = 1, this.rpc = false, this.details})
+    : super(followSnapshot: syncSnapshot(2));
+
+  final String failure;
+  final int failAt;
+  final bool rpc;
+  final Json? details;
+  int attempts = 0;
+
+  @override
+  Future<Json> call(String method, [Json input = const {}]) async {
+    if (method == 'dsh.stream.open' && input['endpoint'] == 'session/follow') {
+      attempts++;
+      if (failure == 'always-silent' || failure == 'silent' && attempts == failAt) {
+        requests.add((method, input));
+        return {};
+      }
+      if (attempts != failAt) return super.call(method, input);
+      if (failure == 'timeout') throw TimeoutException('opening follow');
+      final error = {'code': failure, 'message': 'stream interrupted', if (details != null) 'details': details};
+      if (rpc) throw RemoteError.fromFrame(error);
+      frames.add(DesktopDshFrame({'type': 'error', 'streamId': input['streamId'], 'error': error}));
+      return {};
+    }
+    return super.call(method, input);
   }
 }
 
@@ -545,6 +574,149 @@ void main() {
     );
     await expectLater(client.prompt('child', '', fileReceiptIds: ['staged']), throwsA(isA<DshProtocolException>()));
     expect(link.requests, isEmpty);
+  });
+
+  test('桌面重连后首次订阅暂不可用，当前会话自动恢复并重新允许发送', () async {
+    final link = _InterruptedLink('assistant-unavailable', failAt: 2, details: {'retryable': true});
+    addTearDown(link.frames.close);
+    final container = ProviderContainer.test(
+      overrides: [
+        ...webCrossAppOverrides(),
+        activeHostProvider.overrideWith(() => FixedActiveHost(const HostRef.webrtc('paired'))),
+        webCrossAccountProvider.overrideWith(_FileAccount.new),
+        desktopControllerProvider(_pairedComputer).overrideWith(() => _FileDesktop(DesktopRepository(link))),
+      ],
+    );
+    final chat = chatProvider('S');
+    container.listen(chat, (_, _) {});
+    await waitSync(() => link.attempts == 1 && container.read(chat).controlReady, '首次同步');
+    link.frames.add(const DesktopDshClosed());
+    await waitSync(() => link.attempts == 3 && container.read(chat).controlReady, '重连同步');
+    expect(container.read(chat).streamLost, isFalse);
+    expect(link.requests.any((request) => request.$2['endpoint'] == 'session/prompt'), isFalse);
+  });
+
+  testWidgets('重连后会话首帧超时只重订当前流，忽略迟到快照且空闲时不重试', (tester) async {
+    final link = _InterruptedLink('silent', failAt: 2);
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {r'$events', 'session/follow'}));
+    final snapshots = <SessionSnapshotEvent>[];
+    final watch = client.watch('S').listen((event) {
+      if (event is SessionSnapshotEvent) snapshots.add(event);
+    });
+    await tester.pump();
+    expect(snapshots, hasLength(1));
+    link.frames.add(const DesktopDshClosed());
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(link.attempts, 2);
+    final generation = client.mux.generation;
+    final id = link.requests.lastWhere((r) => r.$2['endpoint'] == 'session/follow').$2['streamId'];
+    final cancels = link.requests.where((r) => r.$1 == 'dsh.stream.cancel' && r.$2['streamId'] == id);
+    await tester.pump(const Duration(seconds: 8));
+    expect(cancels, isEmpty);
+    await tester.pump(const Duration(seconds: 2));
+    expect(cancels, hasLength(1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(link.attempts, 3);
+    expect(snapshots, hasLength(2));
+    link.frames.add(DesktopDshFrame({'type': 'item', 'streamId': id, 'value': syncSnapshot(1)}));
+    await tester.pump(const Duration(minutes: 11));
+    expect(snapshots, hasLength(2));
+    expect(link.attempts, 3);
+    expect(client.mux.generation, same(generation));
+    expect(link.requests.any((r) => r.$2['endpoint'] == 'session/prompt'), isFalse);
+    await tester.runAsync(watch.cancel);
+    await tester.runAsync(client.close);
+    await tester.runAsync(link.frames.close);
+  });
+
+  testWidgets('连续缺少会话首帧时沿用上游重试上限', (tester) async {
+    final link = _InterruptedLink('always-silent');
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {r'$events', 'session/follow'}));
+    final errors = <Object>[];
+    client.watch('S').listen((_) {}, onError: errors.add);
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 2));
+    expect(link.attempts, 6);
+    expect(errors.single, isA<DshRemoteException>().having((e) => e.code, 'code', 'pocket/session-snapshot-timeout'));
+    expect(link.requests.where((r) => r.$1 == 'dsh.stream.cancel'), hasLength(6));
+    expect(client.mux.state, DshConnectionState.connected);
+    await tester.runAsync(client.close);
+    await tester.runAsync(link.frames.close);
+  });
+
+  testWidgets('主动取消或关闭连接后不再触发会话首帧超时', (tester) async {
+    final link = _InterruptedLink('always-silent');
+    final carrier = WebCrossDshCarrier(link, {'session/follow'});
+    final mux = await carrier.openLink(const MuxOptions());
+    mux.start(onFrame: (_) => fail('收到已取消的会话帧'), onLost: (_, _) => fail('连接意外中断'));
+    for (final id in ['a', 'b']) {
+      mux.open(id, 'session/follow', {'args': <String, Object?>{}});
+    }
+    mux.cancel('a');
+    await tester.runAsync(() => mux.close(1000, 'done'));
+    await tester.pump(const Duration(seconds: 15));
+    expect(link.requests.where((r) => r.$1 == 'dsh.stream.cancel').map((r) => r.$2['streamId']), ['a', 'b']);
+    await tester.runAsync(link.frames.close);
+  });
+
+  for (final rpc in [true, false]) {
+    final channel = rpc ? '请求拒绝' : '流错误';
+    for (final (code, details) in <(String, Json?)>[
+      ('desktop-busy', {'retryable': true}),
+      ('assistant-unavailable', null),
+      ('assistant-unavailable', {'retryable': false, 'reason': 'stopped'}),
+      ('session/format-unsupported', null),
+      ('request-failed', null),
+      ('pocket/packet-too-large', null),
+    ]) {
+      test('会话订阅保留$channel 的错误信息并遵循重试标记 $code $details', () async {
+        final link = _InterruptedLink(code, rpc: rpc, details: details);
+        final client = DshClient.withCarrier(WebCrossDshCarrier(link, {r'$events', 'session/follow'}));
+        addTearDown(link.frames.close);
+        addTearDown(client.close);
+        final snapshot = client.watch('S').firstWhere((event) => event is SessionSnapshotEvent);
+        if (details?['retryable'] == true) {
+          expect(await snapshot.timeout(const Duration(seconds: 4)), isA<SessionSnapshotEvent>());
+          expect(link.attempts, 2);
+        } else {
+          await expectLater(
+            snapshot,
+            throwsA(
+              isA<DshRemoteException>()
+                  .having((e) => e.code, 'code', code)
+                  .having((e) => e.message, 'message', 'stream interrupted')
+                  .having((e) => e.details, 'details', details ?? const {}),
+            ),
+          );
+          expect(link.attempts, 1);
+        }
+        expect(link.requests.any((request) => request.$2['endpoint'] == 'session/prompt'), isFalse);
+      });
+    }
+  }
+
+  test('会话订阅打开超时后自动恢复', () async {
+    final link = _InterruptedLink('timeout');
+    final client = DshClient.withCarrier(WebCrossDshCarrier(link, {r'$events', 'session/follow'}));
+    addTearDown(link.frames.close);
+    addTearDown(client.close);
+    final snapshot = client.watch('S').firstWhere((event) => event is SessionSnapshotEvent);
+    expect(await snapshot.timeout(const Duration(seconds: 4)), isA<SessionSnapshotEvent>());
+    expect(link.attempts, 2);
+  });
+
+  test('普通请求保留桌面拒绝原因', () async {
+    const details = {'retryable': true, 'limit': 8};
+    final link = _AssistantLink(
+      onDshCall: (_) => throw RemoteError.fromFrame({'code': 'desktop-busy', 'message': 'busy', 'details': details}),
+    );
+    addTearDown(link.frames.close);
+    final carrier = WebCrossDshCarrier(link, {'session/list'});
+    final result = await carrier.call('session/list', {}) as RpcError;
+    expect(result.error.code, 'desktop-busy');
+    expect(result.error.message, 'busy');
+    expect(result.error.details, details);
   });
 
   test('原生客户端通过已验证的桌面连接读取会话并收取、关闭事件流', () async {

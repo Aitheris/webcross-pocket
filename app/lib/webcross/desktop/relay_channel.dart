@@ -91,7 +91,7 @@ class RelayChannel {
   }
 
   void send(Uint8List frame) {
-    if (_closed) throw const RemoteError('desktop-disconnected');
+    if (_closed) throw const RemoteError.disconnected();
     _socket!.add(_noise!.encrypt(frame));
   }
 
