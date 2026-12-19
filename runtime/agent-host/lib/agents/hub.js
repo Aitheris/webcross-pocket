@@ -272,7 +272,7 @@ export class AgentHub {
       this.#peers = new Peers([this.#driver(), ...peers], { logger });
       this.#peerDefaults = new PeerDefaults(dataRoot);
       this.#dshAgent = !peers.some(driver => driver.owns('dsh/'));
-      this.#peerServer = new PeerServer(this.#peers, dataRoot);
+      this.#peerServer = new PeerServer(this.#peers, dataRoot, nodeExecutable, peerScript);
       this.#peers.rooms = new Rooms({ node: this.node, peers: this.#peers, dataRoot, logger, phone: this.#phone });
       this.#peers.folder = path => this.#folder(path);
       this.#neighbours = new Neighbours({ node: this.node, peers: this.#peers, rooms: this.#peers.rooms, logger });

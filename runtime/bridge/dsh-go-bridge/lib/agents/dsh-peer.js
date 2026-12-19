@@ -11,7 +11,7 @@ const CALLS = 8;
 const textOf = content => (Array.isArray(content) ? content : []).filter(part => part.type === 'text').map(part => part.text).join('');
 
 /** `getPeers` may open the hub; `wanted()` says whether there is anybody else to talk to. */
-export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerDefaults }) {
+export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerDefaults, label }) {
   let peers, numbered = 0;
   const asked = new Map(); // session key -> what it waits for the person to decide (asks.js)
   const held = new Map(); // ask id -> { key, kind, settle }
@@ -21,8 +21,11 @@ export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerD
   const defaultsOf = () => (typeof peerDefaults === 'function' ? peerDefaults() : peerDefaults);
   const asksOf = key => asked.get(key) ?? asked.set(key, new Asks(() => peers?.asking())).get(key);
   const agents = () => ctx.get('agents'), controller = () => ctx.get('sessionController');
-  const liveAgent = key => agents()?.get(key.slice(PREFIX.length));
   const belongs = agent => agent.session.header.origin !== 'subagent' && !skips(agent);
+  const liveAgent = key => {
+    const agent = agents()?.get(key.slice(PREFIX.length));
+    return agent && belongs(agent) ? agent : undefined;
+  };
 
   ctx.on('agent/created', ({ agent }) => {
     if (!belongs(agent) || !wanted()) return;
@@ -93,7 +96,7 @@ export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerD
 
   const describe = agent => {
     const key = keyOf(agent.session), asks = asked.get(key)?.list() ?? [];
-    return { key, agent: 'dsh', label: 'DSH', title: null, cwd: agent.session.header.cwd, busy: agent.status !== 'idle', mode: modeOf(key), ...(asks.length > 0 ? { waiting: true, asks } : {}) };
+    return { key, agent: 'dsh', label: label ?? 'DSH', title: null, cwd: agent.session.header.cwd, busy: agent.status !== 'idle', mode: modeOf(key), ...(asks.length > 0 ? { waiting: true, asks } : {}) };
   };
   const settleBypass = key => {
     for (const entry of [...held.values()]) {
@@ -102,7 +105,7 @@ export function mountDshPeer(ctx, { getPeers, wanted, skips = () => false, peerD
   };
   const driver = {
     owns: key => key.startsWith(PREFIX),
-    agents: async () => (controller() ? [{ id: 'dsh', label: 'DSH, the DeepSeek agent of this host' }] : []),
+    agents: async () => (controller() ? [{ id: 'dsh', label: label ?? 'DSH, the DeepSeek agent of this host' }] : []),
     // A session that is not loaded is verified before reuse so a deleted handle opens afresh.
     open: async (_agent, cwd, sessionId, { mode } = {}) => {
       if (sessionId && !liveAgent(PREFIX + sessionId) && typeof controller()?.resolveAgent === 'function') {

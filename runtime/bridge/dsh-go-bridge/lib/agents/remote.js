@@ -66,7 +66,7 @@ function owner(ctx) {
   return peer;
 }
 
-export function createAgentRemote(ctx, { getHub }) {
+export function createAgentRemote(ctx, { getHub, prepareRequest }) {
   const service = {
     ctx,
     async call(request, signal) {
@@ -75,7 +75,9 @@ export function createAgentRemote(ctx, { getHub }) {
         if (signal?.aborted) throw new AgentError('cancelled', 'agent command was cancelled before dispatch');
         // Frames from a linked node (hive/node.js); the other direction is its watch.
         if (request?.op === 'frames') return { ok: true, result: takeFrames(getHub(), request) };
-        return await runAgentCommand(createAgentCommands(getHub()), request);
+        const hub = getHub();
+        const command = prepareRequest ? await prepareRequest(request, hub) : request;
+        return await runAgentCommand(createAgentCommands(hub), command);
       } catch (error) { return { ok: false, error: agentFailure(error) }; }
     },
     watch(request, signal) {
@@ -124,8 +126,8 @@ export function mountAgentHost(ctx, { hub: injected, skips, getPluginMcpServers,
     dsh.use(hub.peers);
     return hub;
   };
-  const dsh = mountDshPeer(ctx, { getPeers: () => getHub().peers, peerDefaults: () => getHub().peerDefaults, wanted: () => anyAgentInstalled(dataRoot), skips });
-  ctx.provide(SERVICE, createAgentRemote(ctx, { getHub }));
+  const dsh = mountDshPeer(ctx, { label: dshLabel, getPeers: () => getHub().peers, peerDefaults: () => getHub().peerDefaults, wanted, skips });
+  ctx.provide(SERVICE, createAgentRemote(ctx, { getHub, prepareRequest }));
   ctx.inject(['typert'], registryCtx => { registryCtx.get('typert').register(AGENT_REMOTE_METADATA); });
   ctx.effect(() => async () => {
     disposed = true;
