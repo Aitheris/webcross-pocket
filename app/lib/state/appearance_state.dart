@@ -425,7 +425,7 @@ final activeThemeFontsProvider = Provider<Map<String, String>>((ref) {
 final defaultThemePaletteProvider = Provider<ThemePack?>((_) => null);
 
 /// 应用和外观预览使用的主题包。用户启用的主题包优先。
-final effectiveThemePackProvider = Provider<ThemePack?>((ref) {
+final appearanceThemePackProvider = Provider<ThemePack?>((ref) {
   final pack = ref.watch(activeThemePackProvider);
   if (pack != null) return pack;
 
@@ -445,7 +445,7 @@ final effectiveThemePackProvider = Provider<ThemePack?>((ref) {
 final accentProvider = Provider<AppAccent>((ref) {
   final previewing = ref.watch(themePreviewOverrideProvider) != null;
   final s = ref.watch(appearanceProvider);
-  final themePack = ref.watch(effectiveThemePackProvider);
+  final themePack = ref.watch(appearanceThemePackProvider);
   if (themePack != null) {
     final packAccent = AppAccent.fromThemePack(themePack);
     if (s.loaded && !previewing) unawaited(_publishNotifyColor(packAccent));

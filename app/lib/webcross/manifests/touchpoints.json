@@ -185,7 +185,7 @@
       "path": "app/lib/app.dart",
       "scope": "ui",
       "module": "theme",
-      "reason": "应用根节点将当前有效主题包传入原有构建器。停用伙伴后台任务与悬浮窗启动。",
+      "reason": "沿用上游主题预览和配置文件的优先级，接入 WebCross 默认配色。停用伙伴后台任务与悬浮窗启动。",
       "sources": [
         "app/lib/webcross/theme/palette.dart"
       ]
@@ -239,7 +239,7 @@
       "path": "app/lib/ui/shell/sessions_drawer.dart",
       "scope": "ui",
       "module": "workspace",
-      "reason": "在抽屉搜索框下挂载任务和网页操控入口，复用原有侧栏导航回调。空会话列表在适用时展示 WebCross 登录、电脑选择或带连接动效的提示。隐藏本机引擎、网页模式切换入口和外部 Agent 切换栏，保留远程主机切换和网络详情。停用会话抽屉中的伙伴小屋入口和 DeepSeek 账号通知。",
+      "reason": "在抽屉搜索框下挂载任务和网页操控入口，复用原有侧栏导航回调。空会话列表在适用时展示 WebCross 登录、电脑选择或带连接动效的提示，并在连接中/重连中提供选择电脑次操作。隐藏本机引擎、网页模式切换入口和外部 Agent 切换栏，保留远程主机切换和网络详情。停用会话抽屉中的伙伴小屋入口和 DeepSeek 账号通知。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/integration/app_overrides.dart"
@@ -505,14 +505,14 @@
       "path": "app/lib/ui/remote/remote_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "在原位置注释隐藏 DSH Remote 账号区、主机列表、刷新按钮、扫码配对区和第三方控制台，隐藏 SSH 主机管理区，展示 WebCross 账号关联电脑说明并保留设备入口。当前主机标题仅显示电脑名称，保留连接状态。",
+      "reason": "在原位置注释隐藏 DSH Remote 账号区、主机列表、刷新按钮、扫码配对区和第三方控制台，隐藏 SSH 主机管理区，展示 WebCross 账号关联电脑说明并保留设备入口。已登录时内联挂载 WebCross 电脑切换与断开列表。当前主机标题仅显示电脑名称，保留连接状态。",
       "sources": ["app/lib/webcross/integration/entrypoints.dart"]
     },
     {
       "path": "app/lib/ui/remote/host_switcher.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "切换主机面板只在有可显示主机时渲染列表分组，避免隐藏本机运行时时留下空卡片。停用主机切换面板中的伙伴与外部 Agent 入口。连接入口仅提示通过 WebCross 账号连接电脑。提供不依赖蜂巢的桌面助手切换入口。",
+      "reason": "切换主机面板在已登录 WebCross 账号时直接平铺电脑列表（含切换、中转/直连和断开连接）并显示管理主机；仅在有可显示主机时渲染原有列表分组，避免隐藏本机运行时时留下空卡片。停用主机切换面板中的伙伴与外部 Agent 入口。未连接且未登录时入口仅提示通过 WebCross 账号连接电脑。提供不依赖蜂巢的桌面助手切换入口。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/integration/app_overrides.dart",
@@ -761,7 +761,7 @@
       "path": "app/lib/ui/chat/empty_state.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "允许空会话的主要操作与可选次操作使用自定义文案和回调，供登录或电脑选择引导复用；将默认鲸尾主视觉统一替换为带眨眼动效的 WebCross 浏览器上半部图标。排除 Pocket 已停用的伙伴与桌宠提示。",
+      "reason": "允许空会话的主要操作与可选次操作使用自定义文案和回调，供登录、重连或电脑选择引导复用；将默认鲸尾主视觉统一替换为带眨眼动效的 WebCross 浏览器上半部图标。排除 Pocket 已停用的伙伴与桌宠提示。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/common/webcross_hero_mark.dart"

@@ -8,7 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../../webcross/protocol/workflow_reference.dart';
 
 /// What a reference points at.
-enum MentionKind { file, folder, session, plugin }
+enum MentionKind { file, folder, session, plugin, workflow }
 
 /// Canonical inline plugin mention token: `@[Label](dsh-plugin:<ref>)`.
 final RegExp pluginMentionPattern = RegExp(r'@\[((?:\\.|[^\]\\\n])+)\]\(dsh-plugin:([^)\s]+)\)');
@@ -131,9 +131,9 @@ List<MentionToken> parseMessageMentions(String text, {Iterable<String> labels = 
     tokens.add(MentionToken(start: m.start, end: m.end, kind: MentionKind.session, label: unescapeMentionLabel(m[1]!)));
   }
   for (final m in pluginMentionPattern.allMatches(text)) {
+    if (!free(m.start, m.end)) continue;
     tokens.add(MentionToken(start: m.start, end: m.end, kind: MentionKind.plugin, label: unescapeMentionLabel(m[1]!)));
   }
-  bool free(int start, int end) => !tokens.any((t) => t.start < end && start < t.end);
 
   final known = labels.where((l) => l.isNotEmpty).toList()..sort((a, b) => b.length.compareTo(a.length));
   if (known.isNotEmpty) {

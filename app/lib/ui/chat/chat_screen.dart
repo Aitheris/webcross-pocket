@@ -247,6 +247,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     sessionId: () => ref.read(currentSessionProvider),
     localSessions: () => ref.read(sessionsProvider.future),
     recents: ref.read(mentionRecentsProvider),
+    workflowLookup: () async => await ref.read(workflowMentionLookupProvider)?.call() ?? const [],
     backend: () => 'dsh',
     pluginSources: () => ref.read(nativeComposerMentionsProvider('dsh')),
     pluginTitleOf: (pkg) => ref.read(nativePluginTitleProvider(pkg)),
@@ -504,6 +505,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       // Pocket uses the desktop model configuration.
       /*
       if (mounted) ref.read(balanceProvider.notifier).refresh();
+      */
       if (mounted) {
         if (ref.read(currentSessionProvider) case final sid?) {
           emitNativeSessionOpened(ref, sessionId: sid, backend: 'dsh');
@@ -2266,7 +2268,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                       ? mergedEmptyStateSuggestions(
                                           context,
                                           ref,
-                                          defaults: defaultSuggestions,
+                                          defaults: webCrossSuggestions(l10n),
                                           backend: 'dsh',
                                           sessionId: sessionId,
                                         )

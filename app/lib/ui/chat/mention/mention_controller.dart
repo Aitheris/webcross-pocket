@@ -276,7 +276,10 @@ class MentionPickerController extends ChangeNotifier {
     ).catchError((Object _) => (sections: const <MentionSection>[], cwd: null as String?));
     final workflowItems = workflows == null ? const <MentionItem>[] : _workflowItems(await workflows, q.query);
     if (generation != _generation) return;
-    _builtinSections = result.sections;
+    _builtinSections = [
+      ...result.sections,
+      if (workflowItems.isNotEmpty) MentionSection(appL10n.botsGlyphWorkflow, workflowItems),
+    ];
     _lastCwd = result.cwd;
     _builtinLoading = false;
     _rebuildSections(q);

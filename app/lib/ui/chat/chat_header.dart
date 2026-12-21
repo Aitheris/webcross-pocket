@@ -375,6 +375,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                         style: headerButtonStyle,
                         gap: HeaderTrailingSlot.gap,
                       ),
+                      /* Pocket hides the header voice call button.
                       SmoothSize(
                         duration: AppMotion.of(context, AppMotion.quick),
                         child: widget.onCall == null

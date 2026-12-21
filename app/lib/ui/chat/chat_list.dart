@@ -1309,7 +1309,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     final clean = lensReplyText(item.text);
     if (clean != item.text) item = replyWithText(item, clean);
     final stamp = replyStampOf(item);
-    final message = AssistantMessage(
+    final original = AssistantMessage(
       key: _builtFenceKey.isEmpty ? null : ValueKey('dsh-reply|${item.id}|$_builtFenceKey'),
       item: item,
       showActions: showActions,

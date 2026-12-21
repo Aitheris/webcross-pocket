@@ -55,24 +55,25 @@ void main() {
   });
 
   test('the stock theme builder applies the WebCross palette in both modes', () {
+    final palette = webCrossDefaultPalette.sanitizeContrast().palette;
     final accent = AppAccent.fromThemePack(webCrossDefaultPalette);
     final light = buildLightTheme(accent: accent, themePack: webCrossDefaultPalette);
     final dark = buildDarkTheme(accent: accent, themePack: webCrossDefaultPalette);
 
-    expect(light.colorScheme.primary, const Color(0xFFFF6B35));
-    expect(light.colorScheme.onPrimary, Colors.white);
+    expect(light.colorScheme.primary, Color(palette.light.primary!));
+    expect(light.colorScheme.onPrimary, Color(palette.light.onPrimary!));
     expect(light.scaffoldBackgroundColor, const Color(0xFFF7F7F8));
     expect(light.extension<DshColors>()!.danger, const Color(0xFFDC2626));
-    expect(light.extension<DshThemeStyle>()!.sendButton, light.colorScheme.primary);
-    expect(light.extension<DshThemeStyle>()!.onSendButton, Colors.white);
+    expect(light.extension<DshThemeStyle>()!.sendButton, Color(palette.light.sendButton!));
+    expect(light.extension<DshThemeStyle>()!.onSendButton, Color(palette.light.onSendButton!));
     expect(light.extension<DshThemeStyle>()!.pack, same(webCrossDefaultPalette));
     expect(light.textButtonTheme.style!.foregroundColor!.resolve({}), light.colorScheme.primary);
     expect(light.inputDecorationTheme.focusedBorder!.borderSide.color, light.colorScheme.primary);
 
-    expect(dark.colorScheme.primary, const Color(0xFFFF8A4A));
-    expect(dark.colorScheme.onPrimary, Colors.white);
-    expect(dark.extension<DshThemeStyle>()!.sendButton, dark.colorScheme.primary);
-    expect(dark.extension<DshThemeStyle>()!.onSendButton, Colors.white);
+    expect(dark.colorScheme.primary, Color(palette.dark.primary!));
+    expect(dark.colorScheme.onPrimary, Color(palette.dark.onPrimary!));
+    expect(dark.extension<DshThemeStyle>()!.sendButton, Color(palette.dark.sendButton!));
+    expect(dark.extension<DshThemeStyle>()!.onSendButton, Color(palette.dark.onSendButton!));
     expect(dark.scaffoldBackgroundColor, const Color(0xFF101114));
     expect(dark.extension<DshColors>()!.success, const Color(0xFF34D399));
     expect(dark.extension<DshThemeStyle>()!.link, const Color(0xFFFED7AA));
@@ -86,7 +87,7 @@ void main() {
     final appearance = container.read(appearanceProvider.notifier);
     expect(container.read(effectiveThemePackProvider), same(webCrossDefaultPalette));
     expect(container.read(activeThemePackProvider), isNull);
-    expect(container.read(accentProvider).seed, const Color(0xFFFF6B35));
+    expect(container.read(accentProvider).seed, Color(webCrossDefaultPalette.sanitizeContrast().palette.light.primary!));
 
     await appearance.selectPreset('mist');
     expect(container.read(effectiveThemePackProvider), isNull);

@@ -45,7 +45,7 @@ class AppearanceEntryTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final accent = ref.watch(accentProvider);
-    final themePack = ref.watch(effectiveThemePackProvider);
+    final themePack = ref.watch(appearanceThemePackProvider);
     final accentLabel = themePack?.displayName(Localizations.localeOf(context).languageCode) ?? accent.label;
     final seed = accent.seedFor(Theme.of(context).brightness);
     final mode = switch (ref.watch(uiThemeModeProvider.select((s) => s.value))) {
@@ -170,7 +170,7 @@ class ThemeModePicker extends ConsumerWidget {
       (ThemeMode.system, l10n.commonFollowSystem),
     ];
     final mode = ref.watch(uiThemeModeProvider);
-    final (light, dark) = _themesFor(ref.watch(accentProvider), ref.watch(effectiveThemePackProvider));
+    final (light, dark) = _themesFor(ref.watch(accentProvider), ref.watch(appearanceThemePackProvider));
     // The ring sits outside each preview, in [_ModeTile.room]: the padding
     // and gap leave room for it, so previews land 16 from the card and 12
     // apart, column for column with the tile styles below.
