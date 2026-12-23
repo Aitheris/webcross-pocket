@@ -12,6 +12,8 @@ import '../../../state/chat_state.dart';
 import '../../../ui/theme/app_icons.dart';
 import '../../../ui/theme/theme.dart';
 import '../../lens/lens_log.dart';
+import '../../state/ai_consent_state.dart' show resolveActiveChatAiProvider;
+import '../privacy/ai_consent_dialog.dart' show ensureWebCrossAiConsent;
 import 'lens_basic_catalog.dart';
 import 'lens_catalog.dart';
 import 'lens_theme.dart';
@@ -34,7 +36,11 @@ class LensReply extends ConsumerWidget {
     return LensSurface(
       key: ValueKey((session, card.seq)),
       card: card,
-      send: (text) => controller.send(text, mode: SendMode.queue, verbatim: true),
+      send: (text) async {
+        final aiProvider = resolveActiveChatAiProvider(ref.read, sessionId: session);
+        if (!await ensureWebCrossAiConsent(context, ref, provider: aiProvider)) return false;
+        return controller.send(text, mode: SendMode.queue, verbatim: true);
+      },
       original: child,
     );
   }

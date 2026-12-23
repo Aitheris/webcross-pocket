@@ -49,7 +49,7 @@
   "webCrossTemplateEmpty": "No templates available",
   "webCrossPrivacyPolicy": "Privacy Policy",
   "webCrossVoiceAutoHint": "Automatically selects an available speech recognition service.",
-  "webCrossSpeechKeyHint": "Uses DeepSeek speech services billed to the API key owner.",
+  "webCrossSpeechKeyHint": "Uses your configured DeepSeek API key for speech services.",
   "webCrossSpeechUnavailable": "DeepSeek speech is unavailable. Choose another service in Voice settings.",
   "webCrossNoRecognizer": "Call audio could not be recognized. Choose an available service in Voice settings.",
   "webCrossRelay": "Server relay",
@@ -295,5 +295,57 @@
   "webCrossProviderEndpointLocked": "Uses the official China Mainland endpoint",
   "webCrossVoicePresetHintCn": "Xiaomi MiMo, SiliconFlow, Alibaba Model Studio: just add a key",
   "webCrossVoiceCloudHintCn": "A compatible cloud transcription API, such as SiliconFlow",
+  "webCrossAiConsentTitle": "Third-party AI data sharing",
+  "webCrossAiConsentDialogTitle": "AI Data Sharing",
+  "webCrossAiConsentNewProviderTitle": "New AI Provider",
+  "webCrossAiConsentConfiguredProvider": "the third-party AI provider configured on your computer",
+  "webCrossAiConsentChatBody": "To generate replies, your messages, attachments, and task-related webpage context will be sent to {provider}.",
+  "@webCrossAiConsentChatBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentChatSwitchBody": "You’re switching to {provider}. Your messages, attachments, and task-related webpage context will be sent to this provider to generate replies.",
+  "@webCrossAiConsentChatSwitchBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentVoiceBody": "The text you read aloud or preview will be sent to {provider} for speech synthesis.",
+  "@webCrossAiConsentVoiceBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentVoiceSwitchBody": "You’re switching to {provider}. The text you read aloud or preview will be sent to this provider for speech synthesis.",
+  "@webCrossAiConsentVoiceSwitchBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentChatNote": "Passwords and local cookies are excluded. You can revoke this anytime in Settings > Privacy and sharing.",
+  "webCrossAiConsentVoiceNote": "You can revoke this anytime in Settings > Privacy and sharing.",
+  "webCrossAiConsentViewPrivacy": "View Privacy Policy",
+  "webCrossAiConsentAllow": "Allow & Continue",
+  "webCrossAiConsentDecline": "Decline",
+  "webCrossAiConsentStatusOff": "Not authorized (asks before sending)",
+  "webCrossAiConsentStatusOnGeneric": "Authorized (re-prompts for new providers)",
+  "webCrossAiConsentStatusOnProviders": "Authorized: {providers}",
+  "@webCrossAiConsentStatusOnProviders": {
+    "placeholders": {
+      "providers": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentSettingsFooter": "Remembers third-party AI providers you have approved and re-prompts whenever you switch to a new provider. Turning this off revokes all approvals and asks again before sending.",
   "@@locale": "ko"
 }

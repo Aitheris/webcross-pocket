@@ -1233,6 +1233,11 @@ abstract final class Spots {
     page: SettingsPageId.privacy,
     title: (l) => l.webCrossPrivacyPolicy,
   );
+  static final aiDataSharing = SettingSpot(
+    'webcross-ai-data-sharing',
+    page: SettingsPageId.privacy,
+    title: (l) => l.webCrossAiConsentTitle,
+  );
   static final shareConfig = SettingSpot(
     'share-config',
     page: SettingsPageId.privacy,
@@ -1515,6 +1520,7 @@ final _rows = <SettingSpot>[
   Spots.chatLogUpload,
   */
   Spots.privacyPolicy,
+  Spots.aiDataSharing,
   Spots.usageStats,
   Spots.autoStart,
   Spots.autoSafe,

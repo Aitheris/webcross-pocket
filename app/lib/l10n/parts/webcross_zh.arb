@@ -43,7 +43,7 @@
   "webCrossTemplateEmpty": "暂无推荐模板",
   "webCrossPrivacyPolicy": "隐私政策",
   "webCrossVoiceAutoHint": "自动选择可用的语音识别服务。",
-  "webCrossSpeechKeyHint": "使用 DeepSeek 语音服务，费用由 API 密钥所属账号承担。",
+  "webCrossSpeechKeyHint": "使用你配置的 DeepSeek API 密钥调用语音服务。",
   "webCrossSpeechUnavailable": "DeepSeek 语音服务不可用，请在语音设置中选择其他服务。",
   "webCrossNoRecognizer": "无法识别通话录音，请在语音设置中选择可用的识别服务。",
   "webCrossRelay": "服务器中转",
@@ -315,5 +315,57 @@
   "webCrossProviderPresetLabel": "服务商",
   "webCrossProviderEndpointLocked": "使用官方国内接口地址",
   "webCrossVoicePresetHintCn": "小米 MiMo、硅基流动、阿里云百炼：填个 Key 就能用",
-  "webCrossVoiceCloudHintCn": "兼容的云端语音转写接口，例如硅基流动"
+  "webCrossVoiceCloudHintCn": "兼容的云端语音转写接口，例如硅基流动",
+  "webCrossAiConsentTitle": "第三方 AI 数据共享",
+  "webCrossAiConsentDialogTitle": "AI 数据共享说明",
+  "webCrossAiConsentNewProviderTitle": "切换 AI 服务商",
+  "webCrossAiConsentConfiguredProvider": "你在桌面端配置的第三方 AI 服务商",
+  "webCrossAiConsentChatBody": "继续将把你的对话内容、附件，以及任务相关的网页信息发送给 {provider} 以生成回复。",
+  "@webCrossAiConsentChatBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentChatSwitchBody": "即将改用 {provider}，你的对话内容、附件及任务相关的网页信息将发送给该服务商以生成回复。",
+  "@webCrossAiConsentChatSwitchBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentVoiceBody": "继续将把要朗读或试听的文本发送给 {provider} 用于语音合成。",
+  "@webCrossAiConsentVoiceBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentVoiceSwitchBody": "即将改用 {provider}，要朗读或试听的文本将发送给该服务商用于语音合成。",
+  "@webCrossAiConsentVoiceSwitchBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentChatNote": "不包含网站密码和本地 Cookie。可随时在「设置 → 隐私与分享」中撤回。",
+  "webCrossAiConsentVoiceNote": "可随时在「设置 → 隐私与分享」中撤回。",
+  "webCrossAiConsentViewPrivacy": "查看《隐私政策》",
+  "webCrossAiConsentAllow": "同意并继续",
+  "webCrossAiConsentDecline": "暂不发送",
+  "webCrossAiConsentStatusOff": "未授权（发送前将询问）",
+  "webCrossAiConsentStatusOnGeneric": "已开启全局授权（更换新服务商时会再次提示）",
+  "webCrossAiConsentStatusOnProviders": "已授权：{providers}",
+  "@webCrossAiConsentStatusOnProviders": {
+    "placeholders": {
+      "providers": {
+        "type": "String"
+      }
+    }
+  },
+  "webCrossAiConsentSettingsFooter": "开启后将记住你已同意的第三方 AI 服务商，更换新服务商时会再次询问。关闭将立即撤回所有服务商的授权，下次发送前会重新弹出说明并征求同意。"
 }

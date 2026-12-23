@@ -38501,7 +38501,7 @@ class L10nZh extends L10n {
   String get webCrossVoiceAutoHint => '自动选择可用的语音识别服务。';
 
   @override
-  String get webCrossSpeechKeyHint => '使用 DeepSeek 语音服务，费用由 API 密钥所属账号承担。';
+  String get webCrossSpeechKeyHint => '使用你配置的 DeepSeek API 密钥调用语音服务。';
 
   @override
   String get webCrossSpeechUnavailable => 'DeepSeek 语音服务不可用，请在语音设置中选择其他服务。';
@@ -39223,6 +39223,67 @@ class L10nZh extends L10n {
 
   @override
   String get webCrossVoiceCloudHintCn => '兼容的云端语音转写接口，例如硅基流动';
+
+  @override
+  String get webCrossAiConsentTitle => '第三方 AI 数据共享';
+
+  @override
+  String get webCrossAiConsentDialogTitle => 'AI 数据共享说明';
+
+  @override
+  String get webCrossAiConsentNewProviderTitle => '切换 AI 服务商';
+
+  @override
+  String get webCrossAiConsentConfiguredProvider => '你在桌面端配置的第三方 AI 服务商';
+
+  @override
+  String webCrossAiConsentChatBody(String provider) {
+    return '继续将把你的对话内容、附件，以及任务相关的网页信息发送给 $provider 以生成回复。';
+  }
+
+  @override
+  String webCrossAiConsentChatSwitchBody(String provider) {
+    return '即将改用 $provider，你的对话内容、附件及任务相关的网页信息将发送给该服务商以生成回复。';
+  }
+
+  @override
+  String webCrossAiConsentVoiceBody(String provider) {
+    return '继续将把要朗读或试听的文本发送给 $provider 用于语音合成。';
+  }
+
+  @override
+  String webCrossAiConsentVoiceSwitchBody(String provider) {
+    return '即将改用 $provider，要朗读或试听的文本将发送给该服务商用于语音合成。';
+  }
+
+  @override
+  String get webCrossAiConsentChatNote => '不包含网站密码和本地 Cookie。可随时在「设置 → 隐私与分享」中撤回。';
+
+  @override
+  String get webCrossAiConsentVoiceNote => '可随时在「设置 → 隐私与分享」中撤回。';
+
+  @override
+  String get webCrossAiConsentViewPrivacy => '查看《隐私政策》';
+
+  @override
+  String get webCrossAiConsentAllow => '同意并继续';
+
+  @override
+  String get webCrossAiConsentDecline => '暂不发送';
+
+  @override
+  String get webCrossAiConsentStatusOff => '未授权（发送前将询问）';
+
+  @override
+  String get webCrossAiConsentStatusOnGeneric => '已开启全局授权（更换新服务商时会再次提示）';
+
+  @override
+  String webCrossAiConsentStatusOnProviders(String providers) {
+    return '已授权：$providers';
+  }
+
+  @override
+  String get webCrossAiConsentSettingsFooter => '开启后将记住你已同意的第三方 AI 服务商，更换新服务商时会再次询问。关闭将立即撤回所有服务商的授权，下次发送前会重新弹出说明并征求同意。';
 
   @override
   String get workshopTitle => '创意工坊';

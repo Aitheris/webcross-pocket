@@ -17,9 +17,11 @@ import '../../ui/theme/app_icons.dart';
 import '../../ui/theme/theme.dart';
 import '../account/automation_templates.dart';
 import '../state/account_state.dart';
+import '../state/ai_consent_state.dart' show resolveActiveChatAiProvider;
 import '../state/desktop_controller.dart';
 import '../state/session_handoff_state.dart';
 import 'account/account_page.dart';
+import 'privacy/ai_consent_dialog.dart' show ensureWebCrossAiConsent;
 import 'workspace/computer_picker.dart';
 
 final _templates = FutureProvider.autoDispose.family<TemplatePage, (int, String)>(
@@ -435,6 +437,9 @@ Future<void> _send(BuildContext context, WidgetRef ref, AutomationTemplate templ
     final snapshot = desktop.snapshot;
     final available = desktop.status == LinkStatus.online && snapshot != null && !snapshot.locked;
     final browsers = available ? snapshot.browsers.map((browser) => browser.toTemplateChoice()).toList() : null;
+    final aiProvider = resolveActiveChatAiProvider(ref.read, sessionId: id);
+    if (!await ensureWebCrossAiConsent(context, ref, provider: aiProvider)) return;
+    if (!context.mounted || ref.read(activeHostProvider) != host) return;
     await connection.client.prompt(id, template.prompt(language, browsers: browsers));
     if (context.mounted && ref.read(activeHostProvider) == host) openSessionInChat(context, ref, id);
   } on Object {

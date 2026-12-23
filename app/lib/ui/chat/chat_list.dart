@@ -15,7 +15,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../webcross/state/ai_consent_state.dart' show resolveActiveChatAiProvider;
 import '../../webcross/ui/lens/lens_reply.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossAiConsent;
 import '../../pets/pet_signals.dart' show petHeadroomProvider;
 import '../../plugins/native/native_state.dart' show nativeMessageFencesProvider;
 import '../../plugins/native/native_surface.dart' show nativeTurnNoteProvider;
@@ -1347,8 +1349,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
                 running: s.running,
                 pending: [for (final p in s.pending) p.text],
               ),
-        onReply: chat.send,
-        onAskResend: chat.send,
+        onReply: (text) => _sendWithConsent(chat, text),
+        onAskResend: (text) => _sendWithConsent(chat, text),
         child: showActions && _hasVersions && item.seq != null
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1362,9 +1364,15 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     );
   }
 
+  Future<bool> _sendWithConsent(ChatController chat, String text) async {
+    final aiProvider = resolveActiveChatAiProvider(ref.read, sessionId: widget.sessionId);
+    if (!await ensureWebCrossAiConsent(context, ref, provider: aiProvider)) return false;
+    return chat.send(text);
+  }
+
   Future<void> _secondLook(ChatController chat) async {
     final ask = await showSecondLookSheet(context, self: 'dsh');
-    if (ask != null) await chat.send(ask);
+    if (ask != null) await _sendWithConsent(chat, ask);
   }
 
   Widget _footnote(TurnTrace trace) => Consumer(
@@ -1587,9 +1595,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         prompt.files.isEmpty &&
         prompt.text.trim().isNotEmpty) {
       final text = prompt.text;
-      return (label: appL10n.commonRetry, onPressed: () => chat.send(text));
+      return (label: appL10n.commonRetry, onPressed: () => _sendWithConsent(chat, text));
     }
-    return (label: appL10n.commonContinue, onPressed: () => chat.send(appL10n.commonContinue));
+    return (label: appL10n.commonContinue, onPressed: () => _sendWithConsent(chat, appL10n.commonContinue));
   }
 
   Widget _rowWidget(ChatRow row) {
