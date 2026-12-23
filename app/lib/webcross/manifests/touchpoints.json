@@ -228,6 +228,13 @@
       "sources": ["app/lib/webcross/theme/palette.dart", "app/lib/webcross/integration/app_overrides.dart"]
     },
     {
+      "path": "app/lib/themes/theme_contrast_guard.dart",
+      "scope": "theme",
+      "module": "theme",
+      "reason": "内置 webcross 主题直接原样返回，保留与桌面端一致的成套色板及亮橙白字，跳过对比度改写。",
+      "sources": ["app/lib/webcross/theme/palette.dart"]
+    },
+    {
       "path": "app/lib/ui/shell/home_shell.dart",
       "scope": "ui",
       "module": "workspace",
