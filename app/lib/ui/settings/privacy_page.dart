@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/credential_recovery.dart';
+import '../../webcross/ui/privacy/ai_consent_section.dart';
 import '../../webcross/ui/privacy/privacy_policy_tile.dart';
 import '../shell/page_frame.dart';
 import 'credential_recovery_dialog.dart';
@@ -37,6 +38,7 @@ class PrivacyPage extends ConsumerWidget {
       title: l10n.hubPrivacy,
       children: [
         const WebCrossPrivacyPolicyTile(),
+        const WebCrossAiConsentSection(),
         /* Pocket hides the upstream sharing controls on this page.
         SettingsSection(
           title: l10n.hubPrivacySharing,

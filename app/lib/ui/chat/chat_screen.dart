@@ -69,6 +69,8 @@ import '../../state/voice_state.dart';
 import '../../state/workspaces_state.dart' show selectedWorkspaceProvider, workspaceTitle;
 import '../../usage/usage_stats.dart';
 import '../../webcross/integration/entrypoints.dart' show watchWebCrossEmptyPrompt;
+import '../../webcross/state/ai_consent_state.dart' show resolveActiveChatAiProvider;
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossAiConsent;
 import '../common/brief_notice.dart';
 import '../common/expandable_toolbar.dart';
 import '../common/fluid_bits.dart';
@@ -858,6 +860,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     }
 
     var sendText = text;
+    final aiProvider = resolveActiveChatAiProvider(ref.read, sessionId: ref.read(currentSessionProvider));
+    if (!await ensureWebCrossAiConsent(context, ref, provider: aiProvider)) return;
+    if (!mounted ||
+        !ownsDraft() ||
+        _input.text.trim() != typed ||
+        !identical(_drafts, drafts) ||
+        ref.read(composerQuoteProvider)[_draftKey] != quote) {
+      return;
+    }
     if (ref.read(nativeAuthorizedBeforeSendPluginsProvider).isNotEmpty) {
       final decision = await runNativeBeforeSendGuard(
         context,
@@ -1033,6 +1044,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     if (send) {
       final client = ref.read(activeConnectionProvider).value?.client;
       if (client == null) return;
+      final aiProvider = resolveActiveChatAiProvider(ref.read, sessionId: sessionId);
+      if (!await ensureWebCrossAiConsent(context, ref, provider: aiProvider)) return;
+      if (!_sameHost(client)) return;
       final chat = ref.read(chatProvider(sessionId).notifier);
       final ok = await _sendVersionPrompt(chat, sessionId, text, client, attachments: images);
       if (ok || !_sameHost(client)) return;
@@ -1189,6 +1203,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return;
     final generation = client.mux.generation;
+    final aiProvider = resolveActiveChatAiProvider(ref.read, sessionId: sessionId);
+    if (!await ensureWebCrossAiConsent(context, ref, provider: aiProvider)) return;
+    if (!_sameConnection(client, generation)) return;
     final lost = await ref.read(chatProvider(sessionId).notifier).sendNow(prompt);
     if (_sameConnection(client, generation)) _giveBackLost(sessionId, lost);
   }
@@ -1576,6 +1593,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       final params = GenerateParams.fromMeta(meta, catalog);
       final text = catalog.resolve(params.model, params.kind) == null ? null : params.tryMessage(prompt).text;
       if (text != null) {
+        final aiProvider = resolveActiveChatAiProvider(ref.read, sessionId: sessionId);
+        if (!await ensureWebCrossAiConsent(context, ref, provider: aiProvider)) return;
         Feel.tick();
         await ref.read(chatProvider(sessionId).notifier).send(text);
         return;

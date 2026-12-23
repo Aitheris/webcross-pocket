@@ -37589,7 +37589,7 @@ class L10nZh extends L10n {
   String get webCrossVoiceAutoHint => '自动选择可用的语音识别服务。';
 
   @override
-  String get webCrossSpeechKeyHint => '使用 DeepSeek 语音服务，费用由 API 密钥所属账号承担。';
+  String get webCrossSpeechKeyHint => '使用你配置的 DeepSeek API 密钥调用语音服务。';
 
   @override
   String get webCrossSpeechUnavailable => 'DeepSeek 语音服务不可用，请在语音设置中选择其他服务。';
@@ -38308,6 +38308,59 @@ class L10nZh extends L10n {
 
   @override
   String get webCrossVoiceCloudHintCn => '兼容的云端语音转写接口，例如硅基流动';
+
+  @override
+  String get webCrossAiConsentTitle => '第三方 AI 数据共享';
+
+  @override
+  String get webCrossAiConsentNewProviderTitle => '新 AI 服务商数据共享确认';
+
+  @override
+  String get webCrossAiConsentRecipientLabel => '数据接收方';
+
+  @override
+  String get webCrossAiConsentDataLabel => '将发送的数据';
+
+  @override
+  String get webCrossAiConsentPurposeLabel => '用途与控制';
+
+  @override
+  String get webCrossAiConsentConfiguredProvider => '你在桌面端配置的第三方 AI 模型服务商';
+
+  @override
+  String webCrossAiConsentNewProviderLead(String provider) {
+    return '当前将改用新的第三方 AI 服务商：$provider。在发送数据前，请确认你同意以下数据共享说明。';
+  }
+
+  @override
+  String get webCrossAiConsentChatData =>
+      '你输入的对话文本、主动添加的图片或文件附件、当前会话上下文，以及执行桌面浏览器任务时涉及的网页结构、截图与操作结果（不含网站密码或本地 Cookie）。';
+
+  @override
+  String get webCrossAiConsentVoiceData => '你选择朗读或试听的文本内容，用于由第三方语音服务合成语音。';
+
+  @override
+  String get webCrossAiConsentPurpose => '上述数据将经由你授权的桌面端或本机直接发送至对应第三方服务商，仅用于生成回复、执行任务或合成语音。你可随时在「设置 → 隐私与分享」中撤回授权。';
+
+  @override
+  String get webCrossAiConsentAllow => '同意并继续';
+
+  @override
+  String get webCrossAiConsentDecline => '暂不发送';
+
+  @override
+  String get webCrossAiConsentStatusOff => '未授权（发送前将询问）';
+
+  @override
+  String get webCrossAiConsentStatusOnGeneric => '已开启全局授权（更换新服务商时会再次提示）';
+
+  @override
+  String webCrossAiConsentStatusOnProviders(String providers) {
+    return '已授权：$providers';
+  }
+
+  @override
+  String get webCrossAiConsentSettingsFooter => '开启后将记住你已同意的第三方 AI 服务商，更换新服务商时会再次询问。关闭将立即撤回所有服务商的授权，下次发送前会重新弹出说明并征求同意。';
 
   @override
   String get workshopTitle => '创意工坊';
