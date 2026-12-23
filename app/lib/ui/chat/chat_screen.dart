@@ -2308,6 +2308,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                           onTap: webCrossPrompt.onTap,
                                           secondaryLabel: webCrossPrompt.secondaryLabel,
                                           onSecondaryTap: webCrossPrompt.onSecondaryTap,
+                                          busy: webCrossPrompt.busy,
                                         ),
                                   onReconnect:
                                       webCrossPrompt == null &&
