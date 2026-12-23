@@ -1212,7 +1212,7 @@
       "path": "app/lib/state/access_state.dart",
       "scope": "state",
       "module": "access",
-      "reason": "从 Android 系统权限列表与读取中移除仅用于桌宠的悬浮窗权限。"
+      "reason": "从 Android 系统权限列表与读取中直接注释移除仅用于桌宠的悬浮窗权限、手机操控（无障碍）和读写手机文件权限，跳过对应原生状态探测。"
     },
     {
       "path": "app/lib/ui/settings/personalization_page.dart",
