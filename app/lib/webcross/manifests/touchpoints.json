@@ -40,9 +40,46 @@
       "path": "app/lib/ui/hive/new_room_sheet.dart",
       "scope": "ui",
       "module": "hive",
-      "reason": "没有可用模型时说明原因，建群仅向可用成员派发任务。",
+      "reason": "没有可用模型时说明原因，建群仅向可用成员派发任务。发起群任务前校验第三方 AI 数据共享授权。",
       "sources": [
-        "app/lib/webcross/integration/app_overrides.dart"
+        "app/lib/webcross/integration/app_overrides.dart",
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/hive/room_composer.dart",
+      "scope": "ui",
+      "module": "hive",
+      "reason": "房间发送消息或附件前校验第三方 AI 数据共享授权。",
+      "sources": [
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/hive/room_board.dart",
+      "scope": "ui",
+      "module": "hive",
+      "reason": "看板新增任务和任务追问发送前校验第三方 AI 数据共享授权。",
+      "sources": [
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/hive/hive_panel_parts.dart",
+      "scope": "ui",
+      "module": "hive",
+      "reason": "单席位直聊发送前校验第三方 AI 数据共享授权。",
+      "sources": [
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
+      ]
+    },
+    {
+      "path": "app/lib/ui/chat/header_schedule.dart",
+      "scope": "ui",
+      "module": "session",
+      "reason": "会话顶栏定时任务弹窗立即运行前校验第三方 AI 数据共享授权。",
+      "sources": [
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
       ]
     },
     {
@@ -344,7 +381,7 @@
       "path": "app/lib/l10n/app_en.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增两步验证状态、动态验证码或恢复码输入及验证错误提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。",
+      "reason": "通过现有脚本纳入 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增两步验证状态、动态验证码或恢复码输入及验证错误提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。新增第三方 AI 数据共享授权弹窗与隐私设置文案，并将语音密钥说明改为中性表述。",
       "sources": [
         "app/lib/l10n/parts/webcross_en.arb",
         "app/lib/l10n/parts/features_en.arb"
@@ -354,7 +391,7 @@
       "path": "app/lib/l10n/app_zh.arb",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增两步验证状态、动态验证码或恢复码输入及验证错误提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。",
+      "reason": "通过现有脚本纳入 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增两步验证状态、动态验证码或恢复码输入及验证错误提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。新增第三方 AI 数据共享授权弹窗与隐私设置文案，并将语音密钥说明改为中性表述。",
       "sources": [
         "app/lib/l10n/parts/webcross_zh.arb",
         "app/lib/l10n/parts/features_zh.arb"
@@ -364,7 +401,7 @@
       "path": "app/lib/l10n/gen/app_localizations.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增两步验证提示的文案访问接口。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。",
+      "reason": "生成 WebCross 文案访问接口，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增两步验证提示的文案访问接口。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。新增第三方 AI 数据共享授权弹窗与隐私设置文案访问接口。",
       "sources": [
         "app/lib/l10n/parts/webcross_en.arb",
         "app/lib/l10n/parts/webcross_zh.arb",
@@ -376,7 +413,7 @@
       "path": "app/lib/l10n/gen/app_localizations_en.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增英文两步验证提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。",
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 英文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增英文两步验证提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。新增第三方 AI 数据共享授权弹窗与隐私设置英文文案。",
       "sources": [
         "app/lib/l10n/parts/webcross_en.arb",
         "app/lib/l10n/parts/features_en.arb"
@@ -386,7 +423,7 @@
       "path": "app/lib/l10n/gen/app_localizations_zh.dart",
       "scope": "l10n",
       "module": "localization",
-      "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增中文两步验证提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。",
+      "reason": "通过 Flutter 本地化生成器提供 WebCross 中文文案，包括浏览器会话入口、实时帧率和标签页操作，以及设备授权、账号、桌面状态、连接类型、任务详情目录及首尾跳转、任务动作和权益、局域网及接管确认提示。包含 Pocket 使用统计授权说明、中转浏览器和标签页管理、实时预览和网页内操控的直连要求、直连恢复、语音识别及官网隐私政策入口文案。同步官方自动化模板列表、详情和发送操作的界面文案。关于页面包含 DSH Go 来源与 WebCross 客户端的开源署名。包含首页浏览器场景、引导语及系统朗读说明。新增中文两步验证提示。包含蜂巢空状态及模型不可用提示。同步连接电脑、设置不可用和单独删除渠道密钥的提示。同步桌面助手入口、蜂巢加载和重试提示。新增第三方 AI 数据共享授权弹窗与隐私设置中文文案。",
       "sources": [
         "app/lib/l10n/parts/webcross_zh.arb",
         "app/lib/l10n/parts/features_zh.arb"
@@ -585,8 +622,8 @@
       "path": "app/lib/ui/chat/chat_list.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "向正文图片传递已写入历史的消息序号，按消息序号挂载 Lens 原生界面。内联编辑时跟随助手回复的编辑光标。",
-      "sources": ["app/lib/ui/chat/render/markdown_image.dart", "app/lib/webcross/ui/lens/lens_reply.dart"]
+      "reason": "向正文图片传递已写入历史的消息序号，按消息序号挂载 Lens 原生界面。内联编辑时跟随助手回复的编辑光标。重试、继续（含 DSH 0.3 原地继续）、问题卡片回答、卡片回复和二次查看发送前校验第三方 AI 数据共享授权。",
+      "sources": ["app/lib/ui/chat/render/markdown_image.dart", "app/lib/webcross/ui/lens/lens_reply.dart", "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"]
     },
     {
       "path": "app/lib/ui/chat/render/markdown_image.dart",
@@ -619,11 +656,12 @@
       "path": "app/lib/ui/features/schedules_page.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。在任务列表下方提供官方模板插槽。",
+      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。在任务列表下方提供官方模板插槽。立即运行前校验第三方 AI 数据共享授权。",
       "sources": [
         "app/lib/ui/common/session_navigation.dart",
         "app/lib/webcross/integration/app_overrides.dart",
-        "app/lib/webcross/ui/automation_templates.dart"
+        "app/lib/webcross/ui/automation_templates.dart",
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
       ]
     },
     {
@@ -644,8 +682,11 @@
       "path": "app/lib/ui/features/schedule_editor/schedule_editor_page.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。",
-      "sources": ["app/lib/ui/common/session_navigation.dart"]
+      "reason": "直接使用共享会话导航入口，保持选中会话并返回首页的行为。新建定时任务调用模型前校验第三方 AI 数据共享授权。",
+      "sources": [
+        "app/lib/ui/common/session_navigation.dart",
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
+      ]
     },
     {
       "path": "app/lib/ui/plugins/seats/seat_island.dart",
@@ -677,11 +718,12 @@
       "path": "app/lib/ui/settings/index/spots.dart",
       "scope": "ui",
       "module": "dsh-web",
-      "reason": "从设置搜索移除已隐藏的网页、本机账号、本机引擎、宠物、社区、插件市场、创意工坊、可视化回复及手机操控入口及其子项，保留账号和引擎的页面元数据。关于页索引分别定位 Pocket 仓库和上游源码，星标关键词定位 Pocket 仓库，并移除搜索密钥及上游发布源的更新搜索项。增加官网隐私政策的搜索定位，隐藏配置分享和对话日志上传搜索项，保留独立的已分享链接页面。同时移除 Pocket 隐藏的外部 Agent 设置搜索入口。 同时从设置搜索移除诊断、扫码配对和添加 SSH 主机入口。",
+      "reason": "从设置搜索移除已隐藏的网页、本机账号、本机引擎、宠物、社区、插件市场、创意工坊、可视化回复及手机操控入口及其子项，保留账号和引擎的页面元数据。关于页索引分别定位 Pocket 仓库和上游源码，星标关键词定位 Pocket 仓库，并移除搜索密钥及上游发布源的更新搜索项。增加官网隐私政策和第三方 AI 数据共享授权开关的搜索定位，隐藏配置分享和对话日志上传搜索项，保留独立的已分享链接页面。同时移除 Pocket 隐藏的外部 Agent 设置搜索入口。 同时从设置搜索移除诊断、扫码配对和添加 SSH 主机入口。",
       "sources": [
         "app/lib/webcross/integration/app_overrides.dart",
         "app/lib/webcross/ui/about/about_page.dart",
-        "app/lib/webcross/ui/privacy/privacy_policy_tile.dart"
+        "app/lib/webcross/ui/privacy/privacy_policy_tile.dart",
+        "app/lib/webcross/ui/privacy/ai_consent_section.dart"
       ]
     },
     {
@@ -722,8 +764,8 @@
       "path": "app/lib/ui/companion/companion_voice_page.dart",
       "scope": "ui",
       "module": "account",
-      "reason": "朗读设置和试听失败时不再引导登录 DeepSeek。优先展示手机自带声音，说明无需配置密钥。中国大陆分发策略下隐藏 OpenAI 语音预设与 OpenAI 兼容入口。离开页面时仅保存已排队的用户编辑。",
-      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb", "app/lib/webcross/state/distribution_policy.dart"]
+      "reason": "朗读设置和试听失败时不再引导登录 DeepSeek。优先展示手机自带声音，说明无需配置密钥。中国大陆分发策略下隐藏 OpenAI 语音预设与 OpenAI 兼容入口。离开页面时仅保存已排队的用户编辑。开启或试听第三方语音服务前校验数据共享授权。",
+      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb", "app/lib/webcross/state/distribution_policy.dart", "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"]
     },
     {
       "path": "app/lib/ui/speech/voice_call_page.dart",
@@ -736,8 +778,8 @@
       "path": "app/lib/ui/speech/speech_ui.dart",
       "scope": "ui",
       "module": "account",
-      "reason": "语音凭据不可用时提示更换服务，避免引导用户登录 DeepSeek。",
-      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb"]
+      "reason": "语音凭据不可用时提示更换服务，避免引导用户登录 DeepSeek。使用第三方语音服务朗读前校验数据共享授权。",
+      "sources": ["app/lib/l10n/parts/webcross_en.arb", "app/lib/l10n/parts/webcross_zh.arb", "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"]
     },
     {
       "path": "app/lib/ui/settings/voice_settings_page.dart",
@@ -756,12 +798,13 @@
       "path": "app/lib/ui/chat/chat_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "空白或空闲会话接入 WebCross 引导（含连接中/重连中的选择电脑次操作）。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。传递软键盘状态并配合内联编辑布局。桌面重连及自动同步期间隐藏中断提示，失败后显示手动入口。",
+      "reason": "空白或空闲会话接入 WebCross 引导（含连接中/重连中的选择电脑次操作）。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。传递软键盘状态并配合内联编辑布局。桌面重连及自动同步期间隐藏中断提示，失败后显示手动入口。发送、重发、立即发送、宿主斜杠命令和媒体重新生成前校验第三方 AI 数据共享授权。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/browser_suggestions.dart",
         "app/lib/webcross/session/workflow_mentions.dart",
-        "app/lib/webcross/session/dsh_carrier.dart"
+        "app/lib/webcross/session/dsh_carrier.dart",
+        "app/lib/webcross/ui/privacy/ai_consent_dialog.dart"
       ]
     },
     {
@@ -876,8 +919,8 @@
       "path": "app/lib/ui/settings/privacy_page.dart",
       "scope": "ui",
       "module": "privacy",
-      "reason": "注释上游隐私页的分享、本机文字识别和引擎设置，显示官网隐私政策。保留统计撤回及系统凭据恢复入口。",
-      "sources": ["app/lib/webcross/ui/privacy/privacy_policy_tile.dart"]
+      "reason": "注释上游隐私页的分享、本机文字识别和引擎设置，显示官网隐私政策及第三方 AI 数据共享授权管理开关。保留统计撤回及系统凭据恢复入口。",
+      "sources": ["app/lib/webcross/ui/privacy/privacy_policy_tile.dart", "app/lib/webcross/ui/privacy/ai_consent_section.dart"]
     },
     {
       "path": "app/lib/ui/settings/index/settings_pages.dart",

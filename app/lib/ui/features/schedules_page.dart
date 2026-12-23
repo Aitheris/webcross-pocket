@@ -19,6 +19,7 @@ import '../../state/features_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/schedule_editor_state.dart';
 import '../../state/sessions_state.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../common/app_dialog.dart';
 import '../common/feature_tile.dart';
 import '../common/list_page_row.dart';
@@ -264,6 +265,8 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return _toast(context.l10n.commonEngineUnreachable);
     final task = _current();
+    if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: task.sessionId)) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     try {
       await runScheduleNow(client, task, timeZone: ref.read(deviceTimeZoneProvider).value);

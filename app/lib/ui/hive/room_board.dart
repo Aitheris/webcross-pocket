@@ -7,10 +7,12 @@ import 'dart:math';
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/hive_state.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsentForContainer;
 import '../common/expand_reveal.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -179,6 +181,13 @@ class _RoomTaskListState extends State<RoomTaskList> {
                         autofocus: true,
                         hint: l10n.roomNewTask,
                         onSend: (text) async {
+                          if (!await ensureWebCrossChatAiConsentForContainer(
+                            context,
+                            ProviderScope.containerOf(context, listen: false),
+                          )) {
+                            return false;
+                          }
+                          if (!mounted || !context.mounted) return false;
                           final added = await hiveTry(context, () => watch.addTask(room.id, text));
                           if (added && mounted) setState(() => _adding = false);
                           return added;
@@ -402,8 +411,16 @@ class _More extends StatelessWidget {
             HiveInput(
               height: 36,
               hint: l10n.roomAddTo(name),
-              onSend: (text) =>
-                  hiveTry(context, () => watch.say(room.id, l10n.roomAbout(task.title, text), to: seat.id)),
+              onSend: (text) async {
+                if (!await ensureWebCrossChatAiConsentForContainer(
+                  context,
+                  ProviderScope.containerOf(context, listen: false),
+                )) {
+                  return false;
+                }
+                if (!context.mounted) return false;
+                return hiveTry(context, () => watch.say(room.id, l10n.roomAbout(task.title, text), to: seat.id));
+              },
             ),
         ],
       ),

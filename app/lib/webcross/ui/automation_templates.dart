@@ -20,6 +20,7 @@ import '../state/account_state.dart';
 import '../state/desktop_controller.dart';
 import '../state/session_handoff_state.dart';
 import 'account/account_page.dart';
+import 'privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import 'workspace/computer_picker.dart';
 
 final _templates = FutureProvider.autoDispose.family<TemplatePage, (int, String)>(
@@ -435,6 +436,8 @@ Future<void> _send(BuildContext context, WidgetRef ref, AutomationTemplate templ
     final snapshot = desktop.snapshot;
     final available = desktop.status == LinkStatus.online && snapshot != null && !snapshot.locked;
     final browsers = available ? snapshot.browsers.map((browser) => browser.toTemplateChoice()).toList() : null;
+    if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: id)) return;
+    if (!context.mounted || ref.read(activeHostProvider) != host) return;
     await connection.client.prompt(id, template.prompt(language, browsers: browsers));
     if (context.mounted && ref.read(activeHostProvider) == host) openSessionInChat(context, ref, id);
   } on Object {

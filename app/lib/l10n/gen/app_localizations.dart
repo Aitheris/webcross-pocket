@@ -70009,7 +70009,7 @@ abstract class L10n {
   /// No description provided for @webCrossSpeechKeyHint.
   ///
   /// In zh, this message translates to:
-  /// **'使用 DeepSeek 语音服务，费用由 API 密钥所属账号承担。'**
+  /// **'使用你配置的 DeepSeek API 密钥调用语音服务。'**
   String get webCrossSpeechKeyHint;
 
   /// No description provided for @webCrossSpeechUnavailable.
@@ -71277,6 +71277,108 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'兼容的云端语音转写接口，例如硅基流动'**
   String get webCrossVoiceCloudHintCn;
+
+  /// No description provided for @webCrossAiConsentTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方 AI 数据共享'**
+  String get webCrossAiConsentTitle;
+
+  /// No description provided for @webCrossAiConsentDialogTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 数据共享说明'**
+  String get webCrossAiConsentDialogTitle;
+
+  /// No description provided for @webCrossAiConsentNewProviderTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换 AI 服务商'**
+  String get webCrossAiConsentNewProviderTitle;
+
+  /// No description provided for @webCrossAiConsentConfiguredProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'你在桌面端配置的第三方 AI 服务商'**
+  String get webCrossAiConsentConfiguredProvider;
+
+  /// No description provided for @webCrossAiConsentChatBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续将把你的对话内容、附件，以及任务相关的网页信息发送给 {provider} 以生成回复。'**
+  String webCrossAiConsentChatBody(String provider);
+
+  /// No description provided for @webCrossAiConsentChatSwitchBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'即将改用 {provider}，你的对话内容、附件及任务相关的网页信息将发送给该服务商以生成回复。'**
+  String webCrossAiConsentChatSwitchBody(String provider);
+
+  /// No description provided for @webCrossAiConsentVoiceBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续将把要朗读或试听的文本发送给 {provider} 用于语音合成。'**
+  String webCrossAiConsentVoiceBody(String provider);
+
+  /// No description provided for @webCrossAiConsentVoiceSwitchBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'即将改用 {provider}，要朗读或试听的文本将发送给该服务商用于语音合成。'**
+  String webCrossAiConsentVoiceSwitchBody(String provider);
+
+  /// No description provided for @webCrossAiConsentChatNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'不包含网站密码和本地 Cookie。可随时在「设置 → 隐私与分享」中撤回。'**
+  String get webCrossAiConsentChatNote;
+
+  /// No description provided for @webCrossAiConsentVoiceNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'可随时在「设置 → 隐私与分享」中撤回。'**
+  String get webCrossAiConsentVoiceNote;
+
+  /// No description provided for @webCrossAiConsentViewPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看《隐私政策》'**
+  String get webCrossAiConsentViewPrivacy;
+
+  /// No description provided for @webCrossAiConsentAllow.
+  ///
+  /// In zh, this message translates to:
+  /// **'同意并继续'**
+  String get webCrossAiConsentAllow;
+
+  /// No description provided for @webCrossAiConsentDecline.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂不发送'**
+  String get webCrossAiConsentDecline;
+
+  /// No description provided for @webCrossAiConsentStatusOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'未授权（发送前将询问）'**
+  String get webCrossAiConsentStatusOff;
+
+  /// No description provided for @webCrossAiConsentStatusOnGeneric.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启全局授权（更换新服务商时会再次提示）'**
+  String get webCrossAiConsentStatusOnGeneric;
+
+  /// No description provided for @webCrossAiConsentStatusOnProviders.
+  ///
+  /// In zh, this message translates to:
+  /// **'已授权：{providers}'**
+  String webCrossAiConsentStatusOnProviders(String providers);
+
+  /// No description provided for @webCrossAiConsentSettingsFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后将记住你已同意的第三方 AI 服务商，更换新服务商时会再次询问。关闭将立即撤回所有服务商的授权，下次发送前会重新弹出说明并征求同意。'**
+  String get webCrossAiConsentSettingsFooter;
 
   /// No description provided for @workshopTitle.
   ///

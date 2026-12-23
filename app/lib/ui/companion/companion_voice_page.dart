@@ -24,7 +24,9 @@ import '../../speech/speech_settings.dart';
 import '../../state/account_state.dart';
 */
 import '../../state/android_features.dart' show operatingSystemProvider;
+import '../../webcross/state/ai_consent_state.dart' show resolveVoiceAiProvider;
 import '../../webcross/state/distribution_policy.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossAiConsent;
 import '../providers/provider_widgets.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
@@ -275,6 +277,9 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
     }
     // On only with a voice that can be heard: she says hello in it.
     final next = _fromFields(s).copyWith(on: true);
+    final voiceProvider = resolveVoiceAiProvider(_speaking(next));
+    if (voiceProvider != null && !await ensureWebCrossAiConsent(context, ref, provider: voiceProvider)) return;
+    if (!mounted) return;
     setState(() => _preview = '');
     widget.beforePreview?.call();
     final why = await _speaker.preview(_speaking(next), context.l10n.companionVoiceHello);
@@ -285,10 +290,14 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
 
   Future<void> _try(CompanionVoiceSettings s) async {
     _flush();
+    final speaking = _speaking(_fromFields(s));
+    final voiceProvider = resolveVoiceAiProvider(speaking);
+    if (voiceProvider != null && !await ensureWebCrossAiConsent(context, ref, provider: voiceProvider)) return;
+    if (!mounted) return;
     setState(() => _preview = '');
     final hello = widget.shared ? context.l10n.speechVoiceHello : context.l10n.companionVoiceHello;
     widget.beforePreview?.call();
-    final why = await _speaker.preview(_speaking(_fromFields(s)), hello);
+    final why = await _speaker.preview(speaking, hello);
     if (mounted) setState(() => _preview = why ?? 'ok');
   }
 

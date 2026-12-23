@@ -13,6 +13,7 @@ import '../../state/agent_backend_state.dart' show agentNewChatCwdProvider;
 import '../../state/hive_state.dart';
 import '../../state/hosts_state.dart' show activeHostProvider;
 import '../../state/settings_state.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../chat/model_sheet.dart' show effortLabel;
 import '../common/app_sheet.dart';
 import '../common/expand_reveal.dart';
@@ -249,6 +250,8 @@ class _NewRoomSheetState extends ConsumerState<_NewRoomSheet> {
   /// A bound conversation needs its own host even if the original first member was removed.
   Future<void> _start(List<RoomDraftMember> picked, List<RoomDraftMember> starters) async {
     if (_opening) return;
+    if (!await ensureWebCrossChatAiConsent(context, ref)) return;
+    if (!mounted || _opening) return;
     Feel.press();
     setState(() => _opening = true);
     final navigator = Navigator.of(context), cwd = ref.read(agentNewChatCwdProvider);
