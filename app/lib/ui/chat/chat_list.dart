@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../webcross/ui/lens/lens_reply.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../../pets/pet_signals.dart' show petHeadroomProvider;
 import '../../plugins/native/native_state.dart' show nativeMessageFencesProvider;
 import '../../plugins/native/native_surface.dart' show nativeTurnNoteProvider;
@@ -297,8 +298,11 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   Future<void> _allowAll(ApprovalRequest request) =>
       ref.read(chatProvider(widget.sessionId).notifier).allowAll(request);
 
-  Future<void> _answer(UserQuestionRequest request, List<QuestionAnswer> answers) =>
-      ref.read(chatProvider(widget.sessionId).notifier).answer(request, answers);
+  Future<void> _answer(UserQuestionRequest request, List<QuestionAnswer> answers) async {
+    if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: widget.sessionId)) return;
+    if (!mounted) return;
+    await ref.read(chatProvider(widget.sessionId).notifier).answer(request, answers);
+  }
 
   Future<void> _rejectQuestion(UserQuestionRequest request) =>
       ref.read(chatProvider(widget.sessionId).notifier).rejectQuestion(request);
@@ -1347,8 +1351,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
                 running: s.running,
                 pending: [for (final p in s.pending) p.text],
               ),
-        onReply: chat.send,
-        onAskResend: chat.send,
+        onReply: (text) => _sendWithConsent(chat, text),
+        onAskResend: (text) => _sendWithConsent(chat, text),
         child: showActions && _hasVersions && item.seq != null
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1362,9 +1366,15 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     );
   }
 
+  Future<bool> _sendWithConsent(ChatController chat, String text) async {
+    if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: widget.sessionId)) return false;
+    if (!mounted) return false;
+    return chat.send(text);
+  }
+
   Future<void> _secondLook(ChatController chat) async {
     final ask = await showSecondLookSheet(context, self: 'dsh');
-    if (ask != null) await chat.send(ask);
+    if (ask != null) await _sendWithConsent(chat, ask);
   }
 
   Widget _footnote(TurnTrace trace) => Consumer(
@@ -1554,6 +1564,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
             : (retry ? appL10n.commonRetry : appL10n.commonContinue),
         onPressed: () async {
           if (_rerunning) return;
+          if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: widget.sessionId)) return;
+          if (!mounted || _rerunning) return;
           setState(() => _rerunning = true);
           await chat.continueFailedTurn();
           if (mounted) setState(() => _rerunning = false);
@@ -1587,9 +1599,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         prompt.files.isEmpty &&
         prompt.text.trim().isNotEmpty) {
       final text = prompt.text;
-      return (label: appL10n.commonRetry, onPressed: () => chat.send(text));
+      return (label: appL10n.commonRetry, onPressed: () => _sendWithConsent(chat, text));
     }
-    return (label: appL10n.commonContinue, onPressed: () => chat.send(appL10n.commonContinue));
+    return (label: appL10n.commonContinue, onPressed: () => _sendWithConsent(chat, appL10n.commonContinue));
   }
 
   Widget _rowWidget(ChatRow row) {

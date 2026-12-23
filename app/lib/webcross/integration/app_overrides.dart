@@ -38,6 +38,7 @@ import '../config/app_config.dart';
 import '../ui/automation_templates.dart';
 import '../ui/tasks/task_file_page.dart';
 import '../state/account_state.dart';
+import '../state/ai_consent_state.dart' show aiDataConsentRequiredProvider;
 import '../state/desktop_controller.dart';
 import '../../usage/usage_stats.dart';
 import '../usage/usage_controller.dart';
@@ -89,6 +90,7 @@ List<Override> webCrossAppOverrides() => [
   ),
   updateSourcesProvider.overrideWithValue(const UpdateSources(useGithubApi: false, mirrors: [])),
   defaultThemePaletteProvider.overrideWithValue(webCrossDefaultPalette),
+  aiDataConsentRequiredProvider.overrideWithValue(true),
   distributionPolicyProvider.overrideWith((ref) {
     final distribution = ref.watch(webCrossAppConfigProvider)?.distribution ?? WebCrossDistribution.cn;
     return distribution == WebCrossDistribution.global ? DistributionPolicy.global : DistributionPolicy.cn;

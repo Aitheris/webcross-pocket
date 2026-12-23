@@ -10,6 +10,7 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/attachments.dart';
 import '../../state/hive_state.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../common/pressable.dart';
 import '../theme/theme.dart';
 import 'hive_bits.dart';
@@ -102,6 +103,8 @@ class RoomComposerState extends ConsumerState<RoomComposer> {
   }
 
   Future<bool> _send(String text) async {
+    if (!await ensureWebCrossChatAiConsent(context, ref)) return false;
+    if (!mounted) return false;
     final files = List.of(_files);
     final sent = await hiveTry(
       context,

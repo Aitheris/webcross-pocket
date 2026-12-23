@@ -42357,7 +42357,7 @@ class L10nRu extends L10n {
   String get webCrossVoiceAutoHint => 'Automatically selects an available speech recognition service.';
 
   @override
-  String get webCrossSpeechKeyHint => 'Uses DeepSeek speech services billed to the API key owner.';
+  String get webCrossSpeechKeyHint => 'Uses your configured DeepSeek API key for speech services.';
 
   @override
   String get webCrossSpeechUnavailable => 'DeepSeek speech is unavailable. Choose another service in Voice settings.';
@@ -43086,6 +43086,69 @@ class L10nRu extends L10n {
 
   @override
   String get webCrossVoiceCloudHintCn => 'A compatible cloud transcription API, such as SiliconFlow';
+
+  @override
+  String get webCrossAiConsentTitle => 'Third-party AI data sharing';
+
+  @override
+  String get webCrossAiConsentDialogTitle => 'AI Data Sharing';
+
+  @override
+  String get webCrossAiConsentNewProviderTitle => 'New AI Provider';
+
+  @override
+  String get webCrossAiConsentConfiguredProvider => 'the third-party AI provider configured on your computer';
+
+  @override
+  String webCrossAiConsentChatBody(String provider) {
+    return 'To generate replies, your messages, attachments, and task-related webpage context will be sent to $provider.';
+  }
+
+  @override
+  String webCrossAiConsentChatSwitchBody(String provider) {
+    return 'You’re switching to $provider. Your messages, attachments, and task-related webpage context will be sent to this provider to generate replies.';
+  }
+
+  @override
+  String webCrossAiConsentVoiceBody(String provider) {
+    return 'The text you read aloud or preview will be sent to $provider for speech synthesis.';
+  }
+
+  @override
+  String webCrossAiConsentVoiceSwitchBody(String provider) {
+    return 'You’re switching to $provider. The text you read aloud or preview will be sent to this provider for speech synthesis.';
+  }
+
+  @override
+  String get webCrossAiConsentChatNote =>
+      'Passwords and local cookies are excluded. You can revoke this anytime in Settings > Privacy and sharing.';
+
+  @override
+  String get webCrossAiConsentVoiceNote => 'You can revoke this anytime in Settings > Privacy and sharing.';
+
+  @override
+  String get webCrossAiConsentViewPrivacy => 'View Privacy Policy';
+
+  @override
+  String get webCrossAiConsentAllow => 'Allow & Continue';
+
+  @override
+  String get webCrossAiConsentDecline => 'Decline';
+
+  @override
+  String get webCrossAiConsentStatusOff => 'Not authorized (asks before sending)';
+
+  @override
+  String get webCrossAiConsentStatusOnGeneric => 'Authorized (re-prompts for new providers)';
+
+  @override
+  String webCrossAiConsentStatusOnProviders(String providers) {
+    return 'Authorized: $providers';
+  }
+
+  @override
+  String get webCrossAiConsentSettingsFooter =>
+      'Remembers third-party AI providers you have approved and re-prompts whenever you switch to a new provider. Turning this off revokes all approvals and asks again before sending.';
 
   @override
   String get workshopTitle => 'Мастерская';

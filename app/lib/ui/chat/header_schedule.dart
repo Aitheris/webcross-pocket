@@ -22,6 +22,7 @@ import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/header_schedule_state.dart';
 import '../../state/schedule_editor_state.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../common/app_sheet.dart';
 import '../common/empty_view.dart';
 import '../common/feature_tile.dart';
@@ -366,6 +367,8 @@ class _ScheduleTaskSheetPageState extends ConsumerState<ScheduleTaskSheetPage> w
       setState(() => _error = appL10n.commonEngineUnreachable);
       return;
     }
+    if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: _task.sessionId)) return;
+    if (!mounted) return;
     setState(() {
       _sending = true;
       _error = null;

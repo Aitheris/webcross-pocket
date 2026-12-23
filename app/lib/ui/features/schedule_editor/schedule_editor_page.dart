@@ -24,6 +24,7 @@ import '../../../state/hosts_state.dart';
 import '../../../state/models_state.dart';
 import '../../../state/schedule_editor_state.dart';
 import '../../../state/sessions_state.dart';
+import '../../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../../chat/model_sheet.dart';
 import '../../chat/widgets/question_card.dart';
 import '../../common/discard_guard.dart';
@@ -266,6 +267,10 @@ class _ScheduleEditorPageState extends ConsumerState<ScheduleEditorPage> {
     if (errors.isNotEmpty) return;
     final conn = ref.read(activeConnectionProvider).value;
     if (conn == null) return setState(() => _formError = context.l10n.commonEngineUnreachable);
+    if (widget.task == null) {
+      if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: _sessionId, selection: _model)) return;
+      if (!mounted) return;
+    }
     final authorization = ScheduleAuthorization(
       conn.client,
       sessionId: widget.task?.sessionId ?? _sessionId,
