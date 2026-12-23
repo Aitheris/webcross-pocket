@@ -181,6 +181,7 @@ class WebCrossEmptyPrompt {
     this.onTap,
     this.secondaryLabel,
     this.onSecondaryTap,
+    this.busy = false,
   });
 
   final IconData icon;
@@ -191,6 +192,7 @@ class WebCrossEmptyPrompt {
   final VoidCallback? onTap;
   final String? secondaryLabel;
   final VoidCallback? onSecondaryTap;
+  final bool busy;
 }
 
 WebCrossEmptyPrompt? watchWebCrossEmptyPrompt(BuildContext context, WidgetRef ref, {VoidCallback? onNavigate}) {
@@ -205,7 +207,7 @@ WebCrossEmptyPrompt? watchWebCrossEmptyPrompt(BuildContext context, WidgetRef re
   final copy = context.l10n;
   final account = ref.watch(webCrossAccountProvider);
   final hostReady = ref.watch(_activeHostReadyProvider);
-  final loading = WebCrossEmptyPrompt(AppIcons.loading, copy.remoteLoading);
+  final loading = WebCrossEmptyPrompt(AppIcons.loading, copy.remoteLoading, busy: true);
   if (hostReady.isLoading) return loading;
 
   void navigate(Future<void> Function(BuildContext) open) {
@@ -255,14 +257,16 @@ WebCrossEmptyPrompt? watchWebCrossEmptyPrompt(BuildContext context, WidgetRef re
           AppIcons.reconnecting,
           copy.webCrossConnecting,
           art: const WebCrossConnectingBadge(compact: true),
-          secondaryLabel: copy.webCrossComputers,
-          onSecondaryTap: () => navigate(showWebCrossComputers),
+          busy: true,
+          label: copy.webCrossComputers,
+          onTap: () => navigate(showWebCrossComputers),
         );
       case LinkStatus.retrying:
         return WebCrossEmptyPrompt(
           AppIcons.reconnecting,
           copy.remoteReconnecting,
           art: const WebCrossConnectingBadge(compact: true),
+          busy: true,
           label: copy.shellRetryNow,
           onTap: () => unawaited(ref.read(controller.notifier).connect()),
           secondaryLabel: copy.webCrossComputers,

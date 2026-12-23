@@ -13,6 +13,7 @@ import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
 import '../../webcross/ui/common/webcross_hero_mark.dart';
 import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
+import '../common/fluid_bits.dart' show QuietArc;
 import '../common/pressable.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -472,12 +473,29 @@ class ChatEmptyState extends StatelessWidget {
                       duration: AppMotion.of(context, AppMotion.quick),
                       // The switcher centres its child by default, whatever the text's own alignment.
                       layoutBuilder: editorial ? _startAligned : AnimatedSwitcher.defaultLayoutBuilder,
-                      child: Text(
-                        subtitle,
-                        key: ValueKey(subtitle),
-                        textAlign: textAlign,
-                        style: theme.textTheme.bodyLarge?.copyWith(color: dsh.textTertiary),
-                      ),
+                      child: idle?.busy == true
+                          ? Row(
+                              key: ValueKey('busy:$subtitle'),
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: editorial ? MainAxisAlignment.start : MainAxisAlignment.center,
+                              children: [
+                                QuietArc(size: 15, color: theme.colorScheme.primary),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    subtitle,
+                                    textAlign: textAlign,
+                                    style: theme.textTheme.bodyLarge?.copyWith(color: dsh.textTertiary),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Text(
+                              subtitle,
+                              key: ValueKey(subtitle),
+                              textAlign: textAlign,
+                              style: theme.textTheme.bodyLarge?.copyWith(color: dsh.textTertiary),
+                            ),
                     ),
                   ),
                 ),
@@ -631,13 +649,21 @@ class ChatEmptyState extends StatelessWidget {
 
 /// [ChatEmptyState.idle]: what the subtitle says and the pill under it.
 class ChatIdleAction {
-  const ChatIdleAction({required this.message, this.label, this.onTap, this.secondaryLabel, this.onSecondaryTap});
+  const ChatIdleAction({
+    required this.message,
+    this.label,
+    this.onTap,
+    this.secondaryLabel,
+    this.onSecondaryTap,
+    this.busy = false,
+  });
 
   final String message;
   final String? label;
   final VoidCallback? onTap;
   final String? secondaryLabel;
   final VoidCallback? onSecondaryTap;
+  final bool busy;
 }
 
 class _CollapsibleSuggestions extends StatefulWidget {
