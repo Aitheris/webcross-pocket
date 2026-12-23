@@ -60,8 +60,10 @@ enum AccessFeature { files, pet, phone, background, voice, alerts, systemActions
 List<AccessFeature> accessFeaturesFor(String os) => switch (os) {
   'ohos' => const [AccessFeature.alerts, AccessFeature.systemActions, AccessFeature.voice],
   _ when androidSystemFeaturesOn(os) => const [
+    /* Pocket has no local engine files or phone control.
     AccessFeature.files,
     AccessFeature.phone,
+    */
     AccessFeature.background,
     AccessFeature.voice,
   ],
@@ -318,19 +320,23 @@ class SystemAccessDriver implements AccessDriver {
       return readings;
     }
     final bridge = ref.read(runtimeBridgeProvider);
-    final phone = ref.read(phoneProvider.notifier);
     final info = _safe(() => ref.read(backgroundSettingsProvider.future));
     final mic = _readMic();
+    /* Pocket has no local engine files or phone control.
     final storage = _safe(() async => (await bridge.storageStatus()).granted);
+    */
     final notify = _readNotifications();
     final battery = _safe(bridge.batteryExempt);
     final metered = _safe(bridge.networkMetered);
+    /* Pocket has no local engine files or phone control.
+    final phone = ref.read(phoneProvider.notifier);
     final phoneRead = _safe(() async {
       await phone.refreshStatus();
       return true;
     });
     await phoneRead;
     final status = ref.read(phoneProvider).status;
+    */
     final settings = await info;
     // Keep the pages that show the same facts in step.
     ref.invalidate(batteryExemptProvider);
@@ -339,14 +345,18 @@ class SystemAccessDriver implements AccessDriver {
       vendor: settings?.vendor,
       appLabel: settings?.label,
       mic: await mic,
+      /* Pocket has no local engine files or phone control.
       storage: await storage,
+      */
       notifications: await notify,
       battery: await battery,
+      /* Pocket has no local engine files or phone control.
       accessibility: status.ready ? status.a11y.enabled : null,
       restricted: status.device.restricted,
       sdk: status.device.sdkInt,
       manufacturer: status.device.manufacturer,
       sideloaded: status.device.sideloaded,
+      */
       metered: await metered,
     );
   }
