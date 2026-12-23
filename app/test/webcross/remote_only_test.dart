@@ -3,6 +3,8 @@ import 'package:dsh_app/links/page_links.dart';
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/runtime/local_footprint.dart' show RuntimeMissing;
 import 'package:dsh_app/runtime/runtime_state.dart';
+import 'package:dsh_app/state/access_state.dart'
+    show AccessReadings, AccessReadingsController, accessReadingsProvider;
 import 'package:dsh_app/state/android_features.dart' show operatingSystemProvider;
 import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/drawer_destination.dart';
@@ -29,6 +31,7 @@ import 'package:dsh_app/ui/settings/interface_page.dart';
 import 'package:dsh_app/ui/settings/personalization_page.dart';
 import 'package:dsh_app/ui/settings/notification_settings.dart';
 import 'package:dsh_app/ui/settings/search/settings_search_page.dart';
+import 'package:dsh_app/ui/settings/system_access_page.dart';
 import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:dsh_app/ui/settings/voice_settings_page.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
@@ -437,6 +440,32 @@ void main() {
     expect(find.text(appL10n.harmonyBackgroundRemoteTitle), findsOneWidget);
   });
 
+  testWidgets('Android Pocket 系统权限隐藏手机操控与文件访问，保留后台运行与语音输入', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const SystemAccessPage(),
+        brightness: Brightness.dark,
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('android'),
+          accessReadingsProvider.overrideWith(
+            () => _FixedAccessReadings(
+              const AccessReadings(mic: true, storage: false, notifications: true, battery: false, accessibility: false),
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(appL10n.accessFeaturePhone), findsNothing);
+    expect(find.text(appL10n.accessA11yTitle), findsNothing);
+    expect(find.text(appL10n.accessFeatureFiles), findsNothing);
+    expect(find.text(appL10n.accessFeatureBackground), findsOneWidget);
+    expect(find.text(appL10n.accessFeatureVoice), findsOneWidget);
+  });
+
   testWidgets('Pocket 在个性化页与设置搜索中隐藏可视化回复', (tester) async {
     usePhoneSurface(tester);
     await tester.pumpWidget(
@@ -530,6 +559,18 @@ void main() {
       }
     }
   });
+}
+
+class _FixedAccessReadings extends AccessReadingsController {
+  _FixedAccessReadings(this.readings);
+
+  final AccessReadings readings;
+
+  @override
+  Future<AccessReadings> build() async => readings;
+
+  @override
+  Future<AccessReadings> refresh() async => readings;
 }
 
 class _FakeWebCrossAccount extends WebCrossAccountController {
