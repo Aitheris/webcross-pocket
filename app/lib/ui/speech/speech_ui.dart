@@ -10,6 +10,9 @@ import '../../l10n/l10n.dart';
 import '../../speech/call/voice_call.dart';
 import '../../speech/deepseek_speech.dart';
 import '../../speech/read_aloud.dart';
+import '../../speech/speech_settings.dart';
+import '../../webcross/state/ai_consent_state.dart' show resolveVoiceAiProvider;
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossAiConsentForContainer;
 import '../chat/secret_mask.dart';
 import '../common/brief_notice.dart';
 
@@ -46,8 +49,22 @@ String speechErrorText(L10n l10n, Object error, {bool listening = false}) => swi
 void readAloudReply(BuildContext context, String id, String markdown, {bool pausable = false, Object? automaticOwner}) {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
-  unawaited(
-    ProviderScope.containerOf(context, listen: false)
+  final container = ProviderScope.containerOf(context, listen: false);
+  unawaited(() async {
+    if (container.read(readAloudProvider).id != id) {
+      final settings = await container.read(speechVoiceSettingsProvider.notifier).ready();
+      final voiceProvider = resolveVoiceAiProvider(settings);
+      if (voiceProvider != null) {
+        if (!context.mounted) return;
+        final approved = await ensureWebCrossAiConsentForContainer(
+          context,
+          container,
+          provider: voiceProvider,
+        );
+        if (!approved) return;
+      }
+    }
+    await container
         .read(readAloudProvider.notifier)
         .toggle(
           id,
@@ -56,6 +73,6 @@ void readAloudReply(BuildContext context, String id, String markdown, {bool paus
           pausable: pausable,
           automaticOwner: automaticOwner,
           onError: (error) => messenger?.showBriefNotice(speechErrorText(l10n, error)),
-        ),
-  );
+        );
+  }());
 }

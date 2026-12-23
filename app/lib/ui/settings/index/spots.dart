@@ -750,6 +750,12 @@ abstract final class Spots {
     title: (l) => l.webCrossPrivacyPolicy,
   );
 
+  static final aiDataSharing = SettingSpot(
+    'webcross-ai-data-sharing',
+    page: SettingsPageId.privacy,
+    title: (l) => l.webCrossAiConsentTitle,
+  );
+
   static final pocketRepository = SettingSpot(
     'pocket-repository',
     page: SettingsPageId.about,
@@ -1946,6 +1952,7 @@ final _rows = <SettingSpot>[
   Spots.chatLogUpload,
   */
   Spots.privacyPolicy,
+  Spots.aiDataSharing,
   Spots.usageStats,
   Spots.autoStart,
   Spots.stopOnTaskRemoval,

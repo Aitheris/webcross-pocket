@@ -4,6 +4,7 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../../desktop/clipboard_attachments.dart';
 import '../../desktop/platform.dart';
 import '../../desktop/this_computer.dart';
@@ -142,6 +143,7 @@ class RoomComposerState extends ConsumerState<RoomComposer> {
   }
 
   Future<bool> _send(String text) async {
+    if (!await ensureWebCrossChatAiConsent(context, ref) || !mounted) return false;
     final draft = widget.draft, files = List.of(_files);
     widget.onSendError(null);
     try {

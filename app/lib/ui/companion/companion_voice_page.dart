@@ -24,7 +24,9 @@ import '../../speech/speech_settings.dart';
 import '../../state/account_state.dart';
 */
 import '../../state/android_features.dart' show operatingSystemProvider;
+import '../../webcross/state/ai_consent_state.dart' show resolveVoiceAiProvider;
 import '../../webcross/state/distribution_policy.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossAiConsent;
 import '../providers/provider_widgets.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
@@ -297,11 +299,15 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
   Future<void> _try(CompanionVoiceSettings s, {bool enable = false}) async {
     if (!enable) _flush();
     final next = _fromFields(s);
+    final speaking = _speaking(next);
+    final voiceProvider = resolveVoiceAiProvider(speaking);
+    if (voiceProvider != null && !await ensureWebCrossAiConsent(context, ref, provider: voiceProvider)) return;
+    if (!mounted) return;
     final id = ++_previewId;
     setState(() => _preview = '');
     final hello = widget.shared ? context.l10n.speechVoiceHello : context.l10n.companionVoiceHello;
     widget.beforePreview?.call();
-    final why = await _speaker.preview(_speaking(next), hello);
+    final why = await _speaker.preview(speaking, hello);
     if (!mounted || id != _previewId) return;
     setState(() => _preview = why ?? 'ok');
     if (enable && why == null) await _save(next);

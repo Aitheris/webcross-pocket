@@ -11,6 +11,7 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/android_features.dart';
@@ -273,6 +274,8 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return _toast(context.l10n.commonEngineUnreachable);
     final task = _current();
+    if (!await ensureWebCrossChatAiConsent(context, ref, sessionId: task.sessionId)) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     try {
       final sent = await runScheduleNow(client, task, timeZone: ref.read(deviceTimeZoneProvider).value);

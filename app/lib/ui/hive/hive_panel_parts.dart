@@ -14,6 +14,7 @@ import '../../state/computers_state.dart';
 import '../../state/hive_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/settings_state.dart';
+import '../../webcross/ui/privacy/ai_consent_dialog.dart' show ensureWebCrossChatAiConsent;
 import '../common/fluid_bits.dart';
 import '../common/pressable.dart';
 import '../common/text_shimmer.dart';
@@ -94,7 +95,9 @@ class HivePanelCell extends ConsumerWidget {
   HiveRoom? get _room =>
       model.room(cell.room) ?? model.rooms.where((room) => room.cells.containsValue(cell.id)).firstOrNull;
 
-  Future<bool> _say(BuildContext context, WidgetRef ref, String text) {
+  Future<bool> _say(BuildContext context, WidgetRef ref, String text) async {
+    if (!await ensureWebCrossChatAiConsent(context, ref)) return false;
+    if (!context.mounted) return false;
     final device = model.devices[cell.device], room = _room;
     final seat = room?.cells.entries.where((each) => each.value == cell.id).firstOrNull?.key;
     return hiveTry(context, () async {
