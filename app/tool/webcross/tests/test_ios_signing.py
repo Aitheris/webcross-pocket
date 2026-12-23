@@ -247,6 +247,15 @@ class IosSigningTest(unittest.TestCase):
         manifest = (main / "AndroidManifest.xml").read_text()
         self.assertNotIn("PhoneA11yService", manifest)
         self.assertNotIn("VoiceCallService", manifest)
+        for removed in (
+            "MANAGE_EXTERNAL_STORAGE",
+            "WRITE_SECURE_SETTINGS",
+            "PACKAGE_USAGE_STATS",
+            "SET_ALARM",
+        ):
+            self.assertNotIn(removed, manifest)
+        self.assertIn("READ_EXTERNAL_STORAGE", manifest)
+        self.assertIn("WRITE_EXTERNAL_STORAGE", manifest)
         self.assertIn("RemoteBackgroundService", manifest)
         self.assertFalse((self.project / "runtime/out").exists())
         self.assertIn('runBuild -> "DSH Run"', gradle)

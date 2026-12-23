@@ -24,6 +24,10 @@ def prepare_remote_android(root):
         if permission.get(name) in {
             "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
             "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+            "android.permission.MANAGE_EXTERNAL_STORAGE",
+            "android.permission.PACKAGE_USAGE_STATS",
+            "android.permission.WRITE_SECURE_SETTINGS",
+            "com.android.alarm.permission.SET_ALARM",
             "moe.shizuku.manager.permission.API_V23",
         }:
             document.remove(permission)
