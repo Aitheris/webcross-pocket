@@ -764,7 +764,7 @@
       "path": "app/lib/ui/chat/chat_screen.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "空白或空闲会话接入 WebCross 引导（含连接中/重连中的选择电脑次操作）。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。传递软键盘状态并配合内联编辑布局。桌面重连及自动同步期间隐藏中断提示，失败后显示手动入口。发送、重发、立即发送和媒体重新生成前校验第三方 AI 数据共享授权。",
+      "reason": "空白或空闲会话接入 WebCross 引导（含连接中/重连中的忙碌状态与选择电脑操作）。新对话展示浏览器自动化场景及引导语。输入框接入工作流候选，并在活动连接的客户端变化时关闭提及面板。权限预设经确认后交给会话客户端。停用本机余额刷新与低余额提醒。传递软键盘状态并配合内联编辑布局。桌面重连及自动同步期间隐藏中断提示，失败后显示手动入口。发送、重发、立即发送和媒体重新生成前校验第三方 AI 数据共享授权。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/browser_suggestions.dart",
@@ -777,7 +777,7 @@
       "path": "app/lib/ui/chat/empty_state.dart",
       "scope": "ui",
       "module": "session",
-      "reason": "允许空会话的主要操作与可选次操作使用自定义文案和回调，供登录、重连或电脑选择引导复用；将默认鲸尾主视觉统一替换为带眨眼动效的 WebCross 浏览器上半部图标。排除 Pocket 已停用的伙伴与桌宠提示。",
+      "reason": "允许空会话的主要操作与可选次操作使用自定义文案和回调，并在 busy 状态下于副标题旁展示 QuietArc 连接动效，供登录、重连或电脑选择引导复用；将默认鲸尾主视觉统一替换为带眨眼动效的 WebCross 浏览器上半部图标。排除 Pocket 已停用的伙伴与桌宠提示。",
       "sources": [
         "app/lib/webcross/integration/entrypoints.dart",
         "app/lib/webcross/ui/common/webcross_hero_mark.dart"

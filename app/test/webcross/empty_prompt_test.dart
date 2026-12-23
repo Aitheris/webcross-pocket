@@ -5,6 +5,8 @@ import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/drawer_view_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
+import 'package:dsh_app/ui/chat/empty_actions.dart' show EmptyPrimaryPill;
+import 'package:dsh_app/ui/common/fluid_bits.dart' show QuietArc;
 import 'package:dsh_app/ui/shell/home_shell.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
 import 'package:dsh_app/ui/common/overview_card.dart' show OverviewChevron;
@@ -170,6 +172,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(appL10n.webCrossConnecting), findsNWidgets(2));
     expect(find.text(appL10n.webCrossComputers), findsNWidgets(2));
+    expect(_onHome(find.widgetWithText(EmptyPrimaryPill, appL10n.webCrossComputers)), findsOneWidget);
+    expect(_onHome(find.widgetWithText(TextButton, appL10n.webCrossComputers)), findsNothing);
+    expect(_onHome(find.byType(QuietArc)), findsOneWidget);
     expect(_inDrawer(find.byType(WebCrossConnectingBadge)), findsOneWidget);
     expect(account.refreshes, 1);
 
@@ -177,11 +182,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(appL10n.shellRetryNow), findsNWidgets(2));
     expect(find.text(appL10n.webCrossComputers), findsNWidgets(2));
+    expect(_onHome(find.byType(QuietArc)), findsOneWidget);
     expect(_inDrawer(find.byType(WebCrossConnectingBadge)), findsOneWidget);
 
     desktop.update(const DesktopState(status: LinkStatus.disconnected, failure: DesktopLinkFailure.verification));
     await tester.pumpAndSettle();
     expect(find.text(appL10n.webCrossComputers), findsNWidgets(2));
+    expect(_onHome(find.byType(QuietArc)), findsNothing);
 
     desktop.update(
       const DesktopState(
@@ -199,6 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(appL10n.webCrossAssistantUnavailable), findsNWidgets(2));
     expect(find.text(appL10n.webCrossComputers), findsNothing);
+    expect(_onHome(find.byType(QuietArc)), findsNothing);
   });
 
   testWidgets('重连中可从空状态打开电脑列表并切换到其他在线电脑', (tester) async {
