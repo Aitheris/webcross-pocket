@@ -41256,6 +41256,15 @@ class L10nJa extends L10n {
   String get webCrossSpeechReadFooter => '読み上げと通話で共通の声です。';
 
   @override
+  String get webCrossStructuredDisplay => '回答の自動整形';
+
+  @override
+  String get webCrossStructuredDisplayHint => '回答をカードやグラフに自動変換すると、追加のトークンを消費します。オフにしても過去の回答は変わりません';
+
+  @override
+  String get webCrossStructuredDisplayKeywords => 'カード,グラフ,可視化,lens,dsh-lens';
+
+  @override
   String get workshopTitle => 'ワークショップ';
 
   @override

@@ -75184,6 +75184,24 @@ abstract class L10n {
   /// **'朗读键和通话都用这个声音。'**
   String get webCrossSpeechReadFooter;
 
+  /// No description provided for @webCrossStructuredDisplay.
+  ///
+  /// In zh, this message translates to:
+  /// **'图文增强'**
+  String get webCrossStructuredDisplay;
+
+  /// No description provided for @webCrossStructuredDisplayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动将回复转为卡片、图表等，会额外消耗 Token。关闭不影响历史回复'**
+  String get webCrossStructuredDisplayHint;
+
+  /// No description provided for @webCrossStructuredDisplayKeywords.
+  ///
+  /// In zh, this message translates to:
+  /// **'图文,卡片,图表,可视化,渲染,Lens,dsh-lens'**
+  String get webCrossStructuredDisplayKeywords;
+
   /// No description provided for @workshopTitle.
   ///
   /// In zh, this message translates to:

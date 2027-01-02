@@ -43387,6 +43387,16 @@ class L10nEs extends L10n {
   String get webCrossSpeechReadFooter => 'La lectura y las llamadas usan esta voz.';
 
   @override
+  String get webCrossStructuredDisplay => 'Mejoras visuales';
+
+  @override
+  String get webCrossStructuredDisplayHint =>
+      'Convertir automáticamente las respuestas en tarjetas y gráficos consume tokens adicionales. Desactivarlo no afecta a las respuestas anteriores';
+
+  @override
+  String get webCrossStructuredDisplayKeywords => 'tarjetas,gráficos,visual,lens,dsh-lens';
+
+  @override
   String get workshopTitle => 'Taller';
 
   @override

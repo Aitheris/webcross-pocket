@@ -349,5 +349,8 @@
   "webCrossAiConsentSettingsFooter": "Remembers third-party AI providers you have approved and re-prompts whenever you switch to a new provider. Turning this off revokes all approvals and asks again before sending.",
   "webCrossNotifyHideDetailsHint": "Los avisos solo muestran el estado. Abre el chat para ver más",
   "webCrossSpeechReadFooter": "La lectura y las llamadas usan esta voz.",
+  "webCrossStructuredDisplay": "Mejoras visuales",
+  "webCrossStructuredDisplayHint": "Convertir automáticamente las respuestas en tarjetas y gráficos consume tokens adicionales. Desactivarlo no afecta a las respuestas anteriores",
+  "webCrossStructuredDisplayKeywords": "tarjetas,gráficos,visual,lens,dsh-lens",
   "@@locale": "es"
 }

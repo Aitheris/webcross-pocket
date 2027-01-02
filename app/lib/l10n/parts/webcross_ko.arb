@@ -349,5 +349,8 @@
   "webCrossAiConsentSettingsFooter": "Remembers third-party AI providers you have approved and re-prompts whenever you switch to a new provider. Turning this off revokes all approvals and asks again before sending.",
   "webCrossNotifyHideDetailsHint": "알림에는 상태만 표시돼요. 자세한 내용은 대화에서 보세요",
   "webCrossSpeechReadFooter": "읽어 주기와 통화에 모두 이 목소리를 써요.",
+  "webCrossStructuredDisplay": "답변 시각화",
+  "webCrossStructuredDisplayHint": "답변을 카드나 차트로 자동 변환할 때 토큰이 추가로 소모됩니다. 꺼도 이전 답변은 유지됩니다",
+  "webCrossStructuredDisplayKeywords": "시각화,카드,차트,lens,dsh-lens",
   "@@locale": "ko"
 }

@@ -44674,6 +44674,16 @@ class L10nRu extends L10n {
   String get webCrossSpeechReadFooter => 'Этот голос — для чтения вслух и звонков.';
 
   @override
+  String get webCrossStructuredDisplay => 'Визуальное оформление';
+
+  @override
+  String get webCrossStructuredDisplayHint =>
+      'Автоматическое преобразование ответов в карточки и графики расходует дополнительные токены. Отключение не влияет на прошлые ответы';
+
+  @override
+  String get webCrossStructuredDisplayKeywords => 'карточки,графики,визуализация,lens,dsh-lens';
+
+  @override
   String get workshopTitle => 'Мастерская';
 
   @override

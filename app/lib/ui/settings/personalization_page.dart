@@ -2,9 +2,7 @@
 // and how it works (Agent 预设). The first two live in this phone's engine,
 // so a remote host shows only the presets.
 
-/* Pocket has no local dsh-ui engine.
 import 'dart:async';
-*/
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +13,7 @@ import '../../runtime/runtime_bridge.dart';
 import '../../runtime/runtime_state.dart';
 */
 import '../../share_code/guest_fs.dart';
+import '../../state/engine_settings_state.dart' show FieldRef, engineSettingsProvider;
 /* Pocket has no local dsh-ui engine.
 import '../../state/engine_control.dart';
 */
@@ -37,6 +36,8 @@ String? replyPrefsSummary(WidgetRef ref) {
   final line = ref.watch(replyPrefsProvider).value?.trim().split('\n').first.trim();
   return line == null || line.isEmpty ? null : line;
 }
+
+const _lensGenerationField = FieldRef('dsh-lens', ['generationEnabled']);
 
 class PersonalizationPage extends ConsumerWidget {
   const PersonalizationPage({super.key});
@@ -74,6 +75,8 @@ class PersonalizationPage extends ConsumerWidget {
     */
     final prefs = canEditReplyPrefs(ref);
     final summary = prefs ? replyPrefsSummary(ref) : null;
+    final engine = ref.watch(engineSettingsProvider).value;
+    final hasLens = engine != null && engine.served('dsh-lens');
     return AppPage.list(
       title: l10n.hubPersonalization,
       children: [
@@ -85,6 +88,25 @@ class PersonalizationPage extends ConsumerWidget {
                 spot: SettingsIndex.entry(SettingsPageId.replyPrefs),
                 subtitle: summary ?? l10n.commonNotSet,
                 onTap: () => _push(context, const ReplyPrefsPage()),
+              ),
+            ],
+          ),
+        if (hasLens)
+          SettingsSection(
+            title: l10n.hubPersonalizationReplies,
+            children: [
+              SettingsSwitchTile(
+                key: const ValueKey('webcross-structured-display'),
+                spot: Spots.structuredDisplay,
+                subtitle: engine.errorOf(_lensGenerationField) ?? l10n.webCrossStructuredDisplayHint,
+                value: engine.valueOf(_lensGenerationField) == true,
+                onChanged: engine.canWrite('dsh-lens') && !engine.isSaving(_lensGenerationField)
+                    ? (value) {
+                        final controller = ref.read(engineSettingsProvider.notifier);
+                        controller.clearError(_lensGenerationField);
+                        unawaited(controller.set(_lensGenerationField, value));
+                      }
+                    : null,
               ),
             ],
           ),

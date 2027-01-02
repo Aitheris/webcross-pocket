@@ -41197,6 +41197,15 @@ class L10nZh extends L10n {
   String get webCrossSpeechReadFooter => '朗读键和通话都用这个声音。';
 
   @override
+  String get webCrossStructuredDisplay => '图文增强';
+
+  @override
+  String get webCrossStructuredDisplayHint => '自动将回复转为卡片、图表等，会额外消耗 Token。关闭不影响历史回复';
+
+  @override
+  String get webCrossStructuredDisplayKeywords => '图文,卡片,图表,可视化,渲染,Lens,dsh-lens';
+
+  @override
   String get workshopTitle => '创意工坊';
 
   @override

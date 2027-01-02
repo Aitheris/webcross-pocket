@@ -725,12 +725,13 @@
       "path": "app/lib/ui/settings/index/spots.dart",
       "scope": "ui",
       "module": "dsh-web",
-      "reason": "从设置搜索移除已隐藏的网页、本机账号、本机引擎、宠物、社区、插件市场、创意工坊、可视化回复、DSH Remote/SSH 连接设置及手机操控入口及其子项，保留账号和引擎的页面元数据。关于页索引分别定位 Pocket 仓库和上游源码，星标关键词定位 Pocket 仓库，并移除搜索密钥及上游发布源的更新搜索项。增加官网隐私政策和第三方 AI 数据共享授权开关的搜索定位，隐藏配置分享和对话日志上传搜索项，保留独立的已分享链接页面。同时移除 Pocket 隐藏的外部 Agent 设置搜索入口。 同时从设置搜索移除诊断、扫码配对和添加 SSH 主机入口。",
+      "reason": "从设置搜索移除已隐藏的网页、本机账号、本机引擎、宠物、社区、插件市场、创意工坊、可视化回复、DSH Remote/SSH 连接设置及手机操控入口及其子项，保留账号和引擎的页面元数据。新增个性化页图文增强开关索引。关于页索引分别定位 Pocket 仓库和上游源码，星标关键词定位 Pocket 仓库，并移除搜索密钥及上游发布源的更新搜索项。增加官网隐私政策和第三方 AI 数据共享授权开关的搜索定位，隐藏配置分享和对话日志上传搜索项，保留独立的已分享链接页面。同时移除 Pocket 隐藏的外部 Agent 设置搜索入口。同时从设置搜索移除诊断、扫码配对和添加 SSH 主机入口。",
       "sources": [
         "app/lib/webcross/integration/app_overrides.dart",
         "app/lib/webcross/ui/about/about_page.dart",
         "app/lib/webcross/ui/privacy/privacy_policy_tile.dart",
-        "app/lib/webcross/ui/privacy/ai_consent_section.dart"
+        "app/lib/webcross/ui/privacy/ai_consent_section.dart",
+        "app/lib/l10n/parts/webcross_zh.arb"
       ]
     },
     {
@@ -1216,7 +1217,8 @@
       "path": "app/lib/ui/settings/personalization_page.dart",
       "scope": "ui",
       "module": "local-runtime",
-      "reason": "直接注释移除仅本机 dsh-ui 引擎生效的「可视化回复」开关及其未使用的导入和处理函数。"
+      "reason": "移除仅本机 dsh-ui 引擎生效的「可视化回复」开关，接入与桌面端同步的 dsh-lens 图文增强开关（仅在桌面端提供 dsh-lens 设置时展示）。",
+      "sources": ["app/lib/l10n/parts/webcross_zh.arb"]
     },
     {
       "path": "app/lib/pets/pet_overlay_bridge.dart",
@@ -1505,7 +1507,6 @@
         "app/lib/webcross/integration/app_overrides.dart",
         "app/lib/webcross/ui/browser/browser_search_page.dart"
       ]
-
     }
   ]
 }

@@ -915,6 +915,14 @@ abstract final class Spots {
     keywords: (l) => l.searchKwVisualReplies,
     condition: SpotCondition.localHost,
   );
+  static final structuredDisplay = SettingSpot(
+    'webcross-structured-display',
+    page: SettingsPageId.personalization,
+    title: (l) => l.webCrossStructuredDisplay,
+    keywords: (l) => l.webCrossStructuredDisplayKeywords,
+    field: const SpotField(['dsh-lens'], 'generationEnabled'),
+    condition: SpotCondition.engineField,
+  );
 
   // 手机操控.
   static final phoneA11yRestore = SettingSpot(
@@ -1838,6 +1846,7 @@ final _rows = <SettingSpot>[
   /* Pocket has no local dsh-ui engine.
   Spots.visualReplies,
   */
+  Spots.structuredDisplay,
   Spots.phoneA11yRestore,
   Spots.phoneConfirm,
   Spots.phoneAutoCollapse,

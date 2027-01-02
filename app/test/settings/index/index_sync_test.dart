@@ -252,8 +252,8 @@ void main() {
       tester,
       SettingsPageId.personalization,
       () => _app(tester, const PersonalizationPage(), _running()),
-      // Only with this phone's engine files at hand.
-      absent: {'page:replyPrefs'},
+      // Only with this phone's engine files at hand or when dsh-lens is served.
+      absent: {'page:replyPrefs', 'webcross-structured-display'},
     );
   });
 

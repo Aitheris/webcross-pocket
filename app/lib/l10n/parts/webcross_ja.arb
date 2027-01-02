@@ -349,5 +349,8 @@
   "webCrossAiConsentSettingsFooter": "Remembers third-party AI providers you have approved and re-prompts whenever you switch to a new provider. Turning this off revokes all approvals and asks again before sending.",
   "webCrossNotifyHideDetailsHint": "通知には状態だけを表示。詳細はチャットで",
   "webCrossSpeechReadFooter": "読み上げと通話で共通の声です。",
+  "webCrossStructuredDisplay": "回答の自動整形",
+  "webCrossStructuredDisplayHint": "回答をカードやグラフに自動変換すると、追加のトークンを消費します。オフにしても過去の回答は変わりません",
+  "webCrossStructuredDisplayKeywords": "カード,グラフ,可視化,lens,dsh-lens",
   "@@locale": "ja"
 }

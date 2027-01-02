@@ -42764,6 +42764,16 @@ class L10nEn extends L10n {
   String get webCrossSpeechReadFooter => 'Read-aloud and calls both use this voice.';
 
   @override
+  String get webCrossStructuredDisplay => 'Visual enhancements';
+
+  @override
+  String get webCrossStructuredDisplayHint =>
+      'Automatically converting replies into cards and charts uses extra tokens. Turning this off leaves past replies unchanged';
+
+  @override
+  String get webCrossStructuredDisplayKeywords => 'visual,cards,charts,lens,dsh-lens,structured';
+
+  @override
   String get workshopTitle => 'Workshop';
 
   @override

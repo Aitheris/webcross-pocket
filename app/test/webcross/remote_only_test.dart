@@ -7,18 +7,20 @@ import 'package:dsh_app/state/access_state.dart'
     show AccessReadings, AccessReadingsController, accessReadingsProvider;
 import 'package:dsh_app/state/android_features.dart' show operatingSystemProvider;
 import 'package:dsh_app/state/app_mode_state.dart';
+import 'package:dsh_app/state/connection_state.dart' show activeConnectionProvider;
 import 'package:dsh_app/state/drawer_destination.dart';
+import 'package:dsh_app/state/engine_settings_state.dart' show engineSettingsProvider;
 import 'package:dsh_app/state/hosts_state.dart'
     show HostRef, activeHostProvider, relayBackendProvider, secretStoreProvider;
+import 'package:dsh_app/state/notify_state.dart';
 import 'package:dsh_app/state/quick_panel_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/slim_mode_state.dart';
-import 'package:dsh_app/state/notify_state.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
 import 'package:dsh_app/state/workshop_dependencies.dart' show workshopOriginProvider;
-import 'package:dsh_app/ui/common/app_sheet.dart' show SheetGroup;
 import 'package:dsh_app/ui/chat/activity_copy.dart' show tipPhrasesFor;
 import 'package:dsh_app/ui/chat/empty_state.dart' show defaultTips;
+import 'package:dsh_app/ui/common/app_sheet.dart' show SheetGroup;
 import 'package:dsh_app/ui/common/list_page_row.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
 import 'package:dsh_app/ui/plugins/plugins_screen.dart';
@@ -28,15 +30,15 @@ import 'package:dsh_app/ui/remote/remote_screen.dart';
 import 'package:dsh_app/ui/replay/conversation_out.dart' show conversationLinkMakerProvider;
 import 'package:dsh_app/ui/settings/background_guide_page.dart';
 import 'package:dsh_app/ui/settings/interface_page.dart';
-import 'package:dsh_app/ui/settings/personalization_page.dart';
 import 'package:dsh_app/ui/settings/notification_settings.dart';
+import 'package:dsh_app/ui/settings/personalization_page.dart';
 import 'package:dsh_app/ui/settings/search/settings_search_page.dart';
 import 'package:dsh_app/ui/settings/system_access_page.dart';
-import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:dsh_app/ui/settings/voice_settings_page.dart';
+import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart' show SessionsDrawer;
-import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
 import 'package:dsh_app/ui/speech/call/call_backdrop.dart' show showCallBackdropSheet;
+import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
 import 'package:dsh_app/ui/web/mode_home.dart';
 import 'package:dsh_app/ui/workshop/workshop_screen.dart' show workshopAvailableProvider;
 import 'package:dsh_app/webcross/account/account_models.dart';
@@ -44,6 +46,7 @@ import 'package:dsh_app/webcross/integration/app_overrides.dart';
 import 'package:dsh_app/webcross/state/account_state.dart';
 import 'package:dsh_app/webcross/state/desktop_controller.dart';
 import 'package:dsh_app/webcross/ui/workspace/computer_picker.dart' show ComputerList;
+import 'package:dsh_client/dsh_client.dart' show DshClient;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +54,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../engine_settings/support.dart' as engine;
 import '../phone/support.dart' show FixedActiveHost;
 import '../remote/support/fake_relay.dart';
 import '../shell/golden_harness.dart';
@@ -491,6 +495,10 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('settings-search-field')), appL10n.hubSettingsVisualReplies);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(ListPageRow, appL10n.hubSettingsVisualReplies), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('settings-search-field')), appL10n.webCrossStructuredDisplay);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListPageRow, appL10n.webCrossStructuredDisplay), findsOneWidget);
   });
 
   testWidgets('通知、语音、通话背景与小技巧不再暴露桌宠和小屋残留', (tester) async {
@@ -558,6 +566,110 @@ void main() {
         expect(activityTips, isNot(contains(hidden)), reason: '$os: $hidden');
       }
     }
+  });
+
+  testWidgets('个性化页图文增强开关随桌面 dsh-lens 设置展示、切换和只读禁用', (tester) async {
+    usePhoneSurface(tester);
+    Map<String, Object?> lensDescribe({required bool writable}) => {
+      'writable': writable,
+      'hasDocument': true,
+      'namespaces': [
+        {
+          'ns': 'dsh-lens',
+          'schema': {
+            'type': 'object',
+            'dict': {
+              'generationEnabled': {'type': 'boolean', 'meta': {'default': true}},
+            },
+          },
+          'base': {'generationEnabled': true},
+          'user': <String, Object?>{},
+          'value': {'generationEnabled': true},
+          'revision': 1,
+        },
+      ],
+    };
+
+    // Disconnected: hidden.
+    await tester.pumpWidget(
+      goldenApp(
+        home: const PersonalizationPage(),
+        brightness: Brightness.light,
+        overrides: [...webCrossAppOverrides(), operatingSystemProvider.overrideWithValue('android')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('webcross-structured-display')), findsNothing);
+
+    // Writable host: shown ON, tapping mutates generationEnabled -> false.
+    final host = engine.FakeSettingsHost(describe: lensDescribe(writable: true));
+    final client = DshClient.withCarrier(host);
+    addTearDown(client.close);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const PersonalizationPage(),
+        brightness: Brightness.light,
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('android'),
+          activeConnectionProvider.overrideWithValue(AsyncData(engine.fakeConnection(client, local: false))),
+        ],
+      ),
+    );
+    final container = ProviderScope.containerOf(tester.element(find.byType(PersonalizationPage)));
+    await tester.runAsync(() => container.read(engineSettingsProvider.future));
+    await tester.pumpAndSettle();
+
+    final tile = find.byKey(const ValueKey('webcross-structured-display'));
+    expect(tile, findsOneWidget);
+    expect(find.text(appL10n.webCrossStructuredDisplay), findsOneWidget);
+    expect(find.text(appL10n.webCrossStructuredDisplayHint), findsOneWidget);
+    expect(tester.widget<Switch>(find.descendant(of: tile, matching: find.byType(Switch))).value, isTrue);
+
+    await tester.tap(tile);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(host.mutates(), [
+      {
+        'ns': 'dsh-lens',
+        'expectedRevision': 1,
+        'ops': [
+          {'op': 'set', 'path': ['generationEnabled'], 'value': false},
+        ],
+      },
+    ]);
+    expect(tester.widget<Switch>(find.descendant(of: tile, matching: find.byType(Switch))).value, isFalse);
+
+    // Read-only host: switch disabled.
+    final readOnlyHost = engine.FakeSettingsHost(describe: lensDescribe(writable: false), writable: false);
+    final readOnlyClient = DshClient.withCarrier(readOnlyHost);
+    addTearDown(readOnlyClient.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [
+          ...webCrossAppOverrides(),
+          operatingSystemProvider.overrideWithValue('android'),
+          activeConnectionProvider.overrideWithValue(AsyncData(engine.fakeConnection(readOnlyClient, local: false))),
+        ],
+        child: MaterialApp(
+          theme: ThemeData.light(),
+          localizationsDelegates: L10n.localizationsDelegates,
+          supportedLocales: L10n.supportedLocales,
+          locale: const Locale('zh'),
+          home: const PersonalizationPage(),
+        ),
+      ),
+    );
+    final readOnlyContainer = ProviderScope.containerOf(tester.element(find.byType(PersonalizationPage)));
+    await tester.runAsync(() => readOnlyContainer.read(engineSettingsProvider.future));
+    await tester.pumpAndSettle();
+    final readOnlyTile = find.byKey(const ValueKey('webcross-structured-display'));
+    expect(readOnlyTile, findsOneWidget);
+    expect(
+      tester.widget<Switch>(find.descendant(of: readOnlyTile, matching: find.byType(Switch))).onChanged,
+      isNull,
+    );
   });
 }
 

@@ -349,5 +349,8 @@
   "webCrossAiConsentSettingsFooter": "Remembers third-party AI providers you have approved and re-prompts whenever you switch to a new provider. Turning this off revokes all approvals and asks again before sending.",
   "webCrossNotifyHideDetailsHint": "Уведомления показывают только статус. Подробности — в чате",
   "webCrossSpeechReadFooter": "Этот голос — для чтения вслух и звонков.",
+  "webCrossStructuredDisplay": "Визуальное оформление",
+  "webCrossStructuredDisplayHint": "Автоматическое преобразование ответов в карточки и графики расходует дополнительные токены. Отключение не влияет на прошлые ответы",
+  "webCrossStructuredDisplayKeywords": "карточки,графики,визуализация,lens,dsh-lens",
   "@@locale": "ru"
 }

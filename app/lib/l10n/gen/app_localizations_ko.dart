@@ -41276,6 +41276,15 @@ class L10nKo extends L10n {
   String get webCrossSpeechReadFooter => '읽어 주기와 통화에 모두 이 목소리를 써요.';
 
   @override
+  String get webCrossStructuredDisplay => '답변 시각화';
+
+  @override
+  String get webCrossStructuredDisplayHint => '답변을 카드나 차트로 자동 변환할 때 토큰이 추가로 소모됩니다. 꺼도 이전 답변은 유지됩니다';
+
+  @override
+  String get webCrossStructuredDisplayKeywords => '시각화,카드,차트,lens,dsh-lens';
+
+  @override
   String get workshopTitle => '워크숍';
 
   @override
