@@ -50,7 +50,22 @@ class WebCrossAccountRepository {
   DateTime? _expires;
   Future<void>? _refreshing;
   String? accountId;
+  String? accountName;
+  String? accountEmail;
   bool mfaEnabled = false;
+
+  static String? _nonEmpty(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
+  static String? _optionalString(Json map, String key) {
+    final value = map[key];
+    return value is String ? _nonEmpty(value) : null;
+  }
+
+  Future<void> _writeOptional(String key, String? value) =>
+      value == null ? _storage.delete(key: key) : _storage.write(key: key, value: value);
 
   String _key(String name) => 'webcross.$name';
   String _accountKey(String name) => _key('account.$accountId.$name');
@@ -76,6 +91,8 @@ class WebCrossAccountRepository {
     _refreshToken = refresh;
     if (refresh != null) {
       accountId = await _storage.read(key: _key('account-id'));
+      accountName = _nonEmpty(await _storage.read(key: _key('account-name')));
+      accountEmail = _nonEmpty(await _storage.read(key: _key('account-email')));
       mfaEnabled = await _storage.read(key: _key('mfa-enabled')) == 'true';
     }
   }
@@ -126,7 +143,7 @@ class WebCrossAccountRepository {
       session = await _request('POST', '$_pocket/auth/login', data: {...data, 'replacePhoneId': replacement});
     }
     await _rememberPhoneName(string(phone, 'name'));
-    await _setSession(session);
+    await _setSession(session, fallbackEmail: email.trim().toLowerCase());
   }
 
   Future<AccountDeletionOptions> deletionOptions() async => AccountDeletionOptions.fromJson(
@@ -194,19 +211,29 @@ class WebCrossAccountRepository {
     }
   }
 
-  Future<void> _setSession(Json response) async {
+  Future<void> _setSession(Json response, {String? fallbackEmail}) async {
     final refresh = string(response, 'refreshToken');
     final access = string(response, 'accessToken');
     final expires = field<int>(response, 'expiresIn');
-    final identity = string(object(response['account']), 'id');
+    final account = object(response['account']);
+    final identity = string(account, 'id');
+    // Keep previously cached identity fields when refresh omits them for the same account.
+    final sameAccount = accountId == identity;
+    final nextName = _optionalString(account, 'name') ?? (sameAccount ? accountName : null);
+    final nextEmail =
+        _optionalString(account, 'email') ?? _nonEmpty(fallbackEmail) ?? (sameAccount ? accountEmail : null);
     await _storage.write(key: _key('refresh'), value: refresh);
     _refreshToken = refresh;
     _accessToken = access;
     _expires = DateTime.now().add(Duration(seconds: expires));
-    mfaEnabled = object(response['account'])['mfaEnabled'] == true;
+    mfaEnabled = account['mfaEnabled'] == true;
     await _storage.write(key: _key('mfa-enabled'), value: mfaEnabled.toString());
     accountId = identity;
     await _storage.write(key: _key('account-id'), value: identity);
+    accountName = nextName;
+    await _writeOptional(_key('account-name'), nextName);
+    accountEmail = nextEmail;
+    await _writeOptional(_key('account-email'), nextEmail);
   }
 
   Future<void> renameDevice(String name) async {
@@ -237,10 +264,14 @@ class WebCrossAccountRepository {
     _refreshToken = null;
     _expires = null;
     accountId = null;
+    accountName = null;
+    accountEmail = null;
     mfaEnabled = false;
     await _storage.delete(key: _key('mfa-enabled'));
     await _storage.delete(key: _key('refresh'));
     await _storage.delete(key: _key('account-id'));
+    await _storage.delete(key: _key('account-name'));
+    await _storage.delete(key: _key('account-email'));
   }
 
   Future<List<Computer>> computers() async {

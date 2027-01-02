@@ -301,9 +301,57 @@ void main() {
     expect(find.byKey(const ValueKey('webcross-rail-tasks')), findsNothing);
     expect(find.byKey(const ValueKey('webcross-account')), findsNothing);
   });
+
+  for (final (label, state, expectedSubtitle) in [
+    (
+      '有昵称和邮箱时显示昵称',
+      const WebCrossAccountState(
+        ready: true,
+        signedIn: true,
+        accountName: '张小明',
+        accountEmail: 'xiaoming@example.org',
+      ),
+      '张小明',
+    ),
+    (
+      '仅有邮箱时显示邮箱',
+      const WebCrossAccountState(ready: true, signedIn: true, accountEmail: 'only@example.org'),
+      'only@example.org',
+    ),
+    ('无资料时仅显示已登录', const WebCrossAccountState(ready: true, signedIn: true), null),
+  ]) {
+    testWidgets('设置入口已登录：$label', (tester) async {
+      await tester.pumpWidget(
+        goldenApp(
+          home: const Scaffold(body: WebCrossSettingsEntry()),
+          brightness: Brightness.light,
+          overrides: [
+            operatingSystemProvider.overrideWithValue('ios'),
+            webCrossAccountProvider.overrideWith(() => _FixedAccount(state)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final tile = find.byKey(const ValueKey('webcross-account'));
+      expect(tile, findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.text('WebCross 账号')), findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.text('已登录')), findsOneWidget);
+      final widget = tester.widget<SettingsTile>(tile);
+      expect(widget.subtitle, expectedSubtitle);
+    });
+  }
 }
 
 class _SignedOut extends WebCrossAccountController {
   @override
   WebCrossAccountState build() => const WebCrossAccountState(ready: true);
+}
+
+class _FixedAccount extends WebCrossAccountController {
+  _FixedAccount(this.initial);
+  final WebCrossAccountState initial;
+
+  @override
+  WebCrossAccountState build() => initial;
 }

@@ -11,6 +11,7 @@ import '../../state/account_state.dart';
 import '../../../ui/common/app_dialog.dart';
 import '../../../ui/common/brief_notice.dart';
 import '../../../ui/common/list_page_row.dart';
+import '../../../ui/common/overview_card.dart';
 import '../../../ui/shell/page_frame.dart';
 import '../../../ui/theme/app_icons.dart';
 import '../../../ui/theme/theme.dart';
@@ -41,6 +42,7 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
       if (!mounted) return;
       final account = ref.read(webCrossAccountProvider.notifier);
       await account.initialize();
+      if (mounted) unawaited(account.syncAccountProfile());
     });
   }
 
@@ -167,11 +169,18 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
   Widget build(BuildContext context) {
     final copy = context.l10n;
     final state = ref.watch(webCrossAccountProvider);
+    final primary = state.accountPrimary;
     return AppPage.list(
       title: state.signedIn ? copy.webCrossAccount : copy.webCrossSignIn,
-      subtitle: Text(state.signedIn ? copy.commonSignedIn : copy.webCrossSignInHint),
+      subtitle: state.signedIn ? (primary == null ? Text(copy.commonSignedIn) : null) : Text(copy.webCrossSignInHint),
       children: [
         if (state.signedIn) ...[
+          if (primary != null)
+            OverviewCard(
+              leading: const OverviewGlyph(AppIcons.account),
+              title: Text(primary),
+              subtitle: Text(state.accountSecondary ?? copy.commonSignedIn),
+            ),
           ListPageCard(
             children: [
               ListPageRow(
@@ -199,9 +208,7 @@ class _WebCrossAccountPageState extends ConsumerState<_WebCrossAccountPage> {
               ListPageRow(
                 icon: Icons.security_outlined,
                 title: copy.webCrossFactorTitle,
-                subtitle: ref.read(webCrossAccountRepositoryProvider).mfaEnabled
-                    ? copy.webCrossFactorOn
-                    : copy.webCrossFactorOff,
+                subtitle: state.mfaEnabled ? copy.webCrossFactorOn : copy.webCrossFactorOff,
               ),
               ListPageRow(
                 icon: AppIcons.logout,

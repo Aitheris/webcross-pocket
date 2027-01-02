@@ -137,7 +137,9 @@ class WebCrossSettingsEntry extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(webCrossAvailableProvider)) return const SizedBox.shrink();
-    final signedIn = ref.watch(webCrossAccountProvider.select((state) => state.signedIn));
+    final (signedIn, accountPrimary) = ref.watch(
+      webCrossAccountProvider.select((state) => (state.signedIn, state.accountPrimary)),
+    );
     final copy = context.l10n;
     return SettingsSection(
       children: [
@@ -145,6 +147,7 @@ class WebCrossSettingsEntry extends ConsumerWidget {
           key: const ValueKey('webcross-account'),
           icon: AppIcons.account,
           title: signedIn ? copy.webCrossAccount : copy.webCrossSignIn,
+          subtitle: signedIn ? accountPrimary : null,
           value: signedIn ? Text(copy.commonSignedIn) : null,
           onTap: () => openWebCrossAccount(context),
         ),

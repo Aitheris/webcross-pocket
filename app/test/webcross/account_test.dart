@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dsh_app/secrets/secure_storage.dart';
 import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/ui/common/overview_card.dart';
 import 'package:dsh_app/webcross/account/account_repository.dart';
 import 'package:dsh_app/webcross/desktop/browser_models.dart';
 import 'package:dsh_app/webcross/protocol/wire.dart';
@@ -693,5 +694,273 @@ void main() {
     expect(find.descendant(of: dialog, matching: find.text('退出登录')), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('登录与刷新解析并持久化账号名称和邮箱，缺字段时兜底保留，登出及失效时清空', () async {
+    const storage = AppSecureStorage(FlutterSecureStorage());
+    var refreshCount = 0;
+    var failSessionInvalid = false;
+    final client = MockClient((request) async {
+      switch (request.url.path) {
+        case '$_prefix/auth/login':
+          return _json({
+            'accessToken': 'access-1',
+            'refreshToken': 'refresh-1',
+            'expiresIn': 1,
+            'account': {'id': 'account-a', 'name': ' Alice ', 'email': 'alice@example.org', 'mfaEnabled': false},
+          });
+        case '$_prefix/auth/refresh':
+          refreshCount++;
+          if (failSessionInvalid) return _json({'code': 'session-invalid'}, 401);
+          return _json({
+            'accessToken': 'access-$refreshCount',
+            'refreshToken': 'refresh-$refreshCount',
+            'expiresIn': 1,
+            'account': {'id': 'account-a', 'name': 'Alice Lin', 'mfaEnabled': true},
+          });
+        case '$_prefix/auth/logout':
+          return _json({});
+        default:
+          fail('Unexpected path: ${request.url.path}');
+      }
+    });
+    addTearDown(client.close);
+
+    WebCrossAccountRepository open() => WebCrossAccountRepository(
+      origin: _accountOrigin,
+      os: 'ios',
+      language: () => 'zh',
+      storage: storage,
+      client: client,
+    );
+
+    final repo = open();
+    await repo.initialize();
+    await repo.login('Alice@Example.org', 'test-password');
+    expect(repo.accountName, 'Alice');
+    expect(repo.accountEmail, 'alice@example.org');
+    expect(await storage.read(key: 'webcross.account-name'), 'Alice');
+    expect(await storage.read(key: 'webcross.account-email'), 'alice@example.org');
+
+    final restored = open();
+    await restored.initialize();
+    expect(restored.accountName, 'Alice');
+    expect(restored.accountEmail, 'alice@example.org');
+
+    // Refresh updates name/mfa while preserving cached email when omitted for the same accountId.
+    await restored.authorization();
+    expect(restored.accountName, 'Alice Lin');
+    expect(restored.accountEmail, 'alice@example.org');
+    expect(restored.mfaEnabled, isTrue);
+    expect(await storage.read(key: 'webcross.account-name'), 'Alice Lin');
+    expect(await storage.read(key: 'webcross.account-email'), 'alice@example.org');
+
+    await restored.logout();
+    expect(restored.accountName, isNull);
+    expect(restored.accountEmail, isNull);
+    expect(await storage.read(key: 'webcross.account-name'), isNull);
+    expect(await storage.read(key: 'webcross.account-email'), isNull);
+
+    // Fallback: login response omits name/email; normalized login email is cached and preserved on refresh.
+    final fallbackClient = MockClient((request) async {
+      switch (request.url.path) {
+        case '$_prefix/auth/login':
+          return _json({
+            'accessToken': 'access-f1',
+            'refreshToken': 'refresh-f1',
+            'expiresIn': 1,
+            'account': {'id': 'account-b'},
+          });
+        case '$_prefix/auth/refresh':
+          return _json({
+            'accessToken': 'access-f2',
+            'refreshToken': 'refresh-f2',
+            'expiresIn': 3600,
+            'account': {'id': 'account-b'},
+          });
+        default:
+          fail('Unexpected path: ${request.url.path}');
+      }
+    });
+    addTearDown(fallbackClient.close);
+    final fallbackRepo = WebCrossAccountRepository(
+      origin: _accountOrigin,
+      os: 'ios',
+      language: () => 'zh',
+      storage: storage,
+      client: fallbackClient,
+    );
+    await fallbackRepo.initialize();
+    await fallbackRepo.login(' Person@Example.ORG ', 'test-password');
+    expect(fallbackRepo.accountName, isNull);
+    expect(fallbackRepo.accountEmail, 'person@example.org');
+    await fallbackRepo.authorization();
+    expect(fallbackRepo.accountEmail, 'person@example.org');
+    expect(await storage.read(key: 'webcross.account-name'), isNull);
+    expect(await storage.read(key: 'webcross.account-email'), 'person@example.org');
+
+    // session-invalid clears both cached identity keys.
+    failSessionInvalid = true;
+    await expectLater(repo.login('alice@example.org', 'test-password'), completes);
+    await expectLater(repo.authorization(), throwsA(isA<RemoteError>()));
+    expect(repo.accountName, isNull);
+    expect(repo.accountEmail, isNull);
+    expect(await storage.read(key: 'webcross.account-name'), isNull);
+    expect(await storage.read(key: 'webcross.account-email'), isNull);
+  });
+
+  testWidgets('账号页在概览卡展示昵称与邮箱，仅邮箱时副标题显示已登录', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'webcross.refresh': 'test-refresh',
+      'webcross.account-id': 'account-for-tests',
+      'webcross.account-name': '张小明',
+      'webcross.account-email': 'xiaoming@example.org',
+    });
+    final repository = WebCrossAccountRepository(
+      origin: _accountOrigin,
+      os: 'ios',
+      language: () => 'zh',
+      storage: const AppSecureStorage(FlutterSecureStorage()),
+      client: MockClient((request) async => fail('Should not refresh: ${request.url.path}')),
+    );
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        brightness: Brightness.light,
+        overrides: [webCrossAccountRepositoryProvider.overrideWithValue(repository)],
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(onPressed: () => openWebCrossAccount(context), child: const Text('打开账号')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开账号'));
+    await tester.pumpAndSettle();
+
+    final card = find.byType(OverviewCard);
+    expect(card, findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('张小明')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('xiaoming@example.org')), findsOneWidget);
+    expect(find.text('已登录'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('账号页仅有邮箱时概览卡主显邮箱且副标题显示已登录', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'webcross.refresh': 'test-refresh',
+      'webcross.account-id': 'account-for-tests',
+      'webcross.account-email': 'only@example.org',
+    });
+    final emailOnlyRepo = WebCrossAccountRepository(
+      origin: _accountOrigin,
+      os: 'ios',
+      language: () => 'zh',
+      storage: const AppSecureStorage(FlutterSecureStorage()),
+      client: MockClient((request) async => fail('Should not refresh: ${request.url.path}')),
+    );
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        brightness: Brightness.light,
+        overrides: [webCrossAccountRepositoryProvider.overrideWithValue(emailOnlyRepo)],
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(onPressed: () => openWebCrossAccount(context), child: const Text('打开账号')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开账号'));
+    await tester.pumpAndSettle();
+
+    final emailCard = find.byType(OverviewCard);
+    expect(emailCard, findsOneWidget);
+    expect(find.descendant(of: emailCard, matching: find.text('only@example.org')), findsOneWidget);
+    expect(find.descendant(of: emailCard, matching: find.text('已登录')), findsOneWidget);
+  });
+
+  testWidgets('存量已登录账号打开账号页静默刷新回填资料，刷新失败时降级显示已登录', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'webcross.refresh': 'legacy-refresh',
+      'webcross.account-id': 'account-for-tests',
+    });
+    var refreshes = 0;
+    final repo = WebCrossAccountRepository(
+      origin: _accountOrigin,
+      os: 'ios',
+      language: () => 'zh',
+      storage: const AppSecureStorage(FlutterSecureStorage()),
+      client: MockClient((request) async {
+        expect(request.url.path, '$_prefix/auth/refresh');
+        refreshes++;
+        return _json({
+          'accessToken': 'test-access',
+          'refreshToken': 'new-refresh',
+          'expiresIn': 3600,
+          'account': {'id': 'account-for-tests', 'name': '老用户', 'email': 'legacy@example.org', 'mfaEnabled': true},
+        });
+      }),
+    );
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        brightness: Brightness.light,
+        overrides: [webCrossAccountRepositoryProvider.overrideWithValue(repo)],
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(onPressed: () => openWebCrossAccount(context), child: const Text('打开账号')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开账号'));
+    await tester.pumpAndSettle();
+
+    expect(refreshes, 1);
+    final card = find.byType(OverviewCard);
+    expect(card, findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('老用户')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('legacy@example.org')), findsOneWidget);
+    expect(find.text('已开启，请在桌面端管理。'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('存量已登录账号静默刷新失败时降级显示已登录且不弹错', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'webcross.refresh': 'legacy-refresh',
+      'webcross.account-id': 'account-for-tests',
+    });
+    final offlineRepo = WebCrossAccountRepository(
+      origin: _accountOrigin,
+      os: 'ios',
+      language: () => 'zh',
+      storage: const AppSecureStorage(FlutterSecureStorage()),
+      client: MockClient((request) async {
+        expect(request.url.path, '$_prefix/auth/refresh');
+        return _json({'code': 'request-failed'}, 503);
+      }),
+    );
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        brightness: Brightness.light,
+        overrides: [webCrossAccountRepositoryProvider.overrideWithValue(offlineRepo)],
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(onPressed: () => openWebCrossAccount(context), child: const Text('打开账号')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开账号'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OverviewCard), findsNothing);
+    expect(find.text('已登录'), findsOneWidget);
+    expect(find.text('请求失败，请重试'), findsNothing);
+    expect(find.text('退出登录'), findsOneWidget);
   });
 }

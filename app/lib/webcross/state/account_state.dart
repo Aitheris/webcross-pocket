@@ -55,6 +55,9 @@ class WebCrossAccountState {
     this.selected,
     this.error,
     this.phoneName,
+    this.accountName,
+    this.accountEmail,
+    this.mfaEnabled = false,
   });
 
   final bool ready;
@@ -65,6 +68,13 @@ class WebCrossAccountState {
   final Computer? selected;
   final String? error;
   final String? phoneName;
+  final String? accountName;
+  final String? accountEmail;
+  final bool mfaEnabled;
+
+  String? get accountPrimary => accountName ?? accountEmail;
+  String? get accountSecondary =>
+      accountName != null && accountEmail != null && accountName != accountEmail ? accountEmail : null;
 
   WebCrossAccountState copyWith({
     bool? ready,
@@ -75,6 +85,9 @@ class WebCrossAccountState {
     Object? selected = _unspecified,
     Object? error = _unspecified,
     String? phoneName,
+    Object? accountName = _unspecified,
+    Object? accountEmail = _unspecified,
+    bool? mfaEnabled,
   }) => WebCrossAccountState(
     ready: ready ?? this.ready,
     signedIn: signedIn ?? this.signedIn,
@@ -84,6 +97,9 @@ class WebCrossAccountState {
     selected: selected == _unspecified ? this.selected : selected as Computer?,
     error: error == _unspecified ? this.error : error as String?,
     phoneName: phoneName ?? this.phoneName,
+    accountName: accountName == _unspecified ? this.accountName : accountName as String?,
+    accountEmail: accountEmail == _unspecified ? this.accountEmail : accountEmail as String?,
+    mfaEnabled: mfaEnabled ?? this.mfaEnabled,
   );
 }
 
@@ -94,7 +110,15 @@ final webCrossAccountProvider = NotifierProvider<WebCrossAccountController, WebC
 class WebCrossAccountController extends Notifier<WebCrossAccountState> {
   Future<void>? _initializing;
   Future<void>? _refreshing;
+  Future<void>? _syncingProfile;
   WebCrossAccountRepository get _account => ref.read(webCrossAccountRepositoryProvider);
+
+  WebCrossAccountState _withProfile(WebCrossAccountState base) => base.copyWith(
+    accountName: _account.accountName,
+    accountEmail: _account.accountEmail,
+    mfaEnabled: _account.mfaEnabled,
+    phoneName: _account.phoneName,
+  );
 
   @override
   WebCrossAccountState build() {
@@ -112,7 +136,7 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
     try {
       await _account.initialize();
       if (ref.mounted) {
-        state = state.copyWith(ready: true, signedIn: _account.signedIn, error: null, phoneName: _account.phoneName);
+        state = _withProfile(state.copyWith(ready: true, signedIn: _account.signedIn, error: null));
       }
     } catch (error) {
       if (!ref.mounted) return;
@@ -208,6 +232,36 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
     if (ref.mounted && state.signedIn && state.selected == null) state = state.copyWith(error: reason);
   }
 
+  Future<void> syncAccountProfile() => _syncingProfile ??= _syncProfile().whenComplete(() => _syncingProfile = null);
+
+  Future<void> _syncProfile() async {
+    await initialize();
+    if (!ref.mounted || !state.signedIn) return;
+    if (state.accountName != _account.accountName ||
+        state.accountEmail != _account.accountEmail ||
+        state.mfaEnabled != _account.mfaEnabled) {
+      state = _withProfile(state);
+    }
+    if (_account.accountName != null || _account.accountEmail != null) return;
+    try {
+      await _account.authorization();
+    } on Exception {
+      if (!ref.mounted) return;
+      if (!_account.signedIn) {
+        await _clearSignedOutState();
+        if (ref.mounted) state = state.copyWith(busy: false);
+      }
+      return;
+    }
+    if (!ref.mounted) return;
+    if (!_account.signedIn) {
+      await _clearSignedOutState();
+      if (ref.mounted) state = state.copyWith(busy: false);
+      return;
+    }
+    state = _withProfile(state);
+  }
+
   Future<void> refreshComputers() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
   Future<void> _refresh() async {
@@ -239,7 +293,7 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
       selected = computers.where((item) => item.id == id && item.available).firstOrNull;
       if (id == null && computers.length == 1 && computers.single.available) selected = computers.single;
     }
-    state = state.copyWith(computers: computers, selected: selected, computersLoaded: true, error: null);
+    state = _withProfile(state.copyWith(computers: computers, selected: selected, computersLoaded: true, error: null));
     if (selected != null && previous == null) {
       ref.read(activeHostProvider.notifier).select(HostRef.webrtc(selected.id, name: selected.name));
       await _account.selectComputer(selected.id);
@@ -264,7 +318,7 @@ class WebCrossAccountController extends Notifier<WebCrossAccountState> {
     state = state.copyWith(busy: true, error: null);
     try {
       await work();
-      if (ref.mounted) state = state.copyWith(signedIn: _account.signedIn, phoneName: _account.phoneName);
+      if (ref.mounted) state = _withProfile(state.copyWith(signedIn: _account.signedIn));
     } catch (error) {
       if (!ref.mounted) return;
       final code = error is RemoteError ? error.code : 'request-failed';
